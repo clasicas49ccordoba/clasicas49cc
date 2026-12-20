@@ -281,3 +281,5 @@ body.owner .hm-shop.shop-only{display:grid!important}
 .ad-f b{font:700 22px Oswald,sans-serif}
 .ad-f span{color:var(--mute);font-size:14px}
 @media(max-width:760px){.rt-next{grid-template-columns:1fr}.hm-more{grid-template-columns:1fr}.hm-more a+a{padding-left:0;border-left:0}.rt-people{columns:1}}
+.hm-logo{display:block;width:120px;height:120px;margin:0 0 14px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
+@media (max-width:600px){.hm-logo{width:84px;height:84px}.brand{font-size:15px;white-space:nowrap}}
