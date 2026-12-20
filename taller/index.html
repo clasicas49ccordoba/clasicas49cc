@@ -3130,5 +3130,18 @@ async function borrarMoto49(id,b){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.text
   par.insertBefore(bar,first);const a=document.createElement('div');a.dataset.tab49='add';a.style.display='none';const b=document.createElement('div');b.dataset.tab49='mis';b.style.display='none';par.appendChild(a);par.appendChild(b)}
 }catch(e){console.warn('tabs49 '+e.message)}}
 
+/* ---------- Sin modelo en la dirección: no se muestra ninguna moto hasta que eliges una (la ventana de elegir no se puede cerrar) ---------- */
+{try{if(!Object.prototype.hasOwnProperty.call(garage,location.hash.slice(1))){window.nopick49=true;document.body.classList.add('nopick49')
+ const st=document.createElement('style');st.textContent=`body.nopick49>*:not(#modal){visibility:hidden!important}body.nopick49 #modal::backdrop{background:#12171a}body.nopick49 #modal .row>button{display:none}body.nopick49 #modal .garage button:focus{outline:none;box-shadow:none}body.nopick49 #modal .garage button:focus-visible{outline:2px solid #c33129}
+ body.nopick49::before{content:"";position:fixed;inset:0;background:#12171a;border-top:6px solid;border-image:linear-gradient(90deg,#c33129 0 16.66%,#ffda51 16.66% 33.33%,#c33129 33.33% 50%,#21ba56 50% 66.66%,#fff 66.66% 83.33%,#21ba56 83.33%) 1}`;document.head.appendChild(st)
+ const m=document.getElementById('modal');m.addEventListener('cancel',ev=>{if(window.nopick49)ev.preventDefault()})
+ let kb49=false;addEventListener('keydown',ev=>{if(ev.key==='Tab')kb49=true});m.addEventListener('focusin',ev=>{if(window.nopick49&&!kb49&&ev.target.closest&&ev.target.closest('.garage'))ev.target.blur()})
+ m.addEventListener('close',()=>{if(window.nopick49)setTimeout(()=>{try{garageMenu()}catch{}},0)})
+ const fix=()=>{m.querySelectorAll('.garage button').forEach(b=>{const k=(b.getAttribute('onclick')||'').match(/location\.hash='([^']+)'/);if(k){b.classList.remove('red');b.setAttribute('onclick',"location.hash='"+k[1]+"'")}})}
+ new MutationObserver(fix).observe(document.getElementById('bodyD'),{childList:true,subtree:true});fix()
+ const _ab=abrirMoto49;abrirMoto49=function(k){if(window.nopick49&&garage[k]){location.hash=k;return}return _ab(k)}
+ window.addEventListener('hashchange',()=>{if(Object.prototype.hasOwnProperty.call(garage,location.hash.slice(1)))window.nopick49=false})}
+}catch(e){console.warn('nopick49 '+e.message)}}
+
 </script>
 </html>
