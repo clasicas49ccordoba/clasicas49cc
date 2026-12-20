@@ -86,6 +86,8 @@
 <section class="view" id="v-rutas">
   <div class="wrap">
     <h2>Rutas</h2>
+    <div class="filters" id="provFilter" role="group" aria-label="Filtrar por provincia"></div>
+    <p class="route" id="rtNone" hidden></p>
     <div class="rt-next" id="apuntarse">
       <div>
         <span class="rt-kicker">Próxima salida</span>
@@ -108,7 +110,6 @@
     </div>
     <h3 class="rt-h">Salidas anteriores</h3>
     <p class="muted">Fotos y vídeos de cada salida, de la más reciente a la más antigua. <a href="#subir">Sube las tuyas</a>.</p>
-    <div class="filters" id="provFilter" role="group" aria-label="Filtrar por provincia"></div>
     <div id="routeList"></div>
   </div>
 </section>
@@ -328,13 +329,13 @@
   <div class="wrap">
     <h2>Mercadillo</h2>
     <p>Motos, piezas y recambios entre nosotros. Cada anuncio sale aquí y también lo puedes mandar al grupo de Mercadillo de WhatsApp. Para comprar, habla directamente con quien lo publica.</p>
-    <div class="filters" id="mkFilt" role="group" aria-label="Filtrar anuncios"><button type="button" data-f="Todo" aria-pressed="true">Todo</button><button type="button" data-f="Vendo moto" aria-pressed="false">Motos</button><button type="button" data-f="Vendo pieza" aria-pressed="false">Piezas</button><button type="button" data-f="Busco" aria-pressed="false">Se busca</button></div>
+    <div class="filters" id="mkFilt" role="group" aria-label="Filtrar anuncios"><button type="button" data-f="Todo" aria-pressed="true">Todo</button><button type="button" data-f="Vendo moto" aria-pressed="false">Motos</button><button type="button" data-f="Vendo pieza" aria-pressed="false">Piezas</button><button type="button" data-f="Busco" aria-pressed="false">Se busca</button><select id="mkProvF" aria-label="Provincia" class="mk-provf"><option value="">Toda Andalucía</option></select></div>
     <div class="ads" id="mkList"></div>
     <div class="two" style="margin-top:40px">
       <div>
         <h3>Pon tu anuncio</h3>
         <p>Sale en esta página al momento. Después te abrimos WhatsApp con el anuncio escrito para que lo mandes al grupo de Mercadillo.</p>
-        <p class="muted">Normas: un anuncio por persona y día, con foto, modelo, precio y provincia. Nada de pagos por adelantado a desconocidos. Si ya lo has vendido, avisa y lo quitamos.</p>
+        <p class="muted">Normas: un anuncio por persona y día, con foto, modelo, precio, provincia y pueblo. Nada de pagos por adelantado a desconocidos. Si ya lo has vendido, avisa y lo quitamos.</p>
       </div>
       <form id="mkForm" novalidate>
         <label>Tipo<select id="mkType"><option>Vendo pieza</option><option>Vendo moto</option><option>Busco</option></select></label>
@@ -342,6 +343,7 @@
         <label>Modelo de moto<input id="mkModel" maxlength="50" placeholder="Vespino AL"></label>
         <label>Precio en euros<input id="mkPrice" type="number" min="0" step="1" inputmode="numeric"></label>
         <label>Provincia<select id="mkProv"></select></label>
+        <label>Pueblo o zona<input id="mkZona" maxlength="40" placeholder="Lepe, Palma del Río, Córdoba capital..."></label>
         <label>Detalles<textarea id="mkDesc" rows="3" maxlength="600" placeholder="Estado, si funciona, si se envía..."></textarea></label>
         <label>Fotos (hasta 4)<input id="mkFotos" type="file" accept="image/*" multiple></label>
         <label>Tu nombre<input id="mkName" required maxlength="50" autocomplete="name"></label>

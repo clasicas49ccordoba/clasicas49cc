@@ -40,7 +40,7 @@ const offline = 'Todavía no está conectado el servidor de la web.';
 
 /* ---------- Rutas: apuntarse y lista ---------- */
 const next = window.C49_NEXT;
-if (next && $('#rtTitle')) { $('#rtTitle').textContent = next.title; $('#rtWhen').textContent = next.when + ' · ' + next.start; }
+if (next && $('#rtTitle')) { $('#rtTitle').textContent = next.title; $('#rtWhen').textContent = next.prov + ' · ' + next.when + ' · ' + next.start; }
 async function loadList(){
   const box = $('#rtList'); if (!box || !next) return;
   if (!API) { box.innerHTML = '<p class="muted">La lista aparecerá aquí en cuanto se apunte el primero.</p>'; return; }
@@ -90,32 +90,33 @@ $('#mdForm')?.addEventListener('submit', async e => {
 });
 
 /* ---------- Mercadillo: anuncios ---------- */
-let ADS = [], mkFilter = 'Todo';
+let ADS = [], mkFilter = 'Todo', mkProvF = '';
 function renderAds(){
   const box = $('#mkList'); if (!box) return;
-  const list = ADS.filter(a => mkFilter === 'Todo' || a.tipo === mkFilter);
+  const list = ADS.filter(a => (mkFilter === 'Todo' || a.tipo === mkFilter) && (!mkProvF || a.prov === mkProvF));
   box.innerHTML = list.length ? list.map(a => `<article class="ad">
     ${a.fotos[0] ? `<img src="${esc(a.fotos[0])}" alt="${esc(a.titulo)}" loading="lazy" referrerpolicy="no-referrer">` : '<div class="ad-nophoto">Sin foto</div>'}
-    <div class="ad-b"><span class="ad-t">${esc(a.tipo)} · ${esc(a.prov)}</span><h3>${esc(a.titulo)}</h3>
+    <div class="ad-b"><span class="ad-t">${esc(a.tipo)}</span><span class="ad-loc">${a.zona ? esc(a.zona) + ', ' : ''}${esc(a.prov)}</span><h3>${esc(a.titulo)}</h3>
     ${a.modelo ? `<p class="muted">${esc(a.modelo)}</p>` : ''}${a.desc ? `<p>${esc(a.desc)}</p>` : ''}
     <div class="ad-f"><b>${a.precio ? esc(a.precio) + ' €' : (a.tipo === 'Busco' ? '' : 'A consultar')}</b><span>${esc(a.nombre)}${a.contacto ? ' · ' + esc(a.contacto) : ''}</span></div></div></article>`).join('')
-    : `<p class="muted">${API ? 'No hay anuncios todavía. Pon el primero.' : 'Aquí saldrán los anuncios en cuanto esté conectado el servidor.'}</p>`;
+    : `<p class="muted">${API ? (ADS.length ? 'No hay anuncios con ese filtro.' : 'No hay anuncios todavía. Pon el primero.') : 'Aquí saldrán los anuncios en cuanto esté conectado el servidor.'}</p>`;
 }
 async function loadAds(){
   if (!API) { renderAds(); return; }
   try { const j = await get({ list:'anuncios' }); ADS = j.anuncios || []; } catch {}
   renderAds();
 }
+$('#mkProvF')?.addEventListener('change', e => { mkProvF = e.target.value; renderAds(); });
 document.addEventListener('click', e => { const f = e.target.closest('#mkFilt button'); if (!f) return;
   mkFilter = f.dataset.f; document.querySelectorAll('#mkFilt button').forEach(x => x.setAttribute('aria-pressed', x === f)); renderAds(); });
 $('#mkForm')?.addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#mkMsg'), b = e.target.querySelector('button[type=submit]');
   const d = { tipo:'anuncio', tipoAnuncio: $('#mkType').value, titulo: $('#mkTitle').value.trim(), modelo: $('#mkModel').value.trim(),
-    precio: $('#mkPrice').value, prov: $('#mkProv').value, nombre: $('#mkName').value.trim(), contacto: $('#mkContact').value.trim(),
+    precio: $('#mkPrice').value, prov: $('#mkProv').value, zona: $('#mkZona').value.trim(), nombre: $('#mkName').value.trim(), contacto: $('#mkContact').value.trim(),
     desc: $('#mkDesc').value.trim(), web: $('#mkWeb').value };
   if (!d.titulo || !d.nombre || !d.contacto) { say(m, 'err', 'Rellena qué es, tu nombre y cómo contactarte.'); return; }
   const precio = d.precio ? d.precio + ' €' : (d.tipoAnuncio === 'Busco' ? '-' : 'A consultar');
-  const txt = `*${d.tipoAnuncio.toUpperCase()}*: ${d.titulo}\nModelo: ${d.modelo || '-'}\nPrecio: ${precio}\nProvincia: ${d.prov}\nContacto: ${d.nombre}, ${d.contacto}${d.desc ? '\n' + d.desc : ''}\n\nTambién en la web, en Mercadillo.`;
+  const txt = `*${d.tipoAnuncio.toUpperCase()}*: ${d.titulo}\nModelo: ${d.modelo || '-'}\nPrecio: ${precio}\nLugar: ${d.zona ? d.zona + ', ' : ''}${d.prov}\nContacto: ${d.nombre}, ${d.contacto}${d.desc ? '\n' + d.desc : ''}\n\nTambién en la web, en Mercadillo.`;
   b.disabled = true; b.textContent = 'Publicando…';
   try {
     const fotos = await photos($('#mkFotos'), 4);

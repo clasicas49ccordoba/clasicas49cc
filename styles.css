@@ -293,3 +293,8 @@ body.owner .hm-shop.shop-only{display:grid!important}
  .hm-photo-in{position:static;padding:22px 20px 30px;background:#111}
  .hm-logo{margin-top:-64px;position:relative}
 }
+.ad-loc{display:block;font-size:13px;color:var(--mut,#666);margin:2px 0 4px}
+.ad-loc::before{content:"📍 "}
+.mk-provf{margin-left:auto;padding:8px 10px;border:1px solid light-dark(#d8d4cb,#333);border-radius:4px;background:transparent;font:inherit}
+#provFilter{margin:6px 0 18px}
+[hidden]{display:none!important}

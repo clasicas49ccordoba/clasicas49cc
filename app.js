@@ -46,6 +46,9 @@ function renderHome(){
 }
 function renderRoutes(){
   $('#provFilter').innerHTML=['Todas',...PROVS].map(p=>`<button type="button" data-p="${p}" aria-pressed="${p===fProv}">${p}</button>`).join('');
+  const nx=window.C49_NEXT,showNext=!nx||fProv==='Todas'||fProv===nx.prov;
+  $('#apuntarse').hidden=!showNext;$('#rtNone').hidden=showNext;
+  if(!showNext)$('#rtNone').innerHTML=`No hay salidas próximas en ${esc(fProv)} todavía. La siguiente es en ${esc(nx.prov)}: <a href="#rutas" data-p="Todas" class="rt-all">${esc(nx.title)}, ${esc(nx.when)}</a>. <a href="#provincias">¿Organizas rutas en ${esc(fProv)}?</a>`;
   const ok=[...approved(),...sessionOk];
   const list=ROUTES.filter(r=>fProv==='Todas'||r.prov===fProv).sort((a,b)=>b.date.localeCompare(a.date));
   $('#routeList').innerHTML=list.length?list.map(r=>{
@@ -54,7 +57,7 @@ function renderRoutes(){
     <div class="gal" tabindex="0" aria-label="Galería de ${esc(r.title)}">${r.pics.slice(1).map(p=>`<figure><img src="${p[0]}" alt="${esc(p[1])}" loading="lazy"><figcaption>${esc(p[1])}</figcaption></figure>`).join('')}${extra.map(u=>`<figure>${u.kind==='video'?`<video src="${u.src}" controls muted></video>`:u.kind==='link'?`<a class="ph" style="display:grid;place-items:center;text-decoration:none;font-weight:600" href="${esc(u.src)}">Ver vídeo ↗</a>`:`<img src="${u.src}" alt="Foto de ${esc(u.name)}">`}<figcaption>Por ${esc(u.name)}</figcaption></figure>`).join('')}</div></article>`}).join('')
   :`<p class="route">Aún no hay rutas en ${esc(fProv)}. <a href="#provincias">¿La coordinas tú?</a></p>`;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('#provFilter button');if(b){fProv=b.dataset.p;renderRoutes()}
+document.addEventListener('click',e=>{const b=e.target.closest('#provFilter button,.rt-all');if(b){if(b.matches('.rt-all'))e.preventDefault();fProv=b.dataset.p;renderRoutes()}
   const u=e.target.closest('[data-up]');if(u){setTimeout(()=>{$('#upRoute').value=u.dataset.up},0)}});
 
 /* ---------- Subida ---------- */
@@ -194,6 +197,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
   if(location.hash.slice(1)!==v){try{history.pushState(null,'','#'+v)}catch{}}route(v)});
 if(CONFIG.live||!OWNER)$('#demo').remove();
 $('#mkProv').innerHTML=PROVS.map(p=>`<option${p==='Córdoba'?' selected':''}>${p}</option>`).join('');
+$('#mkProvF').insertAdjacentHTML('beforeend',PROVS.map(p=>`<option>${p}</option>`).join(''));
 renderNext();renderHome();renderRoutes();fillRouteSelect();renderShop();renderProvs();route();
 addEventListener('claude:export',e=>e.detail.setRows('#shop',PRODUCTS.map(p=>({Producto:p.name,Precio:eur(p.price),Descripción:p.desc}))));
 }
