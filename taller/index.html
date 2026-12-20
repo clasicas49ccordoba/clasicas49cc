@@ -3058,5 +3058,25 @@ function lamZoom49(z){lam49.zoom=Math.min(5,Math.max(1,z));const cv=document.get
  if(!Object.prototype.hasOwnProperty.call(garage,location.hash.slice(1)))setTimeout(()=>{try{garageMenu()}catch(e){console.warn('pick49 '+e.message)}},300)
 }catch(e){console.warn('falta49 '+e.message)}}
 
+/* ---------- Móvil: cabecera compacta, barras deslizables, Sistemas en una tira encima de la moto y escena más alta ---------- */
+{try{const st=document.createElement('style');st.textContent=`@media (max-width:700px){
+header{flex-wrap:wrap!important;gap:6px!important;padding:6px 8px!important;align-items:center}
+header img{width:34px!important;height:34px!important}
+header .brand{font-size:16px!important;white-space:nowrap}header small{white-space:nowrap;font-size:10px!important;letter-spacing:.08em}
+header>div[style*="flex"]{display:none}header>div:not([style]){flex:1 1 230px;min-width:0}header>button{flex:none}#fab49{transform:scale(.85);transform-origin:right bottom}
+#web49{font-size:0!important;padding:6px 10px!important;margin-right:2px!important}#web49::after{content:"← Web";font-size:12px}
+header button{padding:6px 9px!important;font-size:13px!important;min-height:0!important}
+#bar{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px!important;padding:6px 8px!important}#bar::-webkit-scrollbar{display:none}
+#bar>*{flex:none!important;white-space:nowrap}#bar button{padding:7px 11px!important;font-size:13px!important}
+#stage{height:58vh!important;min-height:330px}
+#title{top:6px!important;left:8px!important;max-width:calc(100% - 70px)}#title strong{font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#sys49{top:46px!important;left:0!important;right:0!important;width:auto!important;max-width:none!important;max-height:none!important;height:auto!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important;padding:2px 8px!important;background:none!important;box-shadow:none!important;scrollbar-width:none}
+#sys49::-webkit-scrollbar{display:none}#sys49 .lab49,#sys49 .leg49{display:none!important}
+#sys49 button{flex:none!important;white-space:nowrap;width:auto!important;padding:6px 10px!important;font-size:12.5px!important;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+#dress{left:0!important;right:0!important;bottom:6px!important;width:auto!important;height:auto!important;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;gap:6px!important;padding:0 8px!important;scrollbar-width:none}#dress::-webkit-scrollbar{display:none}
+#dress button{flex:none!important;white-space:nowrap;padding:7px 10px!important;font-size:12.5px!important;position:static!important;transform:none!important}
+#controls button{padding:7px 9px!important;font-size:13px!important}
+}`;document.head.appendChild(st);setTimeout(()=>dispatchEvent(new Event('resize')),60)}catch(e){console.warn('mob49 '+e.message)}}
+
 </script>
 </html>
