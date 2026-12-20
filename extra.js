@@ -91,23 +91,77 @@ $('#mdForm')?.addEventListener('submit', async e => {
 });
 
 /* ---------- Mercadillo: anuncios ---------- */
-let ADS = [], mkFilter = 'Todo', mkProvF = '';
+let ADS = [], mkFilter = 'Todo', mkProvF = '', mkOpen = null, mkTo = null, mkLoaded = false;
 function renderAds(){
   const box = $('#mkList'); if (!box) return;
+  const pane = $('#mkAd'), tools = [$('#mkFilt'), box, document.querySelector('#v-mercadillo .two')];
+  const a = mkOpen && ADS.find(x => x.id === mkOpen);
+  if (mkOpen && !a && !mkLoaded) { box.innerHTML = '<p class="muted">Cargando anuncio…</p>'; return; }
+  if (a) {
+    tools.forEach(el => el && (el.hidden = true)); pane.hidden = false;
+    const keep = $('#mcText')?.value || '';
+    const coms = a.comentarios || [], byId = {}; coms.forEach(c => byId[c.id] = c);
+    pane.innerHTML = `<button type="button" class="fo-back" data-ad-back>← Todos los anuncios</button>
+      <article class="fo-post"><span class="ad-t">${esc(a.tipo)}</span><span class="ad-loc">${a.zona ? esc(a.zona) + ', ' : ''}${esc(a.prov)}</span><h3>${esc(a.titulo)}</h3>
+      ${a.modelo ? `<p class="muted">${esc(a.modelo)}</p>` : ''}${a.desc ? `<div class="fo-txt">${texto(a.desc)}</div>` : ''}${fotosHtml(a.fotos, 'fo-pics')}
+      <p style="margin-top:12px"><b>${a.precio ? esc(a.precio) + ' €' : (a.tipo === 'Busco' ? '' : 'Precio a consultar')}</b> · ${esc(a.nombre)}${a.contacto ? ' · ' + esc(a.contacto) : ''} · ${hace(a.fecha)}</p></article>
+      <h4>${coms.length ? coms.length + (coms.length === 1 ? ' comentario' : ' comentarios') : 'Sin comentarios todavía'}</h4>
+      ${coms.map(c => { const q = c.responde && byId[c.responde];
+        return `<div class="fo-rep" id="mc-${esc(c.id)}">${q ? `<a class="fo-quote" href="#mc-${esc(q.id)}" data-jump="mc-${esc(q.id)}">↪ En respuesta a <b>${esc(q.nombre)}</b>: «${esc(corto(q.texto, 80))}»</a>` : ''}
+        <p class="muted"><b>${esc(c.nombre)}</b>${c.nombre === a.nombre ? ' <span class="pill">Anunciante</span>' : ''} · ${hace(c.fecha)}</p><div class="fo-txt">${texto(c.texto)}</div>
+        <button type="button" class="fo-rbtn" data-mc-to="${esc(c.id)}">↩ Responder a ${esc(c.nombre)}</button></div>`; }).join('')}
+      ${SES ? `<form id="mcForm" class="fo-repform" novalidate><h4>Escribe un comentario</h4>
+          <div class="fo-to" id="mcTo" hidden></div>
+          <label>Comentario<textarea id="mcText" rows="3" maxlength="1000" placeholder="¿Sigue disponible? ¿Lo mandas por correo?"></textarea></label>
+          <p class="muted">Comentas como <b>${esc(SES.nombre)}</b>. Los comentarios los ve todo el mundo; para datos personales, usa el contacto del anuncio.</p>
+          <button class="btn" type="submit">Publicar comentario</button><div id="mcMsg" role="status"></div></form>`
+        : `<div class="acc-gate fo-repform"><p>Para comentar tienes que entrar con tu cuenta.</p><a class="btn" href="#cuenta" data-volver>Entrar o crear cuenta</a><span class="muted">Es gratis y tardas un minuto.</span></div>`}`;
+    if ($('#mcText')) $('#mcText').value = keep; mcBar();
+    return;
+  }
+  mkOpen = null; tools.forEach(el => el && (el.hidden = false)); pane.hidden = true;
   const list = ADS.filter(a => (mkFilter === 'Todo' || a.tipo === mkFilter) && (!mkProvF || a.prov === mkProvF));
   box.innerHTML = list.length ? list.map(a => `<article class="ad">
     ${a.fotos[0] ? `<img src="${esc(a.fotos[0])}" alt="${esc(a.titulo)}" loading="lazy" referrerpolicy="no-referrer">` : '<div class="ad-nophoto">Sin foto</div>'}
     <div class="ad-b"><span class="ad-t">${esc(a.tipo)}</span><span class="ad-loc">${a.zona ? esc(a.zona) + ', ' : ''}${esc(a.prov)}</span><h3>${esc(a.titulo)}</h3>
     ${a.modelo ? `<p class="muted">${esc(a.modelo)}</p>` : ''}${a.desc ? `<p>${esc(a.desc)}</p>` : ''}
-    <div class="ad-f"><b>${a.precio ? esc(a.precio) + ' €' : (a.tipo === 'Busco' ? '' : 'A consultar')}</b><span>${esc(a.nombre)}${a.contacto ? ' · ' + esc(a.contacto) : ''}</span></div></div></article>`).join('')
+    <div class="ad-f"><b>${a.precio ? esc(a.precio) + ' €' : (a.tipo === 'Busco' ? '' : 'A consultar')}</b><span>${esc(a.nombre)}${a.contacto ? ' · ' + esc(a.contacto) : ''}</span></div>
+    ${a.id ? `<button type="button" class="ad-c" data-ad="${esc(a.id)}">💬 ${(a.comentarios || []).length ? (a.comentarios.length + (a.comentarios.length === 1 ? ' comentario' : ' comentarios')) : 'Preguntar'}</button>` : ''}</div></article>`).join('')
     : `<p class="muted">${API ? (ADS.length ? 'No hay anuncios con ese filtro.' : 'No hay anuncios todavía. Pon el primero.') : 'Aquí saldrán los anuncios en cuanto esté conectado el servidor.'}</p>`;
 }
 async function loadAds(){
   if (!API) { renderAds(); return; }
   try { const j = await get({ list:'anuncios' }); ADS = j.anuncios || []; } catch {}
-  renderAds();
+  mkLoaded = true; renderAds();
 }
 $('#mkProvF')?.addEventListener('change', e => { mkProvF = e.target.value; renderAds(); });
+function mcBar(){ const bar = $('#mcTo'); if (!bar) return; if (!mkTo) { bar.hidden = true; return; } bar.hidden = false;
+  bar.innerHTML = `<span>Respondiendo a <b>${esc(mkTo.nombre)}</b>: «${esc(corto(mkTo.texto, 90))}»${mkTo.cuenta ? '<br><small>Le llegará un aviso por correo.</small>' : ''}</span><button type="button" data-mc-x aria-label="Cancelar">✕</button>`; }
+const openAd = id => { if (mkOpen !== id) mkTo = null; mkOpen = id; setHash('mercadillo/' + id); renderAds(); $('#v-mercadillo').scrollIntoView({ block:'start' }); };
+addEventListener('c49:route', e => { const [v, id] = String(e.detail || '').split('/'); if (v === 'mercadillo') { if (id) { mkOpen = id; renderAds(); } else if (mkOpen) { mkOpen = null; renderAds(); } } });
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-ad]'); if (o) { openAd(o.dataset.ad); return; }
+  if (e.target.closest('[data-ad-back]')) { mkOpen = null; mkTo = null; setHash('mercadillo'); renderAds(); $('#v-mercadillo').scrollIntoView({ block:'start' }); return; }
+  const t = e.target.closest('[data-mc-to]');
+  if (t) { if (!SES) { document.querySelector('#mkAd .acc-gate')?.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+    const a = ADS.find(x => x.id === mkOpen), c = a && a.comentarios.find(x => x.id === t.dataset.mcTo);
+    if (c) { mkTo = { id: c.id, nombre: c.nombre, texto: c.texto, cuenta: c.cuenta }; mcBar(); $('#mcForm').scrollIntoView({ behavior:'smooth', block:'center' }); setTimeout(() => $('#mcText').focus({ preventScroll:true }), 300); } return; }
+  if (e.target.closest('[data-mc-x]')) { mkTo = null; mcBar(); }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'mcForm') return; e.preventDefault();
+  const m = $('#mcMsg'), b = e.target.querySelector('button[type=submit]'), txt = $('#mcText').value.trim();
+  if (!txt) { say(m, 'err', 'Escribe tu comentario.'); return; }
+  b.disabled = true; b.textContent = 'Publicando…';
+  try {
+    const j = await post({ tipo:'comentario', token: SES.token, anuncio: mkOpen, texto: txt, responde: mkTo?.id || '' });
+    $('#mcText').value = ''; mkTo = null; await loadAds();
+    const el = j.id && document.getElementById('mc-' + j.id); if (el) { el.scrollIntoView({ block:'center' }); el.classList.add('fo-flash'); }
+  } catch (err) {
+    if (err.message === 'cuenta') { setSes(null); renderAds(); return; }
+    say(m, 'err', 'No se ha podido publicar. Prueba otra vez en un rato.'); b.disabled = false; b.textContent = 'Publicar comentario';
+  }
+});
 document.addEventListener('click', e => { const f = e.target.closest('#mkFilt button'); if (!f) return;
   mkFilter = f.dataset.f; document.querySelectorAll('#mkFilt button').forEach(x => x.setAttribute('aria-pressed', x === f)); renderAds(); });
 $('#mkForm')?.addEventListener('submit', async e => {
@@ -143,6 +197,7 @@ function paintSes(){
   document.querySelectorAll('[data-gate]').forEach(g => { g.hidden = !!SES; const f = document.getElementById(g.dataset.gate); if (f) f.hidden = !SES; });
   document.querySelectorAll('.acc-who').forEach(p => { p.innerHTML = SES ? `Como <b>${esc(SES.nombre)}</b> · <a href="#cuenta">no soy yo</a>` : ''; });
   if (foOpen) renderForo();
+  if (typeof mkOpen !== 'undefined' && mkOpen) renderAds();
 }
 function paintMotos(motos){
   const box = $('#acMotos'); if (!box) return;
@@ -156,6 +211,7 @@ async function loadMe(){
     const j = await post({ tipo:'yo', token: SES.token });
     setSes({ ...SES, id: j.usuario.id, nombre: j.usuario.nombre, email: j.usuario.email });
     if ($('#acAvisos')) $('#acAvisos').checked = !!j.usuario.avisos;
+    if ($('#acAvisosMk')) $('#acAvisosMk').checked = j.usuario.avisosMerca !== false;
     paintMotos(j.motos);
   } catch (err) { if (err.message === 'sesion') setSes(null); }
 }
@@ -182,10 +238,11 @@ $('#upAcc')?.addEventListener('submit', e => { e.preventDefault();
   acceder(e.target, { tipo:'registro', nombre, email, clave, web: $('#regWeb').value }, '#regMsg'); });
 $('#acOutBtn')?.addEventListener('click', () => { setSes(null); });
 document.addEventListener('click', e => { if (e.target.closest('[data-volver]')) sessionStorage.setItem('c49_volver', location.hash || '#inicio'); }, true);
-$('#acAvisos')?.addEventListener('change', async e => {
-  try { await post({ tipo:'avisos', token: SES.token, avisos: e.target.checked }); say($('#acMsg'), 'ok', e.target.checked ? 'Avisos activados.' : 'Ya no te mandaremos avisos.'); }
-  catch { e.target.checked = !e.target.checked; say($('#acMsg'), 'err', 'No se ha podido cambiar. Prueba otra vez.'); }
-});
+document.querySelectorAll('#acAvisos,#acAvisosMk').forEach(cb => cb.addEventListener('change', async e => {
+  const on = e.target.checked, campo = e.target.dataset.campo, que = campo === 'merca' ? 'del Mercadillo' : 'de Mecánica';
+  try { await post({ tipo:'avisos', token: SES.token, campo, avisos: on }); say($('#acMsg'), 'ok', on ? `Avisos ${que} activados.` : `Ya no te mandaremos avisos ${que}.`); }
+  catch { e.target.checked = !on; say($('#acMsg'), 'err', 'No se ha podido cambiar. Prueba otra vez.'); }
+}));
 addEventListener('c49:route', e => { if (e.detail === 'cuenta') loadMe(); });
 addEventListener('storage', e => { if (e.key === SKEY) { try { SES = JSON.parse(e.newValue || 'null'); } catch { SES = null; } paintSes(); } });
 
@@ -308,6 +365,6 @@ document.addEventListener('submit', async e => {
     b.disabled = false; b.textContent = 'Publicar respuesta';
   }
 });
-{ const [v, id] = location.hash.slice(1).split('/'); if (v === 'mecanica' && id) foOpen = id; }
+{ const [v, id] = location.hash.slice(1).split('/'); if (v === 'mecanica' && id) foOpen = id; if (v === 'mercadillo' && id) mkOpen = id; }
 paintSes(); renderForo(); loadForo(); loadMe();
 })();
