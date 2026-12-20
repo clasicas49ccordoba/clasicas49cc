@@ -24,6 +24,7 @@
       <a href="#mecanica">Mecánica</a>
       <a href="taller/">Taller 3D</a>
             <a href="#unete">Únete</a>
+      <a href="#cuenta" id="navCuenta" class="nav-acct">Entrar</a>
       <span id="cartN" hidden>0</span>
     </nav>
   </div>
@@ -74,6 +75,12 @@
    </div>
    <div class="hm-shop-imgs" id="homeShop"></div>
   </div>
+
+  <a class="ig-band" href="https://www.instagram.com/clasicas49ccordoba" target="_blank" rel="noopener">
+   <span class="ig-ico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg></span>
+   <span class="ig-txt"><b>Síguenos en Instagram</b><span>@clasicas49ccordoba · fotos y vídeos de cada ruta, las motos de la comunidad y los avisos de las próximas salidas.</span></span>
+   <span class="ig-btn">Seguir</span>
+  </a>
 
   <div class="hm-head"><h2 class="hm-h">Provincias</h2><a href="#provincias">¿Coordinas la tuya?</a></div>
   <div class="hm-provs" id="homeProvs"></div>
@@ -315,6 +322,8 @@
       <h2>Únete a Clásicas 49cc Andalucía</h2>
       <p>Rellena esto y entra directamente en la comunidad de WhatsApp. Antes de escribir, preséntate con una foto de tu moto.</p>
       <p>Dentro tienes los grupos de mercadillo, mecánica y el de tu provincia.</p>
+      <a class="ig-band sm" href="https://www.instagram.com/clasicas49ccordoba" target="_blank" rel="noopener"><span class="ig-ico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg></span><span class="ig-txt"><b>Y síguenos en Instagram</b><span>@clasicas49ccordoba</span></span><span class="ig-btn">Seguir</span></a>
+      <p class="muted">¿Quieres guardar tus motos en el Taller 3D y recibir avisos cuando te respondan en Mecánica? <a href="#cuenta">Crea tu cuenta</a>.</p>
     </div>
     <form id="joinForm" novalidate>
       <label>Nombre<input id="jName" required maxlength="50" autocomplete="name"></label>
@@ -324,6 +333,51 @@
       <button class="btn" type="submit">Entrar en la comunidad</button>
       <div id="jMsg" role="status"></div>
     </form>
+  </div>
+</section>
+
+<section class="view" id="v-cuenta">
+  <div class="wrap">
+    <div id="acOut">
+      <h2>Tu cuenta</h2>
+      <p>Con una cuenta guardas tus motos en el Taller 3D y te llega un correo cuando alguien te responde en Mecánica. Es gratis.</p>
+      <div class="two ac-forms">
+        <form id="inForm" class="ac-box" novalidate>
+          <h3>Entrar</h3>
+          <label>Correo<input id="inEmail" type="email" required autocomplete="email"></label>
+          <label>Contraseña<input id="inPass" type="password" required autocomplete="current-password"></label>
+          <button class="btn" type="submit">Entrar</button>
+          <div id="inMsg" role="status"></div>
+          <p class="muted" style="font-size:14px">¿Has olvidado la contraseña? Escríbenos a <a href="mailto:clasicas49ccordoba@gmail.com">clasicas49ccordoba@gmail.com</a>.</p>
+        </form>
+        <form id="upAcc" class="ac-box" novalidate>
+          <h3>Crear cuenta</h3>
+          <label>Nombre o apodo (se ve en Mecánica)<input id="regName" required maxlength="40" autocomplete="nickname"></label>
+          <label>Correo (no se enseña a nadie)<input id="regEmail" type="email" required autocomplete="email"></label>
+          <label>Contraseña (mínimo 6 caracteres)<input id="regPass" type="password" required minlength="6" autocomplete="new-password"></label>
+          <input id="regWeb" name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+          <button class="btn" type="submit">Crear cuenta</button>
+          <div id="regMsg" role="status"></div>
+        </form>
+      </div>
+    </div>
+    <div id="acIn" hidden>
+      <h2>Hola, <span id="acName"></span></h2>
+      <p class="muted" id="acEmail"></p>
+      <div class="two">
+        <div class="ac-box">
+          <h3>Mis motos</h3>
+          <div id="acMotos"><p class="muted">Cargando…</p></div>
+          <a class="btn" href="taller/">Abrir el Taller 3D</a>
+        </div>
+        <div class="ac-box">
+          <h3>Avisos</h3>
+          <label class="ac-check"><input id="acAvisos" type="checkbox"> Mandarme un correo cuando alguien me responda en Mecánica</label>
+          <div id="acMsg" role="status"></div>
+          <button type="button" class="btn ghost" id="acOutBtn" style="margin-top:18px">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -350,7 +404,8 @@
         <label>Modelo de moto<input id="foModel" maxlength="50" placeholder="Vespino AL, Derbi Variant..."></label>
         <label>Cuéntalo<textarea id="foText" required rows="6" maxlength="3000"></textarea></label>
         <label>Fotos (hasta 4)<input id="foFotos" type="file" accept="image/*" multiple></label>
-        <label>Tu nombre o apodo<input id="foName" required maxlength="50" autocomplete="nickname"></label>
+        <label class="fo-anon">Tu nombre o apodo<input id="foName" required maxlength="50" autocomplete="nickname"></label>
+        <p class="fo-who muted" hidden></p>
         <input id="foWeb" name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
         <button class="btn" type="submit">Publicar tema</button>
         <div id="foMsg" role="status"></div>
@@ -420,7 +475,7 @@
 <footer class="site">
   <div class="wrap row" style="justify-content:space-between">
     <span>Clásicas 49cc Andalucía · <a href="mailto:clasicas49ccordoba@gmail.com">clasicas49ccordoba@gmail.com</a></span>
-    <span class="row"><a href="https://www.instagram.com/clasicas49ccordoba">Instagram</a><a href="https://www.facebook.com/share/184LdV3WYb/">Facebook</a><a href="taller/">Taller 3D</a></span>
+    <span class="row"><a href="https://www.instagram.com/clasicas49ccordoba" target="_blank" rel="noopener">Instagram @clasicas49ccordoba</a><a href="https://www.facebook.com/share/184LdV3WYb/">Facebook</a><a href="taller/">Taller 3D</a></span>
   </div>
 </footer>
 

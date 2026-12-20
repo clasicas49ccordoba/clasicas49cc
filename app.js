@@ -183,11 +183,11 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if
 const waShare=t=>'https://api.whatsapp.com/send?text='+encodeURIComponent(t);
 
 /* ---------- Navegación ---------- */
-const VIEWS=['inicio','taller','rutas','subir','reglamento','tienda','mercadillo','mecanica','provincias','unete'];
-function route(force){const h=typeof force==='string'?force:location.hash.slice(1);let v=VIEWS.includes(h)?h:'inicio';if(v==='tienda'&&!OWNER)v='inicio';if($('#dlg').open)$('#dlg').close();
+const VIEWS=['inicio','taller','rutas','subir','reglamento','tienda','mercadillo','mecanica','provincias','unete','cuenta'];
+function route(force){const full=typeof force==='string'?force:location.hash.slice(1);const h=full.split('/')[0];let v=VIEWS.includes(h)?h:'inicio';if(v==='tienda'&&!OWNER)v='inicio';if($('#dlg').open)$('#dlg').close();
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  window.scrollTo(0,0);if(pendingGoto){const t=document.getElementById(pendingGoto);pendingGoto='';if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),50)}}
+  window.scrollTo(0,0);dispatchEvent(new CustomEvent('c49:route',{detail:full}));if(pendingGoto){const t=document.getElementById(pendingGoto);pendingGoto='';if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),50)}}
 let pendingGoto='';
 document.addEventListener('click',e=>{const a=e.target.closest('[data-goto-after]');if(a)pendingGoto=a.dataset.gotoAfter},true);
 addEventListener('hashchange',route);addEventListener('popstate',route);

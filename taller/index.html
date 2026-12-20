@@ -3079,5 +3079,56 @@ header button{padding:6px 9px!important;font-size:13px!important;min-height:0!im
 #sys49{z-index:3!important}#tools{z-index:30!important}#tools:not(.closed){background:rgba(18,23,26,.92);padding:6px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.3)}#tools button{min-width:64px}
 }`;document.head.appendChild(st);setTimeout(()=>dispatchEvent(new Event('resize')),60)}catch(e){console.warn('mob49 '+e.message)}}
 
+/* ---------- Lo desmontado se queda guardado (por modelo, en este navegador) hasta pulsar «Restablecer moto» ---------- */
+{try{const K='estado49_'+modelKey;let last=''
+ const snap=()=>JSON.stringify({h:[...hidden].map(q=>q.userData.id),b:bodyOn,e:Math.round(e*100)/100})
+ const restoreSt=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(K)||'null')}catch{};if(!s)return
+  try{if(s.b===false&&bodyOn)toggleBody();(s.h||[]).forEach(id=>{const q=parts.find(x=>x.userData.id===id);if(q)hidden.add(q)});if(typeof s.e==='number'&&s.e>0){e=s.e;const x=$('exp');if(x){x.value=e*100;x.dispatchEvent(new Event('input'))}}refresh();renderCard();fit()}catch(err){console.warn('est49 '+err.message)}}
+ window.resetMoto49=()=>{try{localStorage.removeItem(K)}catch{};hidden.clear();alone=false;if(!bodyOn)toggleBody();e=0;const x=$('exp');if(x){x.value=0;x.dispatchEvent(new Event('input'))}refresh();fit();last=snap()}
+ setTimeout(()=>{restoreSt();last=snap();setInterval(()=>{if(typeof guide49!=="undefined"&&guide49)return;const s=snap();if(s!==last){last=s;try{localStorage.setItem(K,s)}catch{}}},1000)},900)
+ const c=document.getElementById('controls');if(c&&!document.getElementById('rst49')){const b=document.createElement('button');b.id='rst49';b.textContent='↺ Restablecer moto';b.title='Vuelve a montar todo lo que has quitado';b.onclick=()=>resetMoto49();const m=[...c.querySelectorAll('button')].pop();(m||c).insertAdjacentElement(m?'afterend':'beforeend',b)}
+}catch(e){console.warn('est49 '+e.message)}}
+
+/* ---------- Ventana de modelos con pestañas: Elegir modelo · Añadir moto · Mis motos (cuenta de la web) ---------- */
+const API49='https://script.google.com/macros/s/AKfycbwLrfjITDZ319_sFXHjodk8VOjB7cXtcwgZKOWkvx2hN44_3ZySNhNLHA98NTquGalT/exec',CUENTA49='https://clasicas49ccordoba.github.io/clasicas49cc/#cuenta'
+function ses49(){try{const s=JSON.parse(localStorage.getItem('c49_sesion')||'null');return s&&s.token?s:null}catch{return null}}
+async function api49(o){const r=await fetch(API49,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});return r.json()}
+let motos49=null
+async function cargarMotos49(){const s=ses49();if(!s)return null;const r=await api49({tipo:'yo',token:s.token});if(!r||!r.ok)throw new Error(r&&r.error||'No se pudo leer tu cuenta');let m=r.motos;if(typeof m==='string'){try{m=JSON.parse(m)}catch{m=[]}}motos49=Array.isArray(m)?m:[];return motos49}
+async function guardarMotos49(m){const s=ses49();const r=await api49({tipo:'guardarMotos',token:s.token,motos:m});if(!r||!r.ok)throw new Error(r&&r.error||'No se pudo guardar');motos49=m}
+function esc49(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function sinCuenta49(txt){return `<div class=acc49><b>${txt}</b><p>Entra en tu cuenta de Clásicas 49cc o créala en la web. Es la misma cuenta de los foros.</p><a class=accb49 href="${CUENTA49}" target=_blank rel=noopener>Entrar o crear cuenta ↗</a><p class=muted style="margin-top:8px">Cuando hayas entrado, vuelve aquí y pulsa <button onclick="tab49('${txt.includes('añadir')?'add':'mis'}')">Ya he entrado</button></p></div>`}
+function tab49(t){const m=document.getElementById('modal');if(!m)return;m.querySelectorAll('.tabs49 button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));m.querySelectorAll('[data-tab49]').forEach(el=>el.style.display=el.dataset.tab49===t?'':'none');if(t==='mis')misMotos49();if(t==='add')addMoto49()}
+function addMoto49(){const box=document.querySelector('#modal [data-tab49="add"]');if(!box)return;const s=ses49()
+ if(!s){box.innerHTML=sinCuenta49('Para añadir tu moto necesitas una cuenta');return}
+ box.innerHTML=`<p>Hola, ${esc49(s.nombre||'')}. Apunta tu moto y se guardará en tu cuenta para verla desde cualquier móvil u ordenador.</p>
+ <form class=frm49 onsubmit="event.preventDefault();nuevaMoto49(this)"><label>Modelo<select name=modelo>${Object.entries(garage).map(([k,a])=>`<option value="${k}" ${k===modelKey?'selected':''}>${esc49(a[0])}</option>`).join('')}</select></label>
+ <label>Nombre o apodo<input name=nombre maxlength=40 placeholder="Ej. La negra del abuelo"></label><div class=two49><label>Año<input name=anio inputmode=numeric maxlength=4 placeholder="1986"></label><label>Color<input name=color maxlength=30 placeholder="Negro y rojo"></label></div>
+ <label>Matrícula o nº de bastidor (opcional)<input name=bastidor maxlength=30></label><label>Notas<textarea name=notas maxlength=800 rows=3 placeholder="Estado, piezas cambiadas, lo que le falta…"></textarea></label>
+ <button class=red>Guardar moto</button> <span id=addst49 class=muted></span></form>`}
+async function nuevaMoto49(f){const st=document.getElementById('addst49'),b=f.querySelector('button');b.disabled=true;st.textContent='Guardando…'
+ try{const m=(await cargarMotos49())||[];const d=Object.fromEntries(new FormData(f));const moto={id:Date.now().toString(36),modelo:d.modelo,nombre:(d.nombre||'').trim(),anio:(d.anio||'').trim(),color:(d.color||'').trim(),bastidor:(d.bastidor||'').trim(),notas:(d.notas||'').trim(),creada:new Date().toISOString()}
+  const nm=m.concat([moto]);if(JSON.stringify(nm).length>45000)throw new Error('No caben más datos en tu cuenta. Acorta las notas de alguna moto.')
+  await guardarMotos49(nm);st.textContent='';tab49('mis')}catch(err){st.textContent=err.message;b.disabled=false}}
+async function misMotos49(){const box=document.querySelector('#modal [data-tab49="mis"]');if(!box)return
+ if(!ses49()){box.innerHTML=sinCuenta49('Para ver tus motos necesitas una cuenta');return}
+ box.innerHTML='<p class=muted>Cargando tus motos…</p>'
+ try{const m=await cargarMotos49();if(!m.length){box.innerHTML=`<div class=acc49><b>Aún no tienes motos guardadas</b><p>Añade la tuya y la tendrás siempre a mano.</p><button class=red onclick="tab49('add')">Añadir moto</button></div>`;return}
+  box.innerHTML='<div class=mis49>'+m.map(x=>{const g=garage[x.modelo];return `<div class=mc49><div><b>${esc49(x.nombre||(g?g[0]:x.modelo))}</b><small>${esc49(g?g[0]:x.modelo)}${x.anio?' · '+esc49(x.anio):''}${x.color?' · '+esc49(x.color):''}</small>${x.bastidor?`<small>Matrícula/bastidor: ${esc49(x.bastidor)}</small>`:''}${x.notas?`<p>${esc49(x.notas)}</p>`:''}</div><div class=mcb49><button class=red onclick="abrirMoto49('${esc49(x.modelo)}')">Abrir en el taller</button><button onclick="borrarMoto49('${esc49(x.id)}',this)">Borrar</button></div></div>`}).join('')+'</div>'+`<p><button onclick="tab49('add')">＋ Añadir otra moto</button></p>`}
+ catch(err){box.innerHTML=`<div class=acc49><b>No se han podido cargar tus motos</b><p>${esc49(err.message)}</p><p class=muted>Si estás dentro de la app de Claude, abre el taller desde la web de Clásicas 49cc para usar tu cuenta.</p><button onclick="misMotos49()">Reintentar</button></div>`}}
+function abrirMoto49(k){if(!garage[k])return;if(k===modelKey)document.getElementById('modal').close();else location.hash=k}
+async function borrarMoto49(id,b){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{b.dataset.ok='';b.textContent='Borrar'},4000);return}
+ b.disabled=true;try{await guardarMotos49((motos49||[]).filter(x=>x.id!==id));misMotos49()}catch(err){b.textContent=err.message}}
+{try{const st=document.createElement('style');st.textContent=`.tabs49{display:flex;gap:6px;margin:4px 0 12px;border-bottom:2px solid #e3e5e8;overflow-x:auto}.tabs49 button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 12px;font-weight:700;color:#5b6168;white-space:nowrap}.tabs49 button.on{color:#171c20;border-bottom-color:#c33129}
+.acc49{padding:14px;border-radius:12px;background:#f4f5f4;border:1px solid #e3e5e8}.acc49 p{margin:6px 0}.accb49{display:inline-block;background:#c33129;color:#fff;text-decoration:none;font-weight:700;padding:9px 14px;border-radius:999px}
+.frm49 label{display:block;margin:0 0 10px;font-weight:600;font-size:13px}.frm49 input,.frm49 select,.frm49 textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border:1px solid #cfd3d7;border-radius:9px;font:15px system-ui}.two49{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mis49{display:grid;gap:10px}.mc49{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:12px;border:1px solid #e3e5e8;border-radius:12px;background:#fff}.mc49 small{display:block;color:#5b6168}.mc49 p{margin:6px 0 0;white-space:pre-wrap}.mcb49{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}`;document.head.appendChild(st)
+ const _g=garageMenu;garageMenu=function(){_g.apply(this,arguments);const m=document.getElementById('modal');if(!m||m.querySelector('.tabs49'))return
+  const first=m.querySelector('p');if(!first)return;const par=first.parentNode,kids=[...par.children].slice([...par.children].indexOf(first))
+  kids.forEach(k=>k.dataset.tab49='elegir')
+  const bar=document.createElement('div');bar.className='tabs49';bar.innerHTML='<button data-t=elegir class=on onclick="tab49(\'elegir\')">Elegir modelo</button><button data-t=add onclick="tab49(\'add\')">＋ Añadir moto</button><button data-t=mis onclick="tab49(\'mis\')">Mis motos</button>'
+  par.insertBefore(bar,first);const a=document.createElement('div');a.dataset.tab49='add';a.style.display='none';const b=document.createElement('div');b.dataset.tab49='mis';b.style.display='none';par.appendChild(a);par.appendChild(b)}
+}catch(e){console.warn('tabs49 '+e.message)}}
+
 </script>
 </html>

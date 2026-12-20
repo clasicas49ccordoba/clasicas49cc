@@ -330,3 +330,31 @@ body.owner .hm-shop.shop-only{display:grid!important}
 .fo-repform{margin-top:24px;padding:16px;border:1px solid light-dark(#d8d4cb,#333);border-radius:6px}
 .fo-repform h4{margin-top:0}
 @media (max-width:600px){.fo-item{grid-template-columns:48px 1fr;gap:10px}.fo-item img,.fo-noimg{width:48px;height:48px}.fo-n{grid-column:2;text-align:left;min-width:0}.fo-n b{display:inline;font-size:14px;margin-right:4px}}
+/* Instagram */
+.ig-band{display:flex;align-items:center;gap:16px;margin:36px 0;padding:18px 20px;border-radius:6px;color:#fff;text-decoration:none;background:linear-gradient(100deg,#833ab4 0%,#c13584 35%,#e1306c 60%,#fd7e14 85%,#fcb045 100%)}
+.ig-band:hover{filter:brightness(1.06)}
+.ig-ico{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:rgba(255,255,255,.18)}
+.ig-ico svg{width:28px;height:28px}
+.ig-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ig-txt b{font-size:20px;font-family:var(--fd,inherit)}
+.ig-txt span{opacity:.95}
+.ig-btn{margin-left:auto;flex:none;padding:10px 18px;border-radius:4px;background:#fff;color:#c13584;font-weight:700}
+.ig-band.sm{margin:18px 0;padding:12px 14px}
+.ig-band.sm .ig-ico{width:40px;height:40px}
+.ig-band.sm .ig-txt b{font-size:17px}
+@media (max-width:600px){.ig-band{flex-wrap:wrap}.ig-btn{margin-left:68px}}
+/* Cuenta */
+.nav-acct{border:1px solid rgba(255,255,255,.35);border-radius:4px}
+.ac-box{padding:20px;border:1px solid light-dark(#d8d4cb,#333);border-radius:6px;background:light-dark(#fff,#1a1a1a);display:grid;gap:10px;align-content:start}
+.ac-box h3{margin:0 0 4px}
+.ac-forms{align-items:start}
+.ac-motos{margin:0;padding-left:18px;display:grid;gap:6px}
+.ac-check{display:flex!important;gap:10px;align-items:flex-start;font-weight:400}
+.ac-check input{width:20px;height:20px;min-height:auto;flex:none;margin-top:2px}
+/* Foro: responder a alguien */
+.fo-rbtn{background:none;border:0;padding:6px 0 0;font:inherit;font-size:14px;font-weight:600;color:var(--r,#c33129);cursor:pointer}
+.fo-quote{display:block;margin:0 0 6px;padding:6px 10px;border-radius:4px;background:light-dark(#f1efe9,#242424);font-size:13px;color:inherit;text-decoration:none}
+.fo-to{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px 12px;border-radius:4px;background:light-dark(#f1efe9,#242424);font-size:14px}
+.fo-to button{background:none;border:0;font-size:16px;cursor:pointer;color:inherit;padding:0 4px}
+.fo-flash{animation:foflash 1.5s ease}
+@keyframes foflash{0%{background:#fff4c7}100%{background:transparent}}

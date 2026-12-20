@@ -129,34 +129,108 @@ $('#mkForm')?.addEventListener('submit', async e => {
 });
 loadAds();
 
+/* ---------- Cuentas ---------- */
+const SKEY = 'c49_sesion';
+let SES = null; try { SES = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch {}
+function setSes(x){ SES = x; if (x) localStorage.setItem(SKEY, JSON.stringify(x)); else localStorage.removeItem(SKEY); paintSes(); }
+function paintSes(){
+  const n = $('#navCuenta'); if (n) n.textContent = SES ? SES.nombre.split(' ')[0] : 'Entrar';
+  if ($('#acOut')) { $('#acOut').hidden = !!SES; $('#acIn').hidden = !SES; }
+  if (SES) { $('#acName').textContent = SES.nombre; $('#acEmail').textContent = SES.email; }
+  const anon = document.querySelector('#foForm .fo-anon'), who = document.querySelector('#foForm .fo-who');
+  if (anon) { anon.hidden = !!SES; who.hidden = false;
+    who.innerHTML = SES ? `Publicas como <b>${esc(SES.nombre)}</b>. Te avisaremos por correo cuando te respondan.` : 'Si <a href="#cuenta">entras con tu cuenta</a>, te avisamos por correo cuando te respondan.'; }
+  if (foOpen) renderForo();
+}
+function paintMotos(motos){
+  const box = $('#acMotos'); if (!box) return;
+  const l = Array.isArray(motos) ? motos : [];
+  box.innerHTML = l.length ? `<ul class="ac-motos">${l.map(m => `<li><a href="taller/${/^[a-z0-9]+$/.test(m.modelo || '') ? '#' + m.modelo : ''}"><b>${esc(m.nombre || m.modelo || 'Moto')}</b></a>${m.anio ? ` <span class="muted">· ${esc(m.anio)}</span>` : ''}${m.color ? ` <span class="muted">· ${esc(m.color)}</span>` : ''}</li>`).join('')}</ul>`
+    : '<p class="muted">Todavía no has guardado ninguna. Ábrelas en el Taller 3D, en «Añadir moto».</p>';
+}
+async function loadMe(){
+  if (!SES || !API) return;
+  try {
+    const j = await post({ tipo:'yo', token: SES.token });
+    setSes({ ...SES, id: j.usuario.id, nombre: j.usuario.nombre, email: j.usuario.email });
+    if ($('#acAvisos')) $('#acAvisos').checked = !!j.usuario.avisos;
+    paintMotos(j.motos);
+  } catch (err) { if (err.message === 'sesion') setSes(null); }
+}
+async function acceder(form, data, msgSel){
+  const m = $(msgSel), b = form.querySelector('button[type=submit]'), t = b.textContent;
+  b.disabled = true; b.textContent = 'Un momento…';
+  try {
+    const j = await post(data);
+    setSes({ token: j.token, id: j.usuario.id, nombre: j.usuario.nombre, email: j.usuario.email });
+    form.reset(); m.innerHTML = ''; loadMe(); window.scrollTo(0, 0);
+  } catch (err) {
+    say(m, 'err', err.message === 'sin-servidor' ? offline : (err.message === 'Failed to fetch' ? 'No hay conexión. Prueba otra vez.' : esc(err.message)));
+  } finally { b.disabled = false; b.textContent = t; }
+}
+$('#inForm')?.addEventListener('submit', e => { e.preventDefault();
+  const email = $('#inEmail').value.trim(), clave = $('#inPass').value;
+  if (!email || !clave) { say($('#inMsg'), 'err', 'Pon tu correo y tu contraseña.'); return; }
+  acceder(e.target, { tipo:'entrar', email, clave }, '#inMsg'); });
+$('#upAcc')?.addEventListener('submit', e => { e.preventDefault();
+  const nombre = $('#regName').value.trim(), email = $('#regEmail').value.trim(), clave = $('#regPass').value;
+  if (!nombre || !email || clave.length < 6) { say($('#regMsg'), 'err', 'Rellena tu nombre, tu correo y una contraseña de al menos 6 caracteres.'); return; }
+  acceder(e.target, { tipo:'registro', nombre, email, clave, web: $('#regWeb').value }, '#regMsg'); });
+$('#acOutBtn')?.addEventListener('click', () => { setSes(null); });
+$('#acAvisos')?.addEventListener('change', async e => {
+  try { await post({ tipo:'avisos', token: SES.token, avisos: e.target.checked }); say($('#acMsg'), 'ok', e.target.checked ? 'Avisos activados.' : 'Ya no te mandaremos avisos.'); }
+  catch { e.target.checked = !e.target.checked; say($('#acMsg'), 'err', 'No se ha podido cambiar. Prueba otra vez.'); }
+});
+addEventListener('c49:route', e => { if (e.detail === 'cuenta') loadMe(); });
+addEventListener('storage', e => { if (e.key === SKEY) { try { SES = JSON.parse(e.newValue || 'null'); } catch { SES = null; } paintSes(); } });
+
 /* ---------- Mecánica: foro ---------- */
-let TEMAS = [], foCat = '', foQ = '', foOpen = null, foLoaded = false;
+let TEMAS = [], foCat = '', foQ = '', foOpen = null, foLoaded = false, foTo = null, foWant = null;
 const NAME_KEY = 'c49_nombre';
 const hace = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const s = (Date.now() - d) / 1000;
   if (s < 3600) return 'hace ' + Math.max(1, Math.round(s / 60)) + ' min'; if (s < 86400) return 'hace ' + Math.round(s / 3600) + ' h';
   if (s < 86400 * 7) return 'hace ' + Math.round(s / 86400) + ' días'; return d.toLocaleDateString('es-ES', { day:'numeric', month:'short', year:'numeric' }); };
 const texto = t => esc(t).replace(/\n/g, '<br>');
+const corto = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const fotosHtml = (f, cls) => f && f.length ? `<div class="${cls}">${f.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Foto" loading="lazy" referrerpolicy="no-referrer"></a>`).join('')}</div>` : '';
+function setHash(h){ try { history.replaceState(null, '', '#' + h); } catch {} }
+function toBar(){
+  const bar = $('#frTo'); if (!bar) return;
+  if (!foTo) { bar.hidden = true; bar.innerHTML = ''; return; }
+  bar.hidden = false;
+  bar.innerHTML = `<span>Respondiendo a <b>${esc(foTo.nombre)}</b>: «${esc(corto(foTo.texto, 90))}»${foTo.cuenta ? '<br><small>Le llegará un aviso por correo.</small>' : ''}</span><button type="button" data-to-x aria-label="Dejar de responder a ${esc(foTo.nombre)}">✕</button>`;
+}
 function renderForo(){
   const list = $('#foList'), tema = $('#foTema'); if (!list) return;
   if (foOpen) {
     const t = TEMAS.find(x => x.id === foOpen);
     if (t) {
+      const keep = $('#frText')?.value || '';
       list.hidden = true; tema.hidden = false; $('#foNew').hidden = true; document.querySelector('.fo-tools').hidden = true;
+      const byId = {}; t.respuestas.forEach(r => { if (r.id) byId[r.id] = r; });
       tema.innerHTML = `<button type="button" class="fo-back" data-fo-back>← Todos los temas</button>
         <article class="fo-post"><span class="fo-cat" data-c="${esc(t.cat)}">${esc(t.cat)}</span><h3>${esc(t.titulo)}</h3>
         <p class="muted">${esc(t.nombre)}${t.modelo ? ' · ' + esc(t.modelo) : ''} · ${hace(t.fecha)}</p>
-        <div class="fo-txt">${texto(t.texto)}</div>${fotosHtml(t.fotos, 'fo-pics')}</article>
+        <div class="fo-txt">${texto(t.texto)}</div>${fotosHtml(t.fotos, 'fo-pics')}
+        <button type="button" class="fo-rbtn" data-to="">↩ Responder a ${esc(t.nombre)}</button></article>
         <h4>${t.respuestas.length ? t.respuestas.length + (t.respuestas.length === 1 ? ' respuesta' : ' respuestas') : 'Todavía sin respuestas'}</h4>
-        ${t.respuestas.map(r => `<div class="fo-rep"><p class="muted"><b>${esc(r.nombre)}</b> · ${hace(r.fecha)}</p><div class="fo-txt">${texto(r.texto)}</div>${fotosHtml(r.fotos, 'fo-pics sm')}</div>`).join('')}
+        ${t.respuestas.map(r => { const q = r.responde && byId[r.responde];
+          return `<div class="fo-rep" id="rep-${esc(r.id)}">${q ? `<a class="fo-quote" href="#rep-${esc(q.id)}" data-jump="rep-${esc(q.id)}">↪ En respuesta a <b>${esc(q.nombre)}</b>: «${esc(corto(q.texto, 80))}»</a>` : ''}
+          <p class="muted"><b>${esc(r.nombre)}</b> · ${hace(r.fecha)}</p><div class="fo-txt">${texto(r.texto)}</div>${fotosHtml(r.fotos, 'fo-pics sm')}
+          ${r.id ? `<button type="button" class="fo-rbtn" data-to="${esc(r.id)}">↩ Responder a ${esc(r.nombre)}</button>` : ''}</div>`; }).join('')}
         <form id="foRep" class="fo-repform" novalidate><h4>Responder</h4>
+          <div class="fo-to" id="frTo" hidden></div>
           <label>Tu respuesta<textarea id="frText" required rows="4" maxlength="2000"></textarea></label>
           <label>Fotos (hasta 3)<input id="frFotos" type="file" accept="image/*" multiple></label>
-          <label>Tu nombre o apodo<input id="frName" required maxlength="50" autocomplete="nickname" value="${esc(localStorage.getItem(NAME_KEY) || '')}"></label>
+          ${SES ? `<p class="muted">Respondes como <b>${esc(SES.nombre)}</b>.</p>`
+            : `<label>Tu nombre o apodo<input id="frName" required maxlength="50" autocomplete="nickname" value="${esc(localStorage.getItem(NAME_KEY) || '')}"></label>
+               <p class="muted" style="font-size:14px"><a href="#cuenta">Entra con tu cuenta</a> para que te avisemos por correo cuando te contesten.</p>`}
           <input id="frWeb" name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
           <button class="btn" type="submit">Publicar respuesta</button><div id="frMsg" role="status"></div></form>`;
+      $('#frText').value = keep; toBar();
       return;
     }
+    if (!foLoaded) { list.innerHTML = '<p class="muted">Cargando tema…</p>'; return; }
     foOpen = null;
   }
   list.hidden = false; tema.hidden = true; $('#foNew').hidden = false; document.querySelector('.fo-tools').hidden = false;
@@ -176,23 +250,32 @@ async function loadForo(){
   try { const j = await get({ list:'foro' }); if (j.ok) TEMAS = j.temas || []; } catch {}
   foLoaded = true; renderForo();
 }
-const openTema = id => { foOpen = id; renderForo(); $('#v-mecanica').scrollIntoView({ block:'start' }); };
+const openTema = (id, noScroll) => { if (foOpen !== id) foTo = null; foOpen = id; setHash('mecanica/' + id); renderForo(); if (!noScroll) $('#v-mecanica').scrollIntoView({ block:'start' }); };
+addEventListener('c49:route', e => { const [v, id] = String(e.detail || '').split('/'); if (v === 'mecanica') { if (id) { foOpen = id; renderForo(); } else if (foOpen) { foOpen = null; foTo = null; renderForo(); } } });
 document.addEventListener('click', e => {
   const it = e.target.closest('[data-fo]'); if (it) { openTema(it.dataset.fo); return; }
-  if (e.target.closest('[data-fo-back]')) { foOpen = null; renderForo(); $('#v-mecanica').scrollIntoView({ block:'start' }); return; }
+  if (e.target.closest('[data-fo-back]')) { foOpen = null; foTo = null; setHash('mecanica'); renderForo(); $('#v-mecanica').scrollIntoView({ block:'start' }); return; }
+  const to = e.target.closest('[data-to]');
+  if (to) { const t = TEMAS.find(x => x.id === foOpen); if (!t) return;
+    const r = to.dataset.to ? t.respuestas.find(x => x.id === to.dataset.to) : null;
+    foTo = r ? { id: r.id, nombre: r.nombre, texto: r.texto, cuenta: r.cuenta } : null; toBar();
+    if (!r) { const bar = $('#frTo'); bar.hidden = false; bar.innerHTML = `<span>Respondiendo a <b>${esc(t.nombre)}</b>${t.cuenta ? '<br><small>Le llegará un aviso por correo.</small>' : ''}</span>`; }
+    $('#foRep').scrollIntoView({ behavior:'smooth', block:'center' }); setTimeout(() => $('#frText').focus({ preventScroll:true }), 300); return; }
+  if (e.target.closest('[data-to-x]')) { foTo = null; toBar(); return; }
+  const j = e.target.closest('[data-jump]'); if (j) { e.preventDefault(); const el = document.getElementById(j.dataset.jump); if (el) { el.scrollIntoView({ behavior:'smooth', block:'center' }); el.classList.add('fo-flash'); setTimeout(() => el.classList.remove('fo-flash'), 1500); } return; }
   const f = e.target.closest('#foFilt button'); if (f) { foCat = f.dataset.f; document.querySelectorAll('#foFilt button').forEach(x => x.setAttribute('aria-pressed', x === f)); renderForo(); }
 });
 $('#foSearch')?.addEventListener('input', e => { foQ = e.target.value.trim(); renderForo(); });
 $('#foForm')?.addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#foMsg'), b = e.target.querySelector('button[type=submit]');
   const d = { tipo:'tema', cat: $('#foCat').value, titulo: $('#foTitle').value.trim(), modelo: $('#foModel').value.trim(),
-    texto: $('#foText').value.trim(), nombre: $('#foName').value.trim(), web: $('#foWeb').value };
+    texto: $('#foText').value.trim(), nombre: SES ? SES.nombre : $('#foName').value.trim(), token: SES?.token || '', web: $('#foWeb').value };
   if (!d.titulo || !d.texto || !d.nombre) { say(m, 'err', 'Rellena el título, el texto y tu nombre.'); return; }
   b.disabled = true; b.textContent = 'Publicando…';
   try {
     const fotos = await photos($('#foFotos'), 4);
     const j = await post({ ...d, fotos });
-    localStorage.setItem(NAME_KEY, d.nombre); e.target.reset(); m.innerHTML = '';
+    if (!SES) localStorage.setItem(NAME_KEY, d.nombre); e.target.reset(); m.innerHTML = ''; paintSes();
     await loadForo(); if (j.id) openTema(j.id);
   } catch (err) {
     say(m, 'err', err.message === 'sin-servidor' ? offline : 'No se ha podido publicar. Prueba otra vez en un rato.');
@@ -201,18 +284,22 @@ $('#foForm')?.addEventListener('submit', async e => {
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'foRep') return; e.preventDefault();
   const m = $('#frMsg'), b = e.target.querySelector('button[type=submit]');
-  const d = { tipo:'respuesta', tema: foOpen, texto: $('#frText').value.trim(), nombre: $('#frName').value.trim(), web: $('#frWeb').value };
+  const d = { tipo:'respuesta', tema: foOpen, texto: $('#frText').value.trim(), nombre: SES ? SES.nombre : ($('#frName')?.value.trim() || ''),
+    token: SES?.token || '', responde: foTo?.id || '', web: $('#frWeb').value };
   if (!d.texto || !d.nombre) { say(m, 'err', 'Escribe tu respuesta y tu nombre.'); return; }
   b.disabled = true; b.textContent = 'Publicando…';
   try {
     const fotos = await photos($('#frFotos'), 3);
-    await post({ ...d, fotos }); localStorage.setItem(NAME_KEY, d.nombre);
+    const j = await post({ ...d, fotos }); if (!SES) localStorage.setItem(NAME_KEY, d.nombre);
+    $('#frText').value = ''; foTo = null;
     await loadForo();
+    const el = j.id && document.getElementById('rep-' + j.id); if (el) { el.scrollIntoView({ block:'center' }); el.classList.add('fo-flash'); }
   } catch (err) {
     say(m, 'err', err.message === 'sin-servidor' ? offline : 'No se ha podido publicar. Prueba otra vez en un rato.');
     b.disabled = false; b.textContent = 'Publicar respuesta';
   }
 });
 if ($('#foName')) $('#foName').value = localStorage.getItem(NAME_KEY) || '';
-renderForo(); loadForo();
+{ const [v, id] = location.hash.slice(1).split('/'); if (v === 'mecanica' && id) foOpen = id; }
+paintSes(); renderForo(); loadForo(); loadMe();
 })();
