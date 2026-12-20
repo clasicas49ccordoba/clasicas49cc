@@ -199,10 +199,15 @@ function paintSes(){
   if (foOpen) renderForo();
   if (typeof mkOpen !== 'undefined' && mkOpen) renderAds();
 }
+const MODELOS = { al:'Vespino AL', alx:'Vespino ALX', xe:'Vespino XE', nl:'Vespino NL', nlx:'Vespino NLX', f9:'Vespino F9', f18:'Vespino F18',
+  velo:'Vespino Velofax', l:'Vespino L', gl:'Vespino GL', sc:'Vespino SC', sca:'Vespino SCA', fds:'Derbi FDS 50', variant:'Derbi Variant Start',
+  ant:'Derbi Antorcha', cady:'Mobylette Cady E-14' };
+const modeloNombre = k => MODELOS[String(k || '').toLowerCase()] || String(k || '');
 function paintMotos(motos){
   const box = $('#acMotos'); if (!box) return;
   const l = Array.isArray(motos) ? motos : [];
-  box.innerHTML = l.length ? `<ul class="ac-motos">${l.map(m => `<li><a href="taller/${/^[a-z0-9]+$/.test(m.modelo || '') ? '#' + m.modelo : ''}"><b>${esc(m.nombre || m.modelo || 'Moto')}</b></a>${m.anio ? ` <span class="muted">· ${esc(m.anio)}</span>` : ''}${m.color ? ` <span class="muted">· ${esc(m.color)}</span>` : ''}</li>`).join('')}</ul>`
+  box.innerHTML = l.length ? `<ul class="ac-motos">${l.map(m => { const mod = modeloNombre(m.modelo), key = String(m.modelo || '').toLowerCase();
+      return `<li><a href="taller/${MODELOS[key] ? '#' + key : ''}"><b>${esc(m.nombre || mod || 'Moto')}</b></a>${m.nombre && mod ? ` <span class="muted">· ${esc(mod)}</span>` : ''}${m.anio ? ` <span class="muted">· ${esc(m.anio)}</span>` : ''}${m.color ? ` <span class="muted">· ${esc(m.color)}</span>` : ''}</li>`; }).join('')}</ul>`
     : '<p class="muted">Todavía no has guardado ninguna. Ábrelas en el Taller 3D, en «Añadir moto».</p>';
 }
 async function loadMe(){
