@@ -283,3 +283,13 @@ body.owner .hm-shop.shop-only{display:grid!important}
 @media(max-width:760px){.rt-next{grid-template-columns:1fr}.hm-more{grid-template-columns:1fr}.hm-more a+a{padding-left:0;border-left:0}.rt-people{columns:1}}
 .hm-logo{display:block;width:120px;height:120px;margin:0 0 14px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
 @media (max-width:600px){.hm-logo{width:84px;height:84px}.brand{font-size:15px;white-space:nowrap}}
+/* portada: foto a todo color */
+.hm-photo>img{opacity:1;height:clamp(460px,80vh,820px);object-position:50% 22%}
+.hm-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 38%,rgba(0,0,0,0) 62%),linear-gradient(0deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 35%);pointer-events:none}
+.hm-photo-in{z-index:1}
+@media (max-width:760px){
+ .hm-photo>img{height:auto;aspect-ratio:4/3;object-position:50% 60%}
+ .hm-photo::after{display:none}
+ .hm-photo-in{position:static;padding:22px 20px 30px;background:#111}
+ .hm-logo{margin-top:-64px;position:relative}
+}
