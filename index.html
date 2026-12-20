@@ -102,8 +102,9 @@
         <span class="rt-kicker">Próxima salida</span>
         <h3 id="rtTitle"></h3>
         <p id="rtWhen" class="muted"></p>
+        <div class="acc-gate" data-gate="rtForm" hidden><p>Para apuntarte a una ruta tienes que entrar con tu cuenta.</p><a class="btn" href="#cuenta" data-volver>Entrar o crear cuenta</a><span class="muted">Es gratis y tardas un minuto.</span></div>
         <form id="rtForm" class="rt-form" novalidate>
-          <label>Nombre<input id="rtName" required maxlength="50" autocomplete="name"></label>
+          <p class="acc-who muted"></p>
           <label>Moto<input id="rtMoto" maxlength="60" placeholder="Vespino AL"></label>
           <label>Teléfono (solo lo ve el organizador)<input id="rtTel" type="tel" maxlength="20" autocomplete="tel"></label>
           <label>Vienen contigo<select id="rtMas"><option value="0">Nadie más</option><option>1</option><option>2</option><option>3</option></select></label>
@@ -398,14 +399,14 @@
         <p>Explica bien el modelo y lo que pasa: cuándo empezó, qué has probado y qué ruido o síntoma tiene. Con fotos te ayudarán antes.</p>
         <p class="muted">Normas: respeto, nada de anuncios (para eso está el Mercadillo) y nada de datos personales de otros.</p>
       </div>
+      <div class="acc-gate" data-gate="foForm" hidden><p>Para abrir un tema tienes que entrar con tu cuenta.</p><a class="btn" href="#cuenta" data-volver>Entrar o crear cuenta</a><span class="muted">Es gratis y tardas un minuto.</span></div>
       <form id="foForm" novalidate>
         <label>Tipo<select id="foCat"><option>Problema</option><option>Pregunta</option><option>Truco útil</option><option>Dato curioso</option></select></label>
         <label>Título<input id="foTitle" required maxlength="100" placeholder="La AL se cala al soltar gas en caliente"></label>
         <label>Modelo de moto<input id="foModel" maxlength="50" placeholder="Vespino AL, Derbi Variant..."></label>
         <label>Cuéntalo<textarea id="foText" required rows="6" maxlength="3000"></textarea></label>
         <label>Fotos (hasta 4)<input id="foFotos" type="file" accept="image/*" multiple></label>
-        <label class="fo-anon">Tu nombre o apodo<input id="foName" required maxlength="50" autocomplete="nickname"></label>
-        <p class="fo-who muted" hidden></p>
+        <p class="acc-who muted"></p>
         <input id="foWeb" name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
         <button class="btn" type="submit">Publicar tema</button>
         <div id="foMsg" role="status"></div>
@@ -426,6 +427,7 @@
         <p>Sale en esta página al momento. Después te abrimos WhatsApp con el anuncio escrito para que lo mandes al grupo de Mercadillo.</p>
         <p class="muted">Normas: un anuncio por persona y día, con foto, modelo, precio, provincia y pueblo. Nada de pagos por adelantado a desconocidos. Si ya lo has vendido, avisa y lo quitamos.</p>
       </div>
+      <div class="acc-gate" data-gate="mkForm" hidden><p>Para publicar un anuncio tienes que entrar con tu cuenta.</p><a class="btn" href="#cuenta" data-volver>Entrar o crear cuenta</a><span class="muted">Es gratis y tardas un minuto.</span></div>
       <form id="mkForm" novalidate>
         <label>Tipo<select id="mkType"><option>Vendo pieza</option><option>Vendo moto</option><option>Busco</option></select></label>
         <label>Qué es<input id="mkTitle" required maxlength="80" placeholder="Carburador Dell'Orto SHA 12/12"></label>
@@ -435,7 +437,7 @@
         <label>Pueblo o zona<input id="mkZona" maxlength="40" placeholder="Lepe, Palma del Río, Córdoba capital..."></label>
         <label>Detalles<textarea id="mkDesc" rows="3" maxlength="600" placeholder="Estado, si funciona, si se envía..."></textarea></label>
         <label>Fotos (hasta 4)<input id="mkFotos" type="file" accept="image/*" multiple></label>
-        <label>Tu nombre<input id="mkName" required maxlength="50" autocomplete="name"></label>
+        <p class="acc-who muted"></p>
         <label>Cómo te contactan (se ve en el anuncio)<input id="mkContact" required maxlength="80" placeholder="Teléfono o @ de Instagram"></label>
         <input id="mkWeb" name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
         <button class="btn" type="submit">Publicar anuncio</button>

@@ -57,9 +57,9 @@ async function loadList(){
 }
 $('#rtForm')?.addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#rtMsg'), b = e.target.querySelector('button[type=submit]');
-  const d = { tipo:'ruta', ruta: next.id, titulo: next.title, nombre: $('#rtName').value.trim(), moto: $('#rtMoto').value.trim(),
+  const d = { tipo:'ruta', token: SES?.token || '', ruta: next.id, titulo: next.title, nombre: SES?.nombre || '', moto: $('#rtMoto').value.trim(),
     telefono: $('#rtTel').value.trim(), mas: $('#rtMas').value, web: $('#rtWeb').value };
-  if (!d.nombre) { say(m, 'err', 'Pon tu nombre.'); return; }
+  if (!SES) { paintSes(); return; }
   const txt = `Me apunto a la ${next.title} (${next.when}). ${d.nombre}${d.moto ? ', con la ' + d.moto : ''}${+d.mas ? ` y ${d.mas} más` : ''}.`;
   b.disabled = true; b.textContent = 'Apuntando…';
   try {
@@ -67,6 +67,7 @@ $('#rtForm')?.addEventListener('submit', async e => {
     say(m, 'ok', `Apuntado, ${esc(d.nombre)}. Ahora avisa en el grupo de Rutas: <a class="btn" style="margin-top:8px" href="${wa(txt)}" target="_blank" rel="noopener">Avisar en el grupo de Rutas</a>`);
     e.target.reset(); loadList();
   } catch (err) {
+    if (err.message === 'cuenta') { setSes(null); return; }
     say(m, 'err', (err.message === 'sin-servidor' ? offline : 'No se ha podido guardar.') + ` Apúntate por WhatsApp: <a href="${wa(txt)}" target="_blank" rel="noopener">mandar mensaje al grupo de Rutas</a>.`);
   } finally { b.disabled = false; b.textContent = 'Apuntarme'; }
 });
@@ -111,10 +112,11 @@ document.addEventListener('click', e => { const f = e.target.closest('#mkFilt bu
   mkFilter = f.dataset.f; document.querySelectorAll('#mkFilt button').forEach(x => x.setAttribute('aria-pressed', x === f)); renderAds(); });
 $('#mkForm')?.addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#mkMsg'), b = e.target.querySelector('button[type=submit]');
-  const d = { tipo:'anuncio', tipoAnuncio: $('#mkType').value, titulo: $('#mkTitle').value.trim(), modelo: $('#mkModel').value.trim(),
-    precio: $('#mkPrice').value, prov: $('#mkProv').value, zona: $('#mkZona').value.trim(), nombre: $('#mkName').value.trim(), contacto: $('#mkContact').value.trim(),
+  const d = { tipo:'anuncio', token: SES?.token || '', tipoAnuncio: $('#mkType').value, titulo: $('#mkTitle').value.trim(), modelo: $('#mkModel').value.trim(),
+    precio: $('#mkPrice').value, prov: $('#mkProv').value, zona: $('#mkZona').value.trim(), nombre: SES?.nombre || '', contacto: $('#mkContact').value.trim(),
     desc: $('#mkDesc').value.trim(), web: $('#mkWeb').value };
-  if (!d.titulo || !d.nombre || !d.contacto) { say(m, 'err', 'Rellena qué es, tu nombre y cómo contactarte.'); return; }
+  if (!SES) { paintSes(); return; }
+  if (!d.titulo || !d.contacto) { say(m, 'err', 'Rellena qué es y cómo contactarte.'); return; }
   const precio = d.precio ? d.precio + ' €' : (d.tipoAnuncio === 'Busco' ? '-' : 'A consultar');
   const txt = `*${d.tipoAnuncio.toUpperCase()}*: ${d.titulo}\nModelo: ${d.modelo || '-'}\nPrecio: ${precio}\nLugar: ${d.zona ? d.zona + ', ' : ''}${d.prov}\nContacto: ${d.nombre}, ${d.contacto}${d.desc ? '\n' + d.desc : ''}\n\nTambién en la web, en Mercadillo.`;
   b.disabled = true; b.textContent = 'Publicando…';
@@ -124,6 +126,7 @@ $('#mkForm')?.addEventListener('submit', async e => {
     say(m, 'ok', `Publicado en la web. Ahora mándalo al grupo de Mercadillo y añade la foto: <a class="btn" style="margin-top:8px" href="${wa(txt)}" target="_blank" rel="noopener">Mandar al grupo de Mercadillo</a>`);
     e.target.reset(); loadAds();
   } catch (err) {
+    if (err.message === 'cuenta') { setSes(null); return; }
     say(m, 'err', (err.message === 'sin-servidor' ? offline : 'No se ha podido publicar en la web.') + ` Puedes mandarlo al grupo igualmente: <a href="${wa(txt)}" target="_blank" rel="noopener">abrir WhatsApp</a>.`);
   } finally { b.disabled = false; b.textContent = 'Publicar anuncio'; }
 });
@@ -137,9 +140,8 @@ function paintSes(){
   const n = $('#navCuenta'); if (n) n.textContent = SES ? SES.nombre.split(' ')[0] : 'Entrar';
   if ($('#acOut')) { $('#acOut').hidden = !!SES; $('#acIn').hidden = !SES; }
   if (SES) { $('#acName').textContent = SES.nombre; $('#acEmail').textContent = SES.email; }
-  const anon = document.querySelector('#foForm .fo-anon'), who = document.querySelector('#foForm .fo-who');
-  if (anon) { anon.hidden = !!SES; who.hidden = false;
-    who.innerHTML = SES ? `Publicas como <b>${esc(SES.nombre)}</b>. Te avisaremos por correo cuando te respondan.` : 'Si <a href="#cuenta">entras con tu cuenta</a>, te avisamos por correo cuando te respondan.'; }
+  document.querySelectorAll('[data-gate]').forEach(g => { g.hidden = !!SES; const f = document.getElementById(g.dataset.gate); if (f) f.hidden = !SES; });
+  document.querySelectorAll('.acc-who').forEach(p => { p.innerHTML = SES ? `Como <b>${esc(SES.nombre)}</b> · <a href="#cuenta">no soy yo</a>` : ''; });
   if (foOpen) renderForo();
 }
 function paintMotos(motos){
@@ -163,7 +165,9 @@ async function acceder(form, data, msgSel){
   try {
     const j = await post(data);
     setSes({ token: j.token, id: j.usuario.id, nombre: j.usuario.nombre, email: j.usuario.email });
-    form.reset(); m.innerHTML = ''; loadMe(); window.scrollTo(0, 0);
+    form.reset(); m.innerHTML = ''; loadMe();
+    const back = sessionStorage.getItem('c49_volver'); sessionStorage.removeItem('c49_volver');
+    if (back && back !== '#cuenta') location.hash = back; else window.scrollTo(0, 0);
   } catch (err) {
     say(m, 'err', err.message === 'sin-servidor' ? offline : (err.message === 'Failed to fetch' ? 'No hay conexión. Prueba otra vez.' : esc(err.message)));
   } finally { b.disabled = false; b.textContent = t; }
@@ -177,6 +181,7 @@ $('#upAcc')?.addEventListener('submit', e => { e.preventDefault();
   if (!nombre || !email || clave.length < 6) { say($('#regMsg'), 'err', 'Rellena tu nombre, tu correo y una contraseña de al menos 6 caracteres.'); return; }
   acceder(e.target, { tipo:'registro', nombre, email, clave, web: $('#regWeb').value }, '#regMsg'); });
 $('#acOutBtn')?.addEventListener('click', () => { setSes(null); });
+document.addEventListener('click', e => { if (e.target.closest('[data-volver]')) sessionStorage.setItem('c49_volver', location.hash || '#inicio'); }, true);
 $('#acAvisos')?.addEventListener('change', async e => {
   try { await post({ tipo:'avisos', token: SES.token, avisos: e.target.checked }); say($('#acMsg'), 'ok', e.target.checked ? 'Avisos activados.' : 'Ya no te mandaremos avisos.'); }
   catch { e.target.checked = !e.target.checked; say($('#acMsg'), 'err', 'No se ha podido cambiar. Prueba otra vez.'); }
@@ -218,13 +223,12 @@ function renderForo(){
           return `<div class="fo-rep" id="rep-${esc(r.id)}">${q ? `<a class="fo-quote" href="#rep-${esc(q.id)}" data-jump="rep-${esc(q.id)}">↪ En respuesta a <b>${esc(q.nombre)}</b>: «${esc(corto(q.texto, 80))}»</a>` : ''}
           <p class="muted"><b>${esc(r.nombre)}</b> · ${hace(r.fecha)}</p><div class="fo-txt">${texto(r.texto)}</div>${fotosHtml(r.fotos, 'fo-pics sm')}
           ${r.id ? `<button type="button" class="fo-rbtn" data-to="${esc(r.id)}">↩ Responder a ${esc(r.nombre)}</button>` : ''}</div>`; }).join('')}
-        <form id="foRep" class="fo-repform" novalidate><h4>Responder</h4>
+        ${SES ? '' : `<div class="acc-gate fo-repform"><p>Para responder tienes que entrar con tu cuenta.</p><a class="btn" href="#cuenta" data-volver>Entrar o crear cuenta</a><span class="muted">Es gratis y tardas un minuto.</span></div>`}
+        <form id="foRep" class="fo-repform" novalidate ${SES ? '' : 'hidden'}><h4>Responder</h4>
           <div class="fo-to" id="frTo" hidden></div>
           <label>Tu respuesta<textarea id="frText" required rows="4" maxlength="2000"></textarea></label>
           <label>Fotos (hasta 3)<input id="frFotos" type="file" accept="image/*" multiple></label>
-          ${SES ? `<p class="muted">Respondes como <b>${esc(SES.nombre)}</b>.</p>`
-            : `<label>Tu nombre o apodo<input id="frName" required maxlength="50" autocomplete="nickname" value="${esc(localStorage.getItem(NAME_KEY) || '')}"></label>
-               <p class="muted" style="font-size:14px"><a href="#cuenta">Entra con tu cuenta</a> para que te avisemos por correo cuando te contesten.</p>`}
+          <p class="muted">Respondes como <b>${esc(SES?.nombre || '')}</b>. Te avisaremos por correo cuando te contesten.</p>
           <input id="frWeb" name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
           <button class="btn" type="submit">Publicar respuesta</button><div id="frMsg" role="status"></div></form>`;
       $('#frText').value = keep; toBar();
@@ -256,7 +260,8 @@ document.addEventListener('click', e => {
   const it = e.target.closest('[data-fo]'); if (it) { openTema(it.dataset.fo); return; }
   if (e.target.closest('[data-fo-back]')) { foOpen = null; foTo = null; setHash('mecanica'); renderForo(); $('#v-mecanica').scrollIntoView({ block:'start' }); return; }
   const to = e.target.closest('[data-to]');
-  if (to) { const t = TEMAS.find(x => x.id === foOpen); if (!t) return;
+  if (to) { if (!SES) { document.querySelector('#foTema .acc-gate')?.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+    const t = TEMAS.find(x => x.id === foOpen); if (!t) return;
     const r = to.dataset.to ? t.respuestas.find(x => x.id === to.dataset.to) : null;
     foTo = r ? { id: r.id, nombre: r.nombre, texto: r.texto, cuenta: r.cuenta } : null; toBar();
     if (!r) { const bar = $('#frTo'); bar.hidden = false; bar.innerHTML = `<span>Respondiendo a <b>${esc(t.nombre)}</b>${t.cuenta ? '<br><small>Le llegará un aviso por correo.</small>' : ''}</span>`; }
@@ -269,37 +274,40 @@ $('#foSearch')?.addEventListener('input', e => { foQ = e.target.value.trim(); re
 $('#foForm')?.addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#foMsg'), b = e.target.querySelector('button[type=submit]');
   const d = { tipo:'tema', cat: $('#foCat').value, titulo: $('#foTitle').value.trim(), modelo: $('#foModel').value.trim(),
-    texto: $('#foText').value.trim(), nombre: SES ? SES.nombre : $('#foName').value.trim(), token: SES?.token || '', web: $('#foWeb').value };
-  if (!d.titulo || !d.texto || !d.nombre) { say(m, 'err', 'Rellena el título, el texto y tu nombre.'); return; }
+    texto: $('#foText').value.trim(), nombre: SES?.nombre || '', token: SES?.token || '', web: $('#foWeb').value };
+  if (!SES) { paintSes(); return; }
+  if (!d.titulo || !d.texto) { say(m, 'err', 'Rellena el título y el texto.'); return; }
   b.disabled = true; b.textContent = 'Publicando…';
   try {
     const fotos = await photos($('#foFotos'), 4);
     const j = await post({ ...d, fotos });
-    if (!SES) localStorage.setItem(NAME_KEY, d.nombre); e.target.reset(); m.innerHTML = ''; paintSes();
+    e.target.reset(); m.innerHTML = ''; paintSes();
     await loadForo(); if (j.id) openTema(j.id);
   } catch (err) {
+    if (err.message === 'cuenta') { setSes(null); renderForo(); return; }
     say(m, 'err', err.message === 'sin-servidor' ? offline : 'No se ha podido publicar. Prueba otra vez en un rato.');
   } finally { b.disabled = false; b.textContent = 'Publicar tema'; }
 });
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'foRep') return; e.preventDefault();
   const m = $('#frMsg'), b = e.target.querySelector('button[type=submit]');
-  const d = { tipo:'respuesta', tema: foOpen, texto: $('#frText').value.trim(), nombre: SES ? SES.nombre : ($('#frName')?.value.trim() || ''),
+  if (!SES) { renderForo(); return; }
+  const d = { tipo:'respuesta', tema: foOpen, texto: $('#frText').value.trim(), nombre: SES.nombre,
     token: SES?.token || '', responde: foTo?.id || '', web: $('#frWeb').value };
-  if (!d.texto || !d.nombre) { say(m, 'err', 'Escribe tu respuesta y tu nombre.'); return; }
+  if (!d.texto) { say(m, 'err', 'Escribe tu respuesta.'); return; }
   b.disabled = true; b.textContent = 'Publicando…';
   try {
     const fotos = await photos($('#frFotos'), 3);
-    const j = await post({ ...d, fotos }); if (!SES) localStorage.setItem(NAME_KEY, d.nombre);
+    const j = await post({ ...d, fotos });
     $('#frText').value = ''; foTo = null;
     await loadForo();
     const el = j.id && document.getElementById('rep-' + j.id); if (el) { el.scrollIntoView({ block:'center' }); el.classList.add('fo-flash'); }
   } catch (err) {
+    if (err.message === 'cuenta') { setSes(null); renderForo(); return; }
     say(m, 'err', err.message === 'sin-servidor' ? offline : 'No se ha podido publicar. Prueba otra vez en un rato.');
     b.disabled = false; b.textContent = 'Publicar respuesta';
   }
 });
-if ($('#foName')) $('#foName').value = localStorage.getItem(NAME_KEY) || '';
 { const [v, id] = location.hash.slice(1).split('/'); if (v === 'mecanica' && id) foOpen = id; }
 paintSes(); renderForo(); loadForo(); loadMe();
 })();

@@ -358,3 +358,7 @@ body.owner .hm-shop.shop-only{display:grid!important}
 .fo-to button{background:none;border:0;font-size:16px;cursor:pointer;color:inherit;padding:0 4px}
 .fo-flash{animation:foflash 1.5s ease}
 @keyframes foflash{0%{background:#fff4c7}100%{background:transparent}}
+.acc-gate{display:grid;gap:10px;justify-items:start;padding:18px;border:1px dashed light-dark(#c9c4b8,#444);border-radius:6px;background:light-dark(#fbfaf6,#161616)}
+.acc-gate p{margin:0;font-weight:600}
+.acc-gate .muted{font-size:14px}
+.acc-who{margin:0}
