@@ -183,7 +183,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if
 const waShare=t=>'https://api.whatsapp.com/send?text='+encodeURIComponent(t);
 
 /* ---------- Navegación ---------- */
-const VIEWS=['inicio','taller','rutas','subir','reglamento','tienda','mercadillo','provincias','unete'];
+const VIEWS=['inicio','taller','rutas','subir','reglamento','tienda','mercadillo','mecanica','provincias','unete'];
 function route(force){const h=typeof force==='string'?force:location.hash.slice(1);let v=VIEWS.includes(h)?h:'inicio';if(v==='tienda'&&!OWNER)v='inicio';if($('#dlg').open)$('#dlg').close();
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));

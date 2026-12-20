@@ -21,6 +21,7 @@
             <a href="#reglamento">Reglamento</a>
       <a href="#tienda" class="shop-only">Tienda</a>
       <a href="#mercadillo">Mercadillo</a>
+      <a href="#mecanica">Mecánica</a>
       <a href="taller/">Taller 3D</a>
             <a href="#unete">Únete</a>
       <span id="cartN" hidden>0</span>
@@ -59,6 +60,7 @@
 
   <div class="hm-more">
    <a href="#mercadillo"><b>Mercadillo</b><span>Motos, piezas y recambios entre nosotros.</span></a>
+   <a href="#mecanica"><b>Mecánica</b><span>Averías, trucos y dudas. Pregunta y responde.</span></a>
    <a href="taller/"><b>Taller 3D</b><span>Despieces, referencias y pares de apriete por modelo.</span></a>
    <a href="#reglamento"><b>Reglamento</b><span>Cómo rodamos y qué esperamos de cada uno.</span></a>
   </div>
@@ -322,6 +324,38 @@
       <button class="btn" type="submit">Entrar en la comunidad</button>
       <div id="jMsg" role="status"></div>
     </form>
+  </div>
+</section>
+
+<section class="view" id="v-mecanica">
+  <div class="wrap">
+    <h2>Mecánica</h2>
+    <p>Cuenta una avería, comparte un truco o un dato curioso, o pregunta lo que no sepas. Cualquiera puede responder, y se pueden subir fotos.</p>
+    <div class="fo-tools">
+      <div class="filters" id="foFilt" role="group" aria-label="Filtrar temas"><button type="button" data-f="" aria-pressed="true">Todo</button><button type="button" data-f="Problema" aria-pressed="false">Problemas</button><button type="button" data-f="Pregunta" aria-pressed="false">Preguntas</button><button type="button" data-f="Truco útil" aria-pressed="false">Trucos</button><button type="button" data-f="Dato curioso" aria-pressed="false">Datos curiosos</button></div>
+      <input id="foSearch" type="search" placeholder="Buscar: carburador, Vespino AL, no arranca..." aria-label="Buscar en Mecánica">
+      <button type="button" class="btn" data-goto="foNew">Abrir un tema</button>
+    </div>
+    <div id="foList" class="fo-list"></div>
+    <div id="foTema" class="fo-tema" hidden></div>
+    <div class="two fo-new" id="foNew">
+      <div>
+        <h3>Abrir un tema</h3>
+        <p>Explica bien el modelo y lo que pasa: cuándo empezó, qué has probado y qué ruido o síntoma tiene. Con fotos te ayudarán antes.</p>
+        <p class="muted">Normas: respeto, nada de anuncios (para eso está el Mercadillo) y nada de datos personales de otros.</p>
+      </div>
+      <form id="foForm" novalidate>
+        <label>Tipo<select id="foCat"><option>Problema</option><option>Pregunta</option><option>Truco útil</option><option>Dato curioso</option></select></label>
+        <label>Título<input id="foTitle" required maxlength="100" placeholder="La AL se cala al soltar gas en caliente"></label>
+        <label>Modelo de moto<input id="foModel" maxlength="50" placeholder="Vespino AL, Derbi Variant..."></label>
+        <label>Cuéntalo<textarea id="foText" required rows="6" maxlength="3000"></textarea></label>
+        <label>Fotos (hasta 4)<input id="foFotos" type="file" accept="image/*" multiple></label>
+        <label>Tu nombre o apodo<input id="foName" required maxlength="50" autocomplete="nickname"></label>
+        <input id="foWeb" name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+        <button class="btn" type="submit">Publicar tema</button>
+        <div id="foMsg" role="status"></div>
+      </form>
+    </div>
   </div>
 </section>
 
