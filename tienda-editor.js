@@ -9,6 +9,7 @@ const cfgT = () => { try { return JSON.parse(localStorage.getItem('c49_cfg') || 
 const eu = n => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
 const cm = n => n.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' cm';
 const FUENTES = [['Oswald', 'Oswald'], ['Inter', 'Inter'], ['Georgia', 'Clásica'], ['Courier New', 'Máquina de escribir']];
+const txt = p => (window.C49_TXT || {})[p.id] || ['', []];
 const token = () => { try { return JSON.parse(localStorage.getItem('c49_sesion') || 'null')?.token || ''; } catch { return ''; } }; // sesión que guarda extra.js
 const PPP = 200, MAX_FOTO = 8 * 1024 * 1024;
 let grupo = 'Todo', P = null, S = null, sel = null, uid = 0;
@@ -28,7 +29,7 @@ function catalogo() {
   const gs = ['Todo', ...new Set(CAT.map(p => p.g))];
   root.innerHTML = `<div class="filters" role="group" aria-label="Tipo de producto">${gs.map(g => `<button type="button" data-g="${e(g)}" aria-pressed="${g === grupo}">${e(g)}</button>`).join('')}</div>
   <div class="ed-cat">${CAT.filter(p => grupo === 'Todo' || p.g === grupo).map(p => { const c = p.c[Math.min(p.c.length - 1, p.g === 'Camisetas' ? 0 : 1)];
-    return `<button type="button" class="ed-prod" data-p="${p.id}"><span class="ed-art">${C49_prenda(p.f, 'f', c[0], c[1]).svg}</span><b>${e(p.n)}</b><span class="price">desde ${eu(venta(p.p))}</span><span class="muted">${p.c.length > 1 ? p.c.length + ' colores' : e(p.c[0][1])}${p.t.length ? ' · ' + e(p.t[0]) + ' a ' + e(p.t.at(-1)) : ''}</span></button>`; }).join('')}</div>`;
+    return `<button type="button" class="ed-prod" data-p="${p.id}"><span class="ed-art">${C49_prenda(p.f, 'f', c[0], c[1]).svg}</span><b>${e(p.n)}</b><span class="price">desde ${eu(venta(p.p))}</span><span class="muted">${p.c.length > 1 ? p.c.length + ' colores' : e(p.c[0][1])}${p.t.length ? ' · ' + e(p.t[0]) + ' a ' + e(p.t.at(-1)) : ''}</span>${txt(p)[0] ? `<span class="ed-txt">${e(txt(p)[0])}</span>` : ''}</button>`; }).join('')}</div>`;
 }
 
 /* ---------- editor ---------- */
@@ -53,6 +54,7 @@ function paso1() {
       <div class="ed-zonas" role="group" aria-label="Zona de la prenda">${P.z.length > 1 ? P.z.map(z => `<button type="button" data-z="${z.k}">${e(z.n)}</button>`).join('') : ''}</div>
       <div class="ed-lienzo" id="edL"></div><p class="note" id="edNota"></p></div>
     <div class="ed-der"><h3>${e(P.n)}</h3><div class="price" id="edPrecio"></div><p class="note" id="edDesg"></p>
+      ${txt(P)[0] ? `<div class="ed-info"><p>${e(txt(P)[0])}</p><ul>${txt(P)[1].map(x => `<li>${e(x)}</li>`).join('')}</ul></div>` : ''}
       <fieldset><legend>Color: <b id="edColor"></b></legend><div class="ed-cols">${P.c.map((c, i) => `<button type="button" data-c="${i}" style="--c:#${c[0]}" title="${e(c[1])}" aria-label="${e(c[1])}"></button>`).join('')}</div></fieldset>
       ${P.t.length ? `<fieldset><legend>Talla</legend><div class="sizes row">${P.t.map(t => `<button type="button" data-t="${e(t)}">${e(t)}</button>`).join('')}</div></fieldset>` : ''}
       <fieldset><legend>Añade algo en: <b id="edZona"></b></legend><div class="row"><button type="button" class="btn sm" data-gal>Diseños del club</button><button type="button" class="btn ghost sm" data-sube>Subir mi logo</button><button type="button" class="btn ghost sm" data-texto>Escribir texto</button></div><div id="edPanel"></div></fieldset>
