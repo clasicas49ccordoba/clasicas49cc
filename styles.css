@@ -375,3 +375,10 @@ body.owner .hm-shop.shop-only{display:grid!important}
 .fo-item.is-demo,.ad.is-demo{border-style:dashed}
 .demo-nota{margin:14px 0;padding:12px 14px;border:2px dashed var(--y);border-radius:6px;background:light-dark(#FFF8D6,#2a2610)}
 .fo-main .demo-tag{align-self:flex-start;margin:0 0 4px}
+/* Denunciar */
+.fo-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.den-btn{background:none;border:0;padding:6px 0;color:var(--mute);font:500 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.den-btn:hover{color:var(--r);text-decoration:underline}
+.den-mot{display:grid;gap:6px}.den-mot label{display:flex;gap:8px;align-items:center;font-weight:400}
+#denForm{display:grid;gap:12px}#denForm h3,#denForm p{margin:0}
+.den-mot input[type=radio]{min-height:0;width:18px;height:18px;padding:0;margin:0;accent-color:var(--r)}.den-mot{gap:2px}.den-mot label{padding:6px 0}

@@ -32,10 +32,78 @@ async function photos(input, max){
     const s = Math.min(1, 1600 / Math.max(img.width, img.height));
     const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    if (await fotoMala(c)) { avisoFoto(f.name); throw new Error('foto'); }
     out.push({ name: f.name.replace(/\.\w+$/, '') + '.jpg', mime: 'image/jpeg', data: c.toDataURL('image/jpeg', .82).split(',')[1] });
   }
   return out;
 }
+
+/* ---------- Filtro de contenido ---------- */
+// Mismas palabras que en el servidor (backend/Codigo.gs, PROHIBIDAS).
+const PROHIBIDAS = ['droga', 'drogas', 'marihuana', 'hachis', 'cocaina', 'farlopa', 'heroina', 'mdma', 'extasis', 'anfetamina', 'anfetas', 'cogollos', 'porros',
+  'pistola', 'pistolas', 'revolver', 'escopeta', 'escopetas', 'rifle', 'municion', 'arma de fuego', 'armas de fuego', 'subfusil',
+  'robada', 'robado', 'robadas', 'robados', 'de dudosa procedencia', 'bastidor limado', 'bastidor borrado', 'bastidor manipulado',
+  'papeles falsos', 'documentacion falsa', 'matricula falsa', 'placa falsa',
+  'porno', 'sexo', 'escort', 'prostituta', 'prostitucion', 'desnuda', 'desnudo', 'desnudas', 'follar', 'pajillera',
+  'hijo de puta', 'hijoputa', 'maricon', 'subnormal', 'mongolo', 'sudaca', 'negrata'];
+const normT = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ');
+const prohibido = (...a) => { const t = ' ' + normT(a.join(' ')) + ' '; return PROHIBIDAS.some(w => t.includes(' ' + w + ' ')); };
+const PROHIBIDO_MSG = 'Tu texto tiene palabras que no se permiten en la web (drogas, armas, cosas robadas, contenido sexual o insultos). Revísalo, por favor. Mira las <a href="#reglamento" data-close>normas</a>.';
+const FOTO_MAL = 'Una de las fotos no parece apropiada y no se ha subido. Si crees que es un error, prueba con otra foto o escríbenos.';
+document.addEventListener('submit', e => {
+  const f = e.target; if (!['foForm', 'foRep', 'mcForm', 'mkForm', 'upAcc'].includes(f.id)) return;
+  const campos = [...f.querySelectorAll('textarea, input:not([type]), input[type=text], input[type=search]')].filter(x => !x.classList.contains('hp'));
+  if (!prohibido(...campos.map(x => x.value))) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const m = f.querySelector('[role=status]'); if (m) say(m, 'err', PROHIBIDO_MSG);
+}, true);
+// Revisión de fotos en el propio navegador (NSFWJS, modelo MobileNetV2 alojado en vendor/nsfw)
+let nsfwP = null;
+const cargaScript = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+function nsfwModelo(){
+  if (!nsfwP) nsfwP = (async () => {
+    const b = 'vendor/nsfw/';
+    await cargaScript(b + 'models/mobilenet_v2/model.min.js'); await cargaScript(b + 'models/mobilenet_v2/group1-shard1of1.min.js'); await cargaScript(b + 'nsfwjs.min.js');
+    return window.nsfwjs.load();
+  })().catch(() => null);
+  return nsfwP;
+}
+async function fotoMala(canvas){
+  try {
+    const m = await Promise.race([nsfwModelo(), new Promise(r => setTimeout(() => r(null), 25000))]); if (!m) return false;
+    const p = {}; (await m.classify(canvas)).forEach(x => p[x.className] = x.probability);
+    return (p.Porn || 0) + (p.Hentai || 0) > 0.6 || (p.Sexy || 0) > 0.9;
+  } catch { return false; }
+}
+function avisoFoto(n){ try { showDlg(`<h3>Foto no permitida</h3><p>«${esc(n)}» no parece una foto apropiada para la web, así que no se ha subido nada.</p><p class="muted">La web revisa las fotos automáticamente antes de publicarlas. Si es un error, prueba con otra foto.</p><button class="btn" data-close>Vale</button>`); } catch {} }
+document.addEventListener('change', e => { if (e.target.matches?.('input[type=file]') && e.target.files.length && e.target.id !== 'upFiles') nsfwModelo(); });
+const errTxt = err => err.message === 'foto' ? FOTO_MAL : err.message === 'prohibido' ? PROHIBIDO_MSG : null;
+
+/* ---------- Denunciar ---------- */
+const MOTIVOS = ['Foto inapropiada', 'Venta ilegal o cosa robada', 'Posible estafa', 'Insultos o acoso', 'Publicidad o spam', 'Otro motivo'];
+const denBtn = (que, id, demo) => id && !demo ? `<button type="button" class="den-btn" data-den="${que}|${esc(id)}">⚑ Denunciar</button>` : '';
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-den]'); if (!b) return;
+  const [que, id] = b.dataset.den.split('|');
+  if (!SES) { showDlg(`<h3>Denunciar</h3><p>Para denunciar tienes que entrar con tu cuenta. Así evitamos denuncias falsas.</p><div class="row"><a class="btn" href="#cuenta" data-close data-volver>Entrar o crear cuenta</a><button class="btn ghost" data-close>Cancelar</button></div>`); return; }
+  showDlg(`<form id="denForm" data-que="${esc(que)}" data-id="${esc(id)}"><h3>Denunciar</h3><p>¿Qué pasa con esta publicación? Nos llega un aviso y la revisamos. Si la denuncian varias personas, se oculta sola mientras tanto.</p>
+    <div class="den-mot">${MOTIVOS.map((m, i) => `<label><input type="radio" name="mot" value="${esc(m)}" ${i ? '' : 'checked'}> ${esc(m)}</label>`).join('')}</div>
+    <label>Detalle (opcional)<textarea id="denTxt" rows="2" maxlength="500"></textarea></label>
+    <div class="row"><button class="btn" type="submit">Enviar denuncia</button><button class="btn ghost" type="button" data-close>Cancelar</button></div><div id="denMsg" role="status"></div></form>`);
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'denForm') return; e.preventDefault();
+  const f = e.target, b = f.querySelector('button[type=submit]'), m = $('#denMsg');
+  b.disabled = true; b.textContent = 'Enviando…';
+  try {
+    const j = await post({ tipo:'denuncia', token: SES.token, que: f.dataset.que, id: f.dataset.id, motivo: f.mot.value, detalle: $('#denTxt').value.trim() });
+    $('#dlgBody').innerHTML = `<h3>Gracias</h3><p>${j.ya ? 'Ya habías denunciado esta publicación. La estamos revisando.' : j.oculto ? 'Varias personas la han denunciado, así que ya está oculta mientras la revisamos.' : 'Hemos recibido tu denuncia y la revisaremos lo antes posible.'}</p><button class="btn" data-close>Vale</button>`;
+    if (j.oculto) { f.dataset.que === 'anuncio' || f.dataset.que === 'comentario' ? loadAds() : loadForo(); }
+  } catch (err) {
+    if (err.message === 'cuenta') { setSes(null); $('#dlg').close(); return; }
+    say(m, 'err', errTxt(err) || 'No se ha podido enviar. Prueba otra vez en un rato.'); b.disabled = false; b.textContent = 'Enviar denuncia';
+  }
+});
 const offline = 'Todavía no está conectado el servidor de la web.';
 
 /* ---------- Rutas: apuntarse y lista ---------- */
@@ -68,7 +136,7 @@ $('#rtForm')?.addEventListener('submit', async e => {
     e.target.reset(); loadList();
   } catch (err) {
     if (err.message === 'cuenta') { setSes(null); return; }
-    say(m, 'err', (err.message === 'sin-servidor' ? offline : 'No se ha podido guardar.') + ` Apúntate por WhatsApp: <a href="${wa(txt)}" target="_blank" rel="noopener">mandar mensaje al grupo de Rutas</a>.`);
+    say(m, 'err', errTxt(err) || (err.message === 'sin-servidor' ? offline : 'No se ha podido guardar.') + ` Apúntate por WhatsApp: <a href="${wa(txt)}" target="_blank" rel="noopener">mandar mensaje al grupo de Rutas</a>.`);
   } finally { b.disabled = false; b.textContent = 'Apuntarme'; }
 });
 loadList();
@@ -86,7 +154,7 @@ $('#mdForm')?.addEventListener('submit', async e => {
     say(m, 'ok', `Recibido. Le hemos pasado la ${esc(modelo)} a Daniel con ${fotos.length} ${fotos.length === 1 ? 'foto' : 'fotos'}.`);
     e.target.reset();
   } catch (err) {
-    say(m, 'err', err.message === 'sin-servidor' ? offline + ' Mándalo por WhatsApp mientras tanto.' : 'No se ha podido enviar. Prueba con menos fotos.');
+    say(m, 'err', errTxt(err) || (err.message === 'sin-servidor' ? offline + ' Mándalo por WhatsApp mientras tanto.' : 'No se ha podido enviar. Prueba con menos fotos.'));
   } finally { b.disabled = false; b.textContent = 'Enviar petición'; }
 });
 
@@ -121,12 +189,12 @@ function renderAds(){
     pane.innerHTML = `<button type="button" class="fo-back" data-ad-back>← Todos los anuncios</button>${a.demo ? demoNota(' un anuncio') : ''}
       <article class="fo-post"><span class="ad-t">${esc(a.tipo)}</span><span class="ad-loc">${a.zona ? esc(a.zona) + ', ' : ''}${esc(a.prov)}</span><h3>${esc(a.titulo)}</h3>
       ${a.modelo ? `<p class="muted">${esc(a.modelo)}</p>` : ''}${a.desc ? `<div class="fo-txt">${texto(a.desc)}</div>` : ''}${fotosHtml(a.fotos, 'fo-pics')}
-      <p style="margin-top:12px"><b>${a.precio ? esc(a.precio) + ' €' : (a.tipo === 'Busco' ? '' : 'Precio a consultar')}</b> · ${esc(a.nombre)}${a.contacto ? ' · ' + esc(a.contacto) : ''} · ${hace(a.fecha)}</p></article>
+      <p style="margin-top:12px"><b>${a.precio ? esc(a.precio) + ' €' : (a.tipo === 'Busco' ? '' : 'Precio a consultar')}</b> · ${esc(a.nombre)}${a.contacto ? ' · ' + esc(a.contacto) : ''} · ${hace(a.fecha)}</p>${denBtn('anuncio', a.id, a.demo)}</article>
       <h4>${coms.length ? coms.length + (coms.length === 1 ? ' comentario' : ' comentarios') : 'Sin comentarios todavía'}</h4>
       ${coms.map(c => { const q = c.responde && byId[c.responde];
         return `<div class="fo-rep" id="mc-${esc(c.id)}">${q ? `<a class="fo-quote" href="#mc-${esc(q.id)}" data-jump="mc-${esc(q.id)}">↪ En respuesta a <b>${esc(q.nombre)}</b>: «${esc(corto(q.texto, 80))}»</a>` : ''}
         <p class="muted"><b>${esc(c.nombre)}</b>${c.nombre === a.nombre ? ' <span class="pill">Anunciante</span>' : ''} · ${hace(c.fecha)}</p><div class="fo-txt">${texto(c.texto)}</div>
-        <button type="button" class="fo-rbtn" data-mc-to="${esc(c.id)}">↩ Responder a ${esc(c.nombre)}</button></div>`; }).join('')}
+        <div class="fo-acts"><button type="button" class="fo-rbtn" data-mc-to="${esc(c.id)}">↩ Responder a ${esc(c.nombre)}</button>${denBtn('comentario', c.id, a.demo)}</div></div>`; }).join('')}
       ${a.demo ? demoNota(' un anuncio') : SES ? `<form id="mcForm" class="fo-repform" novalidate><h4>Escribe un comentario</h4>
           <div class="fo-to" id="mcTo" hidden></div>
           <label>Comentario<textarea id="mcText" rows="3" maxlength="1000" placeholder="¿Sigue disponible? ¿Lo mandas por correo?"></textarea></label>
@@ -176,7 +244,7 @@ document.addEventListener('submit', async e => {
     const el = j.id && document.getElementById('mc-' + j.id); if (el) { el.scrollIntoView({ block:'center' }); el.classList.add('fo-flash'); }
   } catch (err) {
     if (err.message === 'cuenta') { setSes(null); renderAds(); return; }
-    say(m, 'err', 'No se ha podido publicar. Prueba otra vez en un rato.'); b.disabled = false; b.textContent = 'Publicar comentario';
+    say(m, 'err', errTxt(err) || 'No se ha podido publicar. Prueba otra vez en un rato.'); b.disabled = false; b.textContent = 'Publicar comentario';
   }
 });
 document.addEventListener('click', e => { const f = e.target.closest('#mkFilt button'); if (!f) return;
@@ -198,7 +266,7 @@ $('#mkForm')?.addEventListener('submit', async e => {
     e.target.reset(); loadAds();
   } catch (err) {
     if (err.message === 'cuenta') { setSes(null); return; }
-    say(m, 'err', (err.message === 'sin-servidor' ? offline : 'No se ha podido publicar en la web.') + ` Puedes mandarlo al grupo igualmente: <a href="${wa(txt)}" target="_blank" rel="noopener">abrir WhatsApp</a>.`);
+    say(m, 'err', errTxt(err) || (err.message === 'sin-servidor' ? offline : 'No se ha podido publicar en la web.') + ` Puedes mandarlo al grupo igualmente: <a href="${wa(txt)}" target="_blank" rel="noopener">abrir WhatsApp</a>.`);
   } finally { b.disabled = false; b.textContent = 'Publicar anuncio'; }
 });
 loadAds();
@@ -247,7 +315,7 @@ async function acceder(form, data, msgSel){
     const back = sessionStorage.getItem('c49_volver'); sessionStorage.removeItem('c49_volver');
     if (back && back !== '#cuenta') location.hash = back; else window.scrollTo(0, 0);
   } catch (err) {
-    say(m, 'err', err.message === 'sin-servidor' ? offline : (err.message === 'Failed to fetch' ? 'No hay conexión. Prueba otra vez.' : esc(err.message)));
+    say(m, 'err', errTxt(err) || (err.message === 'sin-servidor' ? offline : (err.message === 'Failed to fetch' ? 'No hay conexión. Prueba otra vez.' : esc(err.message))));
   } finally { b.disabled = false; b.textContent = t; }
 }
 $('#inForm')?.addEventListener('submit', e => { e.preventDefault();
@@ -296,12 +364,12 @@ function renderForo(){
         <article class="fo-post"><span class="fo-cat" data-c="${esc(t.cat)}">${esc(t.cat)}</span><h3>${esc(t.titulo)}</h3>
         <p class="muted">${esc(t.nombre)}${t.modelo ? ' · ' + esc(t.modelo) : ''} · ${hace(t.fecha)}</p>
         <div class="fo-txt">${texto(t.texto)}</div>${fotosHtml(t.fotos, 'fo-pics')}
-        <button type="button" class="fo-rbtn" data-to="">↩ Responder a ${esc(t.nombre)}</button></article>
+        <div class="fo-acts"><button type="button" class="fo-rbtn" data-to="">↩ Responder a ${esc(t.nombre)}</button>${denBtn('tema', t.id, t.demo)}</div></article>
         <h4>${t.respuestas.length ? t.respuestas.length + (t.respuestas.length === 1 ? ' respuesta' : ' respuestas') : 'Todavía sin respuestas'}</h4>
         ${t.respuestas.map(r => { const q = r.responde && byId[r.responde];
           return `<div class="fo-rep" id="rep-${esc(r.id)}">${q ? `<a class="fo-quote" href="#rep-${esc(q.id)}" data-jump="rep-${esc(q.id)}">↪ En respuesta a <b>${esc(q.nombre)}</b>: «${esc(corto(q.texto, 80))}»</a>` : ''}
           <p class="muted"><b>${esc(r.nombre)}</b> · ${hace(r.fecha)}</p><div class="fo-txt">${texto(r.texto)}</div>${fotosHtml(r.fotos, 'fo-pics sm')}
-          ${r.id ? `<button type="button" class="fo-rbtn" data-to="${esc(r.id)}">↩ Responder a ${esc(r.nombre)}</button>` : ''}</div>`; }).join('')}
+          <div class="fo-acts">${r.id ? `<button type="button" class="fo-rbtn" data-to="${esc(r.id)}">↩ Responder a ${esc(r.nombre)}</button>` : ''}${denBtn('respuesta', r.id, t.demo)}</div></div>`; }).join('')}
         ${t.demo ? demoNota(' un tema de Mecánica') : SES ? '' : `<div class="acc-gate fo-repform"><p>Para responder tienes que entrar con tu cuenta.</p><a class="btn" href="#cuenta" data-volver>Entrar o crear cuenta</a><span class="muted">Es gratis y tardas un minuto.</span></div>`}
         <form id="foRep" class="fo-repform" novalidate ${SES && !t.demo ? '' : 'hidden'}><h4>Responder</h4>
           <div class="fo-to" id="frTo" hidden></div>
@@ -365,7 +433,7 @@ $('#foForm')?.addEventListener('submit', async e => {
     await loadForo(); if (j.id) openTema(j.id);
   } catch (err) {
     if (err.message === 'cuenta') { setSes(null); renderForo(); return; }
-    say(m, 'err', err.message === 'sin-servidor' ? offline : 'No se ha podido publicar. Prueba otra vez en un rato.');
+    say(m, 'err', errTxt(err) || (err.message === 'sin-servidor' ? offline : 'No se ha podido publicar. Prueba otra vez en un rato.'));
   } finally { b.disabled = false; b.textContent = 'Publicar tema'; }
 });
 document.addEventListener('submit', async e => {
@@ -384,7 +452,7 @@ document.addEventListener('submit', async e => {
     const el = j.id && document.getElementById('rep-' + j.id); if (el) { el.scrollIntoView({ block:'center' }); el.classList.add('fo-flash'); }
   } catch (err) {
     if (err.message === 'cuenta') { setSes(null); renderForo(); return; }
-    say(m, 'err', err.message === 'sin-servidor' ? offline : 'No se ha podido publicar. Prueba otra vez en un rato.');
+    say(m, 'err', errTxt(err) || (err.message === 'sin-servidor' ? offline : 'No se ha podido publicar. Prueba otra vez en un rato.'));
     b.disabled = false; b.textContent = 'Publicar respuesta';
   }
 });
@@ -392,8 +460,8 @@ document.addEventListener('submit', async e => {
 // ===== Botones «¿Cómo funciona?» =====
 const AYUDA = {
   rutas: ['¿Cómo funcionan las rutas?', ['Arriba eliges tu provincia y ves las próximas rutas.', 'Pulsa <b>Apuntarme</b> en la ruta que quieras. Necesitas tu cuenta (es gratis).', 'Pon cuántos vais y qué moto llevas. Te sale en la lista de inscritos.', 'El día de la ruta, sé puntual en el punto de salida y lleva casco, papeles y depósito lleno.']],
-  mecanica: ['¿Cómo funciona Mecánica?', ['Cada tema es una avería, una pregunta, un truco o un dato curioso.', 'Pulsa un tema para leerlo entero con sus respuestas y fotos.', 'Con <b>↩ Responder a…</b> contestas a esa persona en concreto, y le llega un correo avisándole.', 'Para abrir un tema pulsa <b>Abrir un tema</b>, cuenta el modelo y lo que pasa, y sube fotos si puedes.', 'Para escribir hace falta entrar con tu cuenta. Leer es libre.'], 'mecanica/ejemplo', 'Ver un tema de ejemplo'],
-  mercadillo: ['¿Cómo funciona el Mercadillo?', ['Aquí se venden y se buscan motos y piezas entre la comunidad.', 'Filtra por tipo o por provincia. Cada anuncio dice el pueblo o la zona.', 'Pulsa <b>💬 Preguntar</b> para comentar en un anuncio. Al anunciante le llega un correo.', 'Para poner tu anuncio rellena el formulario de abajo con foto, precio y zona. Después puedes mandarlo al grupo de WhatsApp.', 'Para publicar o comentar hace falta tu cuenta. Nunca pagues por adelantado a desconocidos.'], 'mercadillo/ejemplo', 'Ver un anuncio de ejemplo'],
+  mecanica: ['¿Cómo funciona Mecánica?', ['Cada tema es una avería, una pregunta, un truco o un dato curioso.', 'Pulsa un tema para leerlo entero con sus respuestas y fotos.', 'Con <b>↩ Responder a…</b> contestas a esa persona en concreto, y le llega un correo avisándole.', 'Para abrir un tema pulsa <b>Abrir un tema</b>, cuenta el modelo y lo que pasa, y sube fotos si puedes.', 'Para escribir hace falta entrar con tu cuenta. Leer es libre.', 'Si ves algo que no debería estar, pulsa <b>⚑ Denunciar</b> y lo revisamos.'], 'mecanica/ejemplo', 'Ver un tema de ejemplo'],
+  mercadillo: ['¿Cómo funciona el Mercadillo?', ['Aquí se venden y se buscan motos y piezas entre la comunidad.', 'Filtra por tipo o por provincia. Cada anuncio dice el pueblo o la zona.', 'Pulsa <b>💬 Preguntar</b> para comentar en un anuncio. Al anunciante le llega un correo.', 'Para poner tu anuncio rellena el formulario de abajo con foto, precio y zona. Después puedes mandarlo al grupo de WhatsApp.', 'Para publicar o comentar hace falta tu cuenta. Nunca pagues por adelantado a desconocidos.', 'Si un anuncio parece una estafa o algo ilegal, pulsa <b>⚑ Denunciar</b>.'], 'mercadillo/ejemplo', 'Ver un anuncio de ejemplo'],
   cuenta: ['¿Para qué sirve tu cuenta?', ['Crea tu cuenta con un nombre o apodo, tu correo y una contraseña. Es gratis.', 'Con ella puedes publicar en Mecánica, el Mercadillo y apuntarte a rutas.', 'En <b>Mis motos</b> se guardan las motos que añades en el Taller 3D.', 'En <b>Avisos</b> eliges si quieres un correo cuando te respondan en Mecánica o en el Mercadillo.']],
   unete: ['¿Cómo me uno?', ['Rellena tus datos y entras directamente en la comunidad de WhatsApp.', 'Dentro tienes los grupos de Mercadillo, Mecánica y el de tu provincia.', 'Preséntate con una foto de tu moto antes de escribir.', 'Y síguenos en Instagram para ver las rutas y las motos de la gente.']]
 };
