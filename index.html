@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="tienda-editor.css">
 </head>
 <body>
 <div class="demo" id="demo">Pagos en modo de prueba: todavía no se cobra nada.</div>
@@ -316,6 +317,9 @@
     <h2 data-edit="tienda-1">Tienda</h2>
     <p data-edit="tienda-2">Merch oficial con los diseños de nuestras motos. Se fabrica bajo pedido y te llega a casa en 5 a 8 días (envío 6,90 €). Pagas de forma segura con PayPal o con tarjeta.</p>
     <div class="row" style="margin-bottom:24px"><span class="pill r">Colección de invierno disponible</span><span class="pill">Envío a toda España</span></div>
+    <h3 class="shopH" id="disenadorT">Diseña tu prenda</h3>
+    <p class="muted">Elige el producto, el color y la talla, y coloca donde quieras nuestros diseños, tu logo o un texto. No se te cobra hasta que encarguemos tu prenda.</p>
+    <div id="disenador"></div>
     <h3 data-edit="tienda-3" class="shopH">Colección de invierno <span class="pill y">Nuevo</span></h3>
     <p data-edit="tienda-4" class="muted">Sudaderas con el diseño de tu moto, gorro y braga para las rutas de frío.</p>
     <div class="grid" id="shopW"></div>
@@ -532,5 +536,8 @@
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script src="app.js"></script>
 <script src="extra.js"></script>
+<script src="tienda-datos.js"></script>
+<script src="tienda-prendas.js"></script>
+<script src="tienda-editor.js"></script>
 </body>
 </html>
