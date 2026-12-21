@@ -9,6 +9,7 @@ const cfgT = () => { try { return JSON.parse(localStorage.getItem('c49_cfg') || 
 const eu = n => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
 const cm = n => n.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' cm';
 const FUENTES = [['Oswald', 'Oswald'], ['Inter', 'Inter'], ['Georgia', 'Clásica'], ['Courier New', 'Máquina de escribir']];
+const token = () => { try { return SES && SES.token || ''; } catch { return ''; } }; // SES viene de extra.js
 const PPP = 200, MAX_FOTO = 8 * 1024 * 1024;
 let grupo = 'Todo', P = null, S = null, sel = null, uid = 0;
 
@@ -193,13 +194,13 @@ async function paso2() {
     if (!window.C49_PP) return err('Los pagos online todavía no están activados. Vuelve muy pronto.');
     const bt = f.querySelector('[type=submit]'); bt.disabled = true; say('<p>Subiendo tu diseño. No cierres la página…</p>');
     try {
-      const sube = async (dato, mime, nombre) => { const j = await window.C49_post({ tipo: 'disArchivo', data: b64(dato), mime, nombre }); if (!j.ok) throw new Error(j.error); return j.id; };
+      const sube = async (dato, mime, nombre) => { const j = await window.C49_post({ tipo: 'disArchivo', token: token(), data: b64(dato), mime, nombre }); if (!j.ok) throw new Error(j.error); return j.id; };
       const zonas = [];
       for (const k of usadas()) { const o = { k, el: [] };
         o.vista = await sube(fotos[k].vista, 'image/jpeg', `vista_${k}.jpg`); o.impresion = await sube(fotos[k].impresion, 'image/png', `imprimir_${k}.png`);
         for (const x of S.el[k]) { const y = { tipo: x.tipo, n: x.n, ref: x.ref, texto: x.texto, fuente: x.fuente, color: x.color, w: +x.w.toFixed(1), h: +x.h.toFixed(1), x: +x.x.toFixed(1), y: +x.y.toFixed(1), r: x.r }; if (x.tipo === 'foto') y.archivo = await sube(x.ver, x.mime, 'original_' + x.n); o.el.push(y); }
         zonas.push(o); }
-      const j = await window.C49_post({ tipo: 'disCrear', producto: P.id, color: S.color[0], colorN: S.color[1], talla: S.talla, q: S.q, zonas, entrega: v.entrega, nombre: v.nombre, email: v.email, tel: v.tel, calle: v.calle, cp: v.cp, ciudad: v.ciudad, prov: v.prov, nota: v.nota });
+      const j = await window.C49_post({ tipo: 'disCrear', token: token(), producto: P.id, color: S.color[0], colorN: S.color[1], talla: S.talla, q: S.q, zonas, entrega: v.entrega, nombre: v.nombre, email: v.email, tel: v.tel, calle: v.calle, cp: v.cp, ciudad: v.ciudad, prov: v.prov, nota: v.nota });
       if (!j.ok) throw new Error(j.error);
       d.querySelector('#edTot').textContent = eu(+j.total); say(''); bt.hidden = true; [...f.elements].forEach(x => { x.disabled = true; });
       await sdk(); d.querySelector('#edPP').innerHTML = '';
