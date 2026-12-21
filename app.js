@@ -45,7 +45,8 @@ function renderHome(){
   $('#homeProvs').innerHTML=PROVS.map(p=>{const on=ACTIVE.includes(p);return `<a href="${on?'#rutas':'#provincias'}" class="${on?'on':''}"><b>${p}</b>${on?'Activa':'Próximamente'}</a>`}).join('');
 }
 function renderRoutes(){
-  $('#provFilter').innerHTML=['Todas',...PROVS].map(p=>`<button type="button" data-p="${p}" aria-pressed="${p===fProv}">${p}</button>`).join('');
+  const conR=PROVS.filter(p=>ROUTES.some(r=>r.prov===p)||(window.C49_NEXT&&window.C49_NEXT.prov===p));$('#provFilter').hidden=conR.length<2;
+  $('#provFilter').innerHTML=['Todas',...conR].map(p=>`<button type="button" data-p="${p}" aria-pressed="${p===fProv}">${p}</button>`).join('');
   const nx=window.C49_NEXT,showNext=!nx||fProv==='Todas'||fProv===nx.prov;
   $('#apuntarse').hidden=!showNext;$('#rtNone').hidden=showNext;
   if(!showNext)$('#rtNone').innerHTML=`No hay salidas próximas en ${esc(fProv)} todavía. La siguiente es en ${esc(nx.prov)}: <a href="#rutas" data-p="Todas" class="rt-all">${esc(nx.title)}, ${esc(nx.when)}</a>. <a href="#provincias">¿Organizas rutas en ${esc(fProv)}?</a>`;
@@ -178,7 +179,7 @@ function renderCart(){
 function showDlg(h){$('#dlgBody').innerHTML=h;$('#dlg').showModal()}
 
 /* ---------- Provincias y alta ---------- */
-function renderProvs(){$('#provList').innerHTML=PROVS.map(p=>{const on=ACTIVE.includes(p);return `<div class="card ${on?'on':''}"><h3>${p}</h3>${on?'<span class="pill g">Activa</span><p class="muted" style="margin:0">Grupo de WhatsApp, rutas mensuales y merch propio.</p><a class="btn" href="#unete">Unirme</a>':'<span class="pill">Próximamente</span><p class="muted" style="margin:0">Buscamos a alguien que coordine las rutas aquí.</p><a class="btn ghost" href="#unete" data-coord="'+p+'">Quiero coordinar</a>'}</div>`}).join('');
+function renderProvs(){const act=PROVS.filter(p=>ACTIVE.includes(p)),rest=PROVS.filter(p=>!ACTIVE.includes(p));$('#provList').innerHTML=act.map(p=>`<div class="pv-on"><img src="img/rutas/r0301_1.jpg" alt="" loading="lazy"><div><span class="pill g">Activa</span><h3>${p}</h3><p>Grupo de WhatsApp y una ruta al mes. Aquí empezó todo.</p><div class="row"><a class="btn" href="#unete">Unirme</a><a class="btn ghost" href="#rutas">Ver sus rutas</a></div></div></div>`).join('')+`<div class="pv-rest"><h3>Todavía sin grupo</h3><p class="muted">Si tienes una clásica en alguna de estas provincias y te animas a organizar las rutas, escríbenos y te echamos una mano para arrancar.</p><div class="pv-list">${rest.map(p=>`<a href="#unete" data-coord="${p}">${p}<span>Quiero coordinar</span></a>`).join('')}</div></div>`
   $('#jProv').innerHTML=PROVS.map(p=>`<option${p==='Córdoba'?' selected':''}>${p}</option>`).join('')}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-coord]');if(c)setTimeout(()=>{$('#jProv').value=c.dataset.coord;$('#jMoto').focus()},0)});
 $('#joinForm').addEventListener('submit',e=>{e.preventDefault();

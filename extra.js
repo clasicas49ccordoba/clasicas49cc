@@ -772,3 +772,18 @@ paintSes(); pintaAdmin(); cargaCfg(); renderForo(); loadForo(); loadMe();
   n.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
   addEventListener('hashchange', () => set(false));
 })();
+
+// Botones de elegir fotos en español y más grandes
+(() => {
+  const txt = i => i.files.length ? (i.files.length === 1 ? '1 archivo elegido: ' + i.files[0].name : i.files.length + ' archivos elegidos') : 'Ningún archivo elegido todavía';
+  document.querySelectorAll('input[type=file]').forEach(i => {
+    if (i.closest('.fpick')) return;
+    const w = document.createElement('span'); w.className = 'fpick';
+    i.parentNode.insertBefore(w, i); w.appendChild(i);
+    const b = document.createElement('span'); b.className = 'fpick-b'; b.setAttribute('aria-hidden', 'true'); b.textContent = '📷 Elegir ' + (/video/.test(i.accept) ? 'fotos o vídeos' : 'fotos');
+    const s = document.createElement('span'); s.className = 'fpick-s'; s.textContent = txt(i);
+    w.append(b, s);
+    i.addEventListener('change', () => s.textContent = txt(i));
+    i.form?.addEventListener('reset', () => setTimeout(() => s.textContent = txt(i)));
+  });
+})();
