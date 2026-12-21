@@ -763,3 +763,12 @@ document.addEventListener('click', e => {
 { const [v, id] = location.hash.slice(1).split('/'); if (v === 'mecanica' && id) foOpen = id; if (v === 'mercadillo' && id) mkOpen = id; if (v === 'mensajes') msgOpen = id || null; }
 paintSes(); pintaAdmin(); cargaCfg(); renderForo(); loadForo(); loadMe();
 })();
+
+// Menú en móvil
+(() => {
+  const b = document.getElementById('menuBtn'), n = document.getElementById('mainNav'); if (!b || !n) return;
+  const set = o => { n.classList.toggle('open', o); b.setAttribute('aria-expanded', o); b.firstElementChild.textContent = o ? '✕' : '☰'; };
+  b.addEventListener('click', () => set(!n.classList.contains('open')));
+  n.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  addEventListener('hashchange', () => set(false));
+})();
