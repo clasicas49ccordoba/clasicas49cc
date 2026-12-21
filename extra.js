@@ -218,6 +218,25 @@ function renderAds(){
     : `<p class="muted">${API ? (mkLoaded ? 'No hay anuncios con ese filtro.' : 'Cargando anuncios…') : 'Aquí saldrán los anuncios en cuanto esté conectado el servidor.'}</p>`;
 }
 
+/* ---------- Mis temas de Mecánica (solo lectura) ---------- */
+let MIST = null;
+async function loadMisTemas(){
+  if (!SES || !API) return;
+  try { const j = await post({ tipo:'misTemas', token: SES.token }); MIST = j.temas || []; } catch { return; }
+  paintMisTemas();
+}
+function paintMisTemas(){
+  const box = $('#acTemas'); if (!box) return;
+  if (!SES) { box.innerHTML = ''; return; }
+  if (!MIST) { box.innerHTML = '<p class="muted">Cargando…</p>'; return; }
+  const item = t => `<a class="mt-item" href="#mecanica/${esc(t.id)}"><span class="fo-cat" data-c="${esc(t.cat)}">${esc(t.cat)}</span><b>${esc(t.titulo)}</b>
+    <span class="muted">${t.respuestas} ${t.respuestas === 1 ? 'respuesta' : 'respuestas'}${t.misRespuestas ? ' · ' + t.misRespuestas + ' tuya' + (t.misRespuestas > 1 ? 's' : '') : ''} · ${hace(t.fecha)}</span></a>`;
+  const ab = MIST.filter(t => t.mio), re = MIST.filter(t => !t.mio);
+  box.innerHTML = MIST.length ? `${ab.length ? `<h4>Temas que has abierto</h4><div class="mt-list">${ab.map(item).join('')}</div>` : ''}
+    ${re.length ? `<h4>Temas en los que has respondido</h4><div class="mt-list">${re.map(item).join('')}</div>` : ''}`
+    : '<p class="muted">Todavía no has abierto ni respondido ningún tema. <a href="#mecanica">Ir a Mecánica</a></p>';
+}
+
 /* ---------- Gestionar mis anuncios ---------- */
 async function loadMis(){
   if (!SES || !API) return;
@@ -412,7 +431,7 @@ loadAds();
 /* ---------- Cuentas ---------- */
 const SKEY = 'c49_sesion';
 let SES = null; try { SES = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch {}
-function setSes(x){ SES = x; if (!x) { MIS = []; paintMis(); CHATS = []; paintChats(); } else if (!CHATS.length) loadChats(); if (x) localStorage.setItem(SKEY, JSON.stringify(x)); else localStorage.removeItem(SKEY); paintSes(); }
+function setSes(x){ SES = x; if (!x) { MIS = []; paintMis(); MIST = null; paintMisTemas(); CHATS = []; paintChats(); } else if (!CHATS.length) loadChats(); if (x) localStorage.setItem(SKEY, JSON.stringify(x)); else localStorage.removeItem(SKEY); paintSes(); }
 function paintSes(){
   const n = $('#navCuenta'); if (n) n.textContent = SES ? SES.nombre.split(' ')[0] : 'Entrar';
   if ($('#acOut')) { $('#acOut').hidden = !!SES; $('#acIn').hidden = !SES; }
@@ -441,7 +460,7 @@ async function loadMe(){
     setSes({ ...SES, id: j.usuario.id, nombre: j.usuario.nombre, email: j.usuario.email });
     if ($('#acAvisos')) $('#acAvisos').checked = !!j.usuario.avisos;
     if ($('#acAvisosMk')) $('#acAvisosMk').checked = j.usuario.avisosMerca !== false;
-    paintMotos(j.motos); loadMis();
+    paintMotos(j.motos); loadMis(); loadMisTemas();
   } catch (err) { if (err.message === 'sesion') setSes(null); }
 }
 async function acceder(form, data, msgSel){
@@ -569,7 +588,7 @@ $('#foForm')?.addEventListener('submit', async e => {
     const fotos = await photos($('#foFotos'), 4);
     const j = await post({ ...d, fotos });
     e.target.reset(); m.innerHTML = ''; paintSes();
-    await loadForo(); if (j.id) openTema(j.id);
+    await loadForo(); loadMisTemas(); if (j.id) openTema(j.id);
   } catch (err) {
     if (err.message === 'cuenta') { setSes(null); renderForo(); return; }
     say(m, 'err', errTxt(err) || (err.message === 'sin-servidor' ? offline : 'No se ha podido publicar. Prueba otra vez en un rato.'));
@@ -587,7 +606,7 @@ document.addEventListener('submit', async e => {
     const fotos = await photos($('#frFotos'), 3);
     const j = await post({ ...d, fotos });
     $('#frText').value = ''; foTo = null;
-    await loadForo();
+    await loadForo(); loadMisTemas();
     const el = j.id && document.getElementById('rep-' + j.id); if (el) { el.scrollIntoView({ block:'center' }); el.classList.add('fo-flash'); }
   } catch (err) {
     if (err.message === 'cuenta') { setSes(null); renderForo(); return; }

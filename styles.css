@@ -426,3 +426,8 @@ nav a[aria-current=page] .nbadge{background:#fff;color:var(--r)}
 .msg-form{max-width:none}
 .nm-ico{display:none}
 @media (max-width:600px){.nm-ico{display:inline}.nm-t{display:none}}
+/* Mis temas */
+#acTemas h4{margin:14px 0 8px}
+.mt-list{display:grid;gap:8px}
+.mt-item{display:grid;gap:4px;padding:10px 12px;border:1px solid light-dark(#d8d4cb,#333);border-radius:6px;color:inherit;text-decoration:none}
+.mt-item:hover{border-color:var(--r)}.mt-item .fo-cat{justify-self:start}
