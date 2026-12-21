@@ -382,3 +382,47 @@ body.owner .hm-shop.shop-only{display:grid!important}
 .den-mot{display:grid;gap:6px}.den-mot label{display:flex;gap:8px;align-items:center;font-weight:400}
 #denForm{display:grid;gap:12px}#denForm h3,#denForm p{margin:0}
 .den-mot input[type=radio]{min-height:0;width:18px;height:18px;padding:0;margin:0;accent-color:var(--r)}.den-mot{gap:2px}.den-mot label{padding:6px 0}
+/* Mis anuncios */
+.est{position:absolute;top:10px;right:10px;z-index:1;font:700 12px/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:6px 9px;border-radius:4px}
+.fo-post .est{position:static;display:inline-block;margin-right:8px}
+.est-r{background:var(--y);color:var(--k)}.est-v{background:var(--r);color:#fff}
+.ad{position:relative}.ad.is-sold img{filter:grayscale(.85);opacity:.75}
+.mis-panel{margin:14px 0;padding:14px;border:2px solid var(--g);border-radius:6px;display:grid;gap:10px;background:light-dark(#EFFBF1,#14261a)}
+.est-sel{display:flex;flex-wrap:wrap;gap:6px}
+.est-sel button{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.est-sel button[aria-pressed=true]{background:var(--k);color:#fff;border-color:var(--k)}
+.est-sel.busy{opacity:.6;pointer-events:none}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:15px}
+.mis-list{display:grid;gap:12px}
+.mis-item{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px;border:1px solid light-dark(#d8d4cb,#333);border-radius:6px}
+.mis-item img,.mis-item .fo-noimg{width:72px;height:72px;object-fit:cover;border-radius:4px}
+.mis-item.is-off{opacity:.7;border-style:dashed}
+.mis-b{display:grid;gap:8px}
+#misForm{display:grid;gap:12px}#misForm h3,#misForm p{margin:0}
+/* Mensajes */
+.nbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--r);color:#fff;font:700 12px/1 Inter,system-ui,sans-serif}
+nav a[aria-current=page] .nbadge{background:#fff;color:var(--r)}
+.msg-go{margin-top:12px}
+.msg-app{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;margin-top:18px;min-height:480px}
+.msg-list{display:flex;flex-direction:column;gap:6px;max-height:640px;overflow:auto}
+.msg-it{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:10px;border:1px solid light-dark(#d8d4cb,#333);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.msg-it.on{border-color:var(--k);box-shadow:inset 4px 0 0 var(--r)}
+.msg-it img,.msg-it .fo-noimg{width:52px;height:52px;object-fit:cover;border-radius:4px}
+.msg-it-b{display:grid;gap:2px;min-width:0}.msg-it-b>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-last{font-size:14px}
+.msg-chat{display:flex;flex-direction:column;border:1px solid light-dark(#d8d4cb,#333);border-radius:6px;background:var(--card);min-height:480px}
+.msg-empty{margin:auto;padding:30px}
+.msg-head{padding:12px;border-bottom:1px solid light-dark(#d8d4cb,#333)}
+.msg-back{display:none}
+.msg-ad{display:flex;gap:10px;align-items:center;color:inherit;text-decoration:none}.msg-ad img{width:46px;height:46px;object-fit:cover;border-radius:4px}.msg-ad>span{display:grid}
+.msg-body{flex:1;overflow:auto;max-height:460px;padding:14px;display:flex;flex-direction:column;gap:8px;background:light-dark(#F5F3EE,#161616)}
+.msg-b{max-width:78%;padding:8px 12px;border-radius:12px 12px 12px 4px;background:var(--card);border:1px solid light-dark(#e3dfd6,#333);align-self:flex-start}
+.msg-b.mio{align-self:flex-end;background:light-dark(#DFF5E3,#173322);border-radius:12px 12px 4px 12px}
+.msg-b small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.msg-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px;border-top:1px solid light-dark(#d8d4cb,#333)}
+.msg-form #msgMsg{grid-column:1/-1}.msg-form textarea{min-height:48px;resize:vertical}
+.msg-safe{font-size:13px;padding:0 12px 12px;margin:0}
+@media (max-width:760px){.msg-app{grid-template-columns:1fr}.msg-app.has-open .msg-list{display:none}.msg-app:not(.has-open) .msg-chat{display:none}.msg-back{display:inline-flex;margin-bottom:8px}.msg-b{max-width:88%}}
+.msg-form{max-width:none}
+.nm-ico{display:none}
+@media (max-width:600px){.nm-ico{display:inline}.nm-t{display:none}}

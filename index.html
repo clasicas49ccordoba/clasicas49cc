@@ -24,6 +24,7 @@
       <a href="#mecanica">Mecánica</a>
       <a href="taller/">Taller 3D</a>
             <a href="#unete">Únete</a>
+      <a href="#mensajes" id="navMsg" hidden aria-label="Mensajes"><span class="nm-ico" aria-hidden="true">✉️</span><span class="nm-t">Mensajes</span><span class="nbadge" id="msgN" hidden></span></a>
       <a href="#cuenta" id="navCuenta" class="nav-acct">Entrar</a>
       <span id="cartN" hidden>0</span>
     </nav>
@@ -351,6 +352,18 @@
   </div>
 </section>
 
+<section class="view" id="v-mensajes">
+  <div class="wrap">
+    <div class="h-row"><h2>Mensajes</h2><button type="button" class="help-btn" data-help="mensajes" aria-label="¿Cómo funciona?"><span aria-hidden="true">?</span> ¿Cómo funciona?</button></div>
+    <p>Conversaciones privadas sobre anuncios del Mercadillo. Solo las veis tú y la otra persona.</p>
+    <div class="acc-gate" data-gate="msgApp" hidden><p>Para ver tus mensajes tienes que entrar con tu cuenta.</p><a class="btn" href="#cuenta" data-volver>Entrar o crear cuenta</a></div>
+    <div id="msgApp" class="msg-app">
+      <div id="msgList" class="msg-list"></div>
+      <div id="msgChat" class="msg-chat"></div>
+    </div>
+  </div>
+</section>
+
 <section class="view" id="v-cuenta">
   <div class="wrap">
     <div id="acOut">
@@ -392,6 +405,11 @@
           <div id="acMsg" role="status"></div>
           <button type="button" class="btn ghost" id="acOutBtn" style="margin-top:18px">Cerrar sesión</button>
         </div>
+      </div>
+      <div class="ac-box" style="margin-top:24px">
+        <h3>Mis anuncios del Mercadillo</h3>
+        <p class="muted">Márcalos como reservados o vendidos, edítalos u ocúltalos cuando quieras.</p>
+        <div id="acMis" class="mis-list"></div>
       </div>
     </div>
   </div>

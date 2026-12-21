@@ -176,6 +176,9 @@ const DEMO_AD = { id:'ejemplo', demo:true, tipo:'Vendo moto', titulo:'Vespino XE
 const findTema = id => id === 'ejemplo' ? DEMO_TEMA : TEMAS.find(x => x.id === id);
 const findAd = id => id === 'ejemplo' ? DEMO_AD : ADS.find(x => x.id === id);
 const demoNota = q => `<div class="demo-nota"><b>Esto es un ejemplo inventado</b> para que veas cómo funciona${q}. Aquí no se puede escribir. En cuanto alguien publique de verdad, el ejemplo desaparece de la lista.</div>`;
+let MIS = [], misLoaded = false;
+const estBadge = e => e === 'Reservado' ? '<span class="est est-r">Reservado</span>' : e === 'Vendido' ? '<span class="est est-v">Vendido</span>' : '';
+const esMio = id => MIS.some(x => x.id === id);
 let ADS = [], mkFilter = 'Todo', mkProvF = '', mkOpen = null, mkTo = null, mkLoaded = false;
 function renderAds(){
   const box = $('#mkList'); if (!box) return;
@@ -187,9 +190,9 @@ function renderAds(){
     const keep = $('#mcText')?.value || '';
     const coms = a.comentarios || [], byId = {}; coms.forEach(c => byId[c.id] = c);
     pane.innerHTML = `<button type="button" class="fo-back" data-ad-back>← Todos los anuncios</button>${a.demo ? demoNota(' un anuncio') : ''}
-      <article class="fo-post"><span class="ad-t">${esc(a.tipo)}</span><span class="ad-loc">${a.zona ? esc(a.zona) + ', ' : ''}${esc(a.prov)}</span><h3>${esc(a.titulo)}</h3>
+      ${esMio(a.id) ? panelDueno(a) : ''}<article class="fo-post">${estBadge(a.estado)}<span class="ad-t">${esc(a.tipo)}</span><span class="ad-loc">${a.zona ? esc(a.zona) + ', ' : ''}${esc(a.prov)}</span><h3>${esc(a.titulo)}</h3>
       ${a.modelo ? `<p class="muted">${esc(a.modelo)}</p>` : ''}${a.desc ? `<div class="fo-txt">${texto(a.desc)}</div>` : ''}${fotosHtml(a.fotos, 'fo-pics')}
-      <p style="margin-top:12px"><b>${a.precio ? esc(a.precio) + ' €' : (a.tipo === 'Busco' ? '' : 'Precio a consultar')}</b> · ${esc(a.nombre)}${a.contacto ? ' · ' + esc(a.contacto) : ''} · ${hace(a.fecha)}</p>${denBtn('anuncio', a.id, a.demo)}</article>
+      <p style="margin-top:12px"><b>${a.precio ? esc(a.precio) + ' €' : (a.tipo === 'Busco' ? '' : 'Precio a consultar')}</b> · ${esc(a.nombre)}${a.contacto ? ' · ' + esc(a.contacto) : ''} · ${hace(a.fecha)}</p>${msgBtn(a)}${denBtn('anuncio', a.id, a.demo)}</article>
       <h4>${coms.length ? coms.length + (coms.length === 1 ? ' comentario' : ' comentarios') : 'Sin comentarios todavía'}</h4>
       ${coms.map(c => { const q = c.responde && byId[c.responde];
         return `<div class="fo-rep" id="mc-${esc(c.id)}">${q ? `<a class="fo-quote" href="#mc-${esc(q.id)}" data-jump="mc-${esc(q.id)}">↪ En respuesta a <b>${esc(q.nombre)}</b>: «${esc(corto(q.texto, 80))}»</a>` : ''}
@@ -206,7 +209,7 @@ function renderAds(){
   }
   mkOpen = null; tools.forEach(el => el && (el.hidden = false)); pane.hidden = true;
   const list = (ADS.length || !mkLoaded ? ADS : [DEMO_AD]).filter(a => (mkFilter === 'Todo' || a.tipo === mkFilter) && (!mkProvF || a.prov === mkProvF));
-  box.innerHTML = list.length ? list.map(a => `<article class="ad${a.demo ? ' is-demo' : ''}">${a.demo ? '<span class="demo-tag">Ejemplo</span>' : ''}
+  box.innerHTML = list.length ? list.map(a => `<article class="ad${a.demo ? ' is-demo' : ''}${a.estado === 'Vendido' ? ' is-sold' : ''}">${a.demo ? '<span class="demo-tag">Ejemplo</span>' : ''}${estBadge(a.estado)}
     ${a.fotos[0] ? `<img src="${esc(a.fotos[0])}" alt="${esc(a.titulo)}" loading="lazy" referrerpolicy="no-referrer">` : '<div class="ad-nophoto">Sin foto</div>'}
     <div class="ad-b"><span class="ad-t">${esc(a.tipo)}</span><span class="ad-loc">${a.zona ? esc(a.zona) + ', ' : ''}${esc(a.prov)}</span><h3>${esc(a.titulo)}</h3>
     ${a.modelo ? `<p class="muted">${esc(a.modelo)}</p>` : ''}${a.desc ? `<p>${esc(a.desc)}</p>` : ''}
@@ -214,6 +217,141 @@ function renderAds(){
     ${a.id ? `<button type="button" class="ad-c" data-ad="${esc(a.id)}">💬 ${(a.comentarios || []).length ? (a.comentarios.length + (a.comentarios.length === 1 ? ' comentario' : ' comentarios')) : 'Preguntar'}</button>` : ''}</div></article>`).join('')
     : `<p class="muted">${API ? (mkLoaded ? 'No hay anuncios con ese filtro.' : 'Cargando anuncios…') : 'Aquí saldrán los anuncios en cuanto esté conectado el servidor.'}</p>`;
 }
+
+/* ---------- Gestionar mis anuncios ---------- */
+async function loadMis(){
+  if (!SES || !API) return;
+  try { const j = await post({ tipo:'misAnuncios', token: SES.token }); MIS = j.anuncios || []; misLoaded = true; } catch (err) { if (err.message === 'cuenta') setSes(null); return; }
+  paintMis(); if (mkOpen) renderAds();
+}
+const estBtns = a => `<div class="est-sel" role="group" aria-label="Estado del anuncio">${['Disponible', 'Reservado', 'Vendido'].map(e => `<button type="button" data-mis-est="${esc(a.id)}|${e}" aria-pressed="${(a.estado || 'Disponible') === e}">${e}</button>`).join('')}</div>`;
+const visBtn = a => a.visible === 'NO' ? '<span class="muted">Oculto por la administración</span>' : `<button type="button" class="btn ghost sm" data-mis-vis="${esc(a.id)}|${a.visible === 'OCULTO' ? 'SI' : 'OCULTO'}">${a.visible === 'OCULTO' ? '👁 Volver a mostrar' : '🙈 Ocultar'}</button>`;
+function panelDueno(pub){
+  const a = MIS.find(x => x.id === pub.id) || pub;
+  return `<div class="mis-panel"><b>Este anuncio es tuyo</b>${estBtns(a)}<div class="row"><button type="button" class="btn sm" data-mis-edit="${esc(a.id)}">✏️ Editar</button>${visBtn(a)}</div><div class="mis-msg" role="status"></div></div>`;
+}
+function paintMis(){
+  const box = $('#acMis'); if (!box) return;
+  if (!SES) { box.innerHTML = ''; return; }
+  box.innerHTML = !misLoaded ? '<p class="muted">Cargando…</p>' : MIS.length ? MIS.map(a => `<div class="mis-item${a.visible !== 'SI' ? ' is-off' : ''}">
+      ${a.fotos[0] ? `<img src="${esc(a.fotos[0])}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="fo-noimg" aria-hidden="true">🏷️</span>'}
+      <div class="mis-b"><b>${esc(a.titulo)}</b><span class="muted">${a.precio ? esc(a.precio) + ' € · ' : ''}${a.visible === 'OCULTO' ? 'Oculto' : a.visible === 'NO' ? 'Oculto por la administración' : 'Visible'} · ${a.comentarios} ${a.comentarios === 1 ? 'comentario' : 'comentarios'}</span>
+      ${estBtns(a)}<div class="row"><button type="button" class="btn sm" data-mis-edit="${esc(a.id)}">✏️ Editar</button>${visBtn(a)}${a.visible === 'SI' ? `<a class="btn ghost sm" href="#mercadillo/${esc(a.id)}">Ver</a>` : ''}</div><div class="mis-msg" role="status"></div></div></div>`).join('')
+    : '<p class="muted">Todavía no has puesto ningún anuncio. <a href="#mercadillo">Ir al Mercadillo</a></p>';
+}
+async function editarMio(id, cambios, el){
+  const msg = el?.closest('.mis-panel, .mis-item, #misForm')?.querySelector('.mis-msg, [role=status]');
+  try {
+    await post({ tipo:'editarAnuncio', token: SES.token, id, cambios });
+    const a = MIS.find(x => x.id === id); if (a) Object.assign(a, cambios);
+    await Promise.all([loadMis(), loadAds()]); paintMis(); return true;
+  } catch (err) {
+    if (err.message === 'cuenta') { setSes(null); return false; }
+    if (msg) say(msg, 'err', errTxt(err) || (err.message === 'oculto-admin' ? 'Este anuncio lo ha ocultado la administración. Escríbenos si crees que es un error.' : 'No se ha podido guardar. Prueba otra vez.'));
+    return false;
+  }
+}
+document.addEventListener('click', async e => {
+  const es = e.target.closest('[data-mis-est]');
+  if (es) { const [id, est] = es.dataset.misEst.split('|'); es.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === es)); es.parentElement.classList.add('busy'); await editarMio(id, { estado: est }, es); return; }
+  const vi = e.target.closest('[data-mis-vis]');
+  if (vi) { const [id, v] = vi.dataset.misVis.split('|'); vi.disabled = true; vi.textContent = 'Guardando…';
+    if (await editarMio(id, { visible: v }, vi) && v === 'OCULTO' && mkOpen === id) { mkOpen = null; setHash('cuenta'); location.hash = '#cuenta'; } return; }
+  const ed = e.target.closest('[data-mis-edit]');
+  if (ed) { const a = MIS.find(x => x.id === ed.dataset.misEdit); if (!a) return;
+    const provs = $('#mkProv') ? $('#mkProv').innerHTML : '';
+    showDlg(`<form id="misForm" data-id="${esc(a.id)}"><h3>Editar anuncio</h3>
+      <label>Tipo<select name="tipoAnuncio">${['Vendo pieza', 'Vendo moto', 'Busco'].map(t => `<option ${t === a.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label>Qué es<input name="titulo" required maxlength="80" value="${esc(a.titulo)}"></label>
+      <label>Modelo de moto<input name="modelo" maxlength="50" value="${esc(a.modelo)}"></label>
+      <label>Precio en euros<input name="precio" type="number" min="0" step="1" inputmode="numeric" value="${esc(a.precio)}"></label>
+      <label>Provincia<select name="prov">${provs}</select></label>
+      <label>Pueblo o zona<input name="zona" maxlength="40" value="${esc(a.zona)}"></label>
+      <label>Detalles<textarea name="desc" rows="3" maxlength="600">${esc(a.desc)}</textarea></label>
+      <label>Cómo te contactan<input name="contacto" required maxlength="80" value="${esc(a.contacto)}"></label>
+      <p class="muted">Las fotos no se pueden cambiar. Si quieres otras, oculta este anuncio y pon uno nuevo.</p>
+      <div class="row"><button class="btn" type="submit">Guardar cambios</button><button class="btn ghost" type="button" data-close>Cancelar</button></div><div role="status"></div></form>`);
+    const f = $('#misForm'); f.prov.value = a.prov; }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'misForm') return; e.preventDefault();
+  const f = e.target, b = f.querySelector('button[type=submit]'), m = f.querySelector('[role=status]');
+  const c = {}; ['tipoAnuncio', 'titulo', 'modelo', 'precio', 'prov', 'zona', 'desc', 'contacto'].forEach(k => c[k] = f[k].value.trim());
+  if (!c.titulo || !c.contacto) { say(m, 'err', 'Rellena qué es y cómo contactarte.'); return; }
+  if (prohibido(c.titulo, c.modelo, c.zona, c.desc, c.contacto)) { say(m, 'err', PROHIBIDO_MSG); return; }
+  b.disabled = true; b.textContent = 'Guardando…';
+  if (await editarMio(f.dataset.id, c, b)) $('#dlg').close(); else { b.disabled = false; b.textContent = 'Guardar cambios'; }
+});
+
+/* ---------- Mensajes privados ---------- */
+let CHATS = [], msgOpen = null, chatsLoaded = false, pendiente = null;
+const msgBtn = a => a.demo || !a.id ? '' : (SES && esMio(a.id)) ? '' : !a.cuenta ? '' :
+  `<button type="button" class="btn sm msg-go" data-msg-ad="${esc(a.id)}">✉️ Mensaje privado a ${esc(a.nombre)}</button>`;
+async function loadChats(){
+  if (!SES || !API) return;
+  try { const j = await post({ tipo:'chats', token: SES.token }); CHATS = j.chats || []; chatsLoaded = true; }
+  catch (err) { if (err.message === 'cuenta') setSes(null); return; }
+  paintChats();
+}
+function paintChats(){
+  const nav = $('#navMsg'), n = $('#msgN'); if (!nav) return;
+  nav.hidden = !SES;
+  const sin = CHATS.reduce((t, c) => t + (c.conv === msgOpen && document.querySelector('#v-mensajes.on') ? 0 : c.sinLeer), 0);
+  n.hidden = !sin; n.textContent = sin > 9 ? '9+' : sin;
+  if (document.querySelector('#v-mensajes.on')) renderMsgs();
+}
+function renderMsgs(){
+  const list = $('#msgList'), chat = $('#msgChat'); if (!list) return;
+  if (!SES) { list.innerHTML = ''; chat.innerHTML = ''; return; }
+  const all = pendiente && !CHATS.some(c => c.conv === pendiente.conv) ? [pendiente, ...CHATS] : CHATS;
+  $('#msgApp').classList.toggle('has-open', !!msgOpen);
+  list.innerHTML = !chatsLoaded ? '<p class="muted">Cargando…</p>' : all.length ? all.map(c => { const u = c.mensajes[c.mensajes.length - 1];
+    return `<button type="button" class="msg-it${c.conv === msgOpen ? ' on' : ''}" data-conv="${esc(c.conv)}">
+      ${c.foto ? `<img src="${esc(c.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="fo-noimg" aria-hidden="true">🏷️</span>'}
+      <span class="msg-it-b"><b>${esc(c.con)}</b><span class="muted">${esc(corto(c.titulo, 40))}</span><span class="msg-last">${u ? (u.mio ? 'Tú: ' : '') + esc(corto(u.texto, 50)) : 'Nueva conversación'}</span></span>
+      ${c.sinLeer && c.conv !== msgOpen ? `<span class="nbadge">${c.sinLeer}</span>` : ''}</button>`; }).join('')
+    : '<p class="muted">Todavía no tienes mensajes. Entra en un anuncio del <a href="#mercadillo">Mercadillo</a> y pulsa «✉️ Mensaje privado».</p>';
+  const c = all.find(x => x.conv === msgOpen);
+  if (!c) { chat.innerHTML = all.length ? '<p class="muted msg-empty">Elige una conversación.</p>' : ''; return; }
+  const keep = $('#msgText')?.value || '';
+  chat.innerHTML = `<div class="msg-head"><button type="button" class="fo-back msg-back" data-msg-back>← Conversaciones</button>
+      <a class="msg-ad" href="#mercadillo/${esc(c.anuncio)}">${c.foto ? `<img src="${esc(c.foto)}" alt="" referrerpolicy="no-referrer">` : ''}<span><b>${esc(c.titulo)}</b><span class="muted">${c.precio ? esc(c.precio) + ' € · ' : ''}${c.soyDueno ? 'Tu anuncio' : 'Anuncio de ' + esc(c.con)}${c.estado && c.estado !== 'Disponible' ? ' · ' + esc(c.estado) : ''}</span></span></a></div>
+    <div class="msg-body" id="msgBody">${c.mensajes.length ? c.mensajes.map(m => `<div class="msg-b${m.mio ? ' mio' : ''}"><div>${texto(m.texto)}</div><small>${hace(m.fecha)}${m.mio && m.leido ? ' · Visto' : ''}</small></div>`).join('')
+      : `<p class="muted">Escribe a ${esc(c.con)} sobre «${esc(c.titulo)}». Solo lo veréis vosotros dos.</p>`}</div>
+    <form id="msgForm" class="msg-form" novalidate><textarea id="msgText" rows="2" maxlength="1500" placeholder="Escribe un mensaje…" aria-label="Mensaje"></textarea><button class="btn" type="submit">Enviar</button><div id="msgMsg" role="status"></div></form>
+    <p class="muted msg-safe">Consejo: queda en un sitio público para ver la moto o la pieza y no pagues por adelantado a desconocidos.</p>`;
+  $('#msgText').value = keep;
+  const b = $('#msgBody'); b.scrollTop = b.scrollHeight;
+  if (c.sinLeer) { c.sinLeer = 0; post({ tipo:'leido', token: SES.token, conv: c.conv }).catch(() => {}); paintChats(); }
+}
+addEventListener('c49:route', e => { const [v, id] = String(e.detail || '').split('/'); if (v !== 'mensajes') return;
+  msgOpen = id || null; renderMsgs(); loadChats(); });
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-msg-ad]');
+  if (g) { if (!SES) { location.hash = '#cuenta'; return; }
+    const a = findAd(g.dataset.msgAd); if (!a) return; const conv = a.id + '_' + SES.id;
+    if (!CHATS.some(c => c.conv === conv)) pendiente = { conv, nuevo: true, anuncio: a.id, titulo: a.titulo, foto: a.fotos[0] || '', precio: a.precio, estado: a.estado, soyDueno: false, con: a.nombre, mensajes: [], sinLeer: 0 };
+    location.hash = '#mensajes/' + conv; setTimeout(() => $('#msgText')?.focus(), 200); return; }
+  const it = e.target.closest('[data-conv]'); if (it) { msgOpen = it.dataset.conv; setHash('mensajes/' + msgOpen); renderMsgs(); return; }
+  if (e.target.closest('[data-msg-back]')) { msgOpen = null; setHash('mensajes'); renderMsgs(); }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'msgForm') return; e.preventDefault();
+  const t = $('#msgText').value.trim(), m = $('#msgMsg'), b = e.target.querySelector('button'); if (!t) return;
+  const c = (pendiente && pendiente.conv === msgOpen) ? pendiente : CHATS.find(x => x.conv === msgOpen); if (!c) return;
+  if (prohibido(t)) { say(m, 'err', PROHIBIDO_MSG); return; }
+  b.disabled = true;
+  try {
+    await post({ tipo:'mensaje', token: SES.token, anuncio: c.anuncio, conv: c.nuevo ? '' : c.conv, texto: t });
+    $('#msgText').value = ''; if (c.nuevo) pendiente = null; await loadChats();
+  } catch (err) {
+    if (err.message === 'cuenta') { setSes(null); return; }
+    say(m, 'err', errTxt(err) || (err.message === 'sin-cuenta' ? 'Este anuncio es antiguo y su autor no tiene cuenta. Usa el contacto del anuncio.' : 'No se ha podido enviar. Prueba otra vez.'));
+  } finally { b.disabled = false; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'msgText' && matchMedia('(hover:hover)').matches) { e.preventDefault(); $('#msgForm').requestSubmit(); } });
+setInterval(() => { if (SES && document.visibilityState === 'visible' && (document.querySelector('#v-mensajes.on') || Date.now() % 60000 < 20000)) loadChats(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && SES) loadChats(); });
 async function loadAds(){
   if (!API) { renderAds(); return; }
   try { const j = await get({ list:'anuncios' }); ADS = j.anuncios || []; } catch {}
@@ -274,7 +412,7 @@ loadAds();
 /* ---------- Cuentas ---------- */
 const SKEY = 'c49_sesion';
 let SES = null; try { SES = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch {}
-function setSes(x){ SES = x; if (x) localStorage.setItem(SKEY, JSON.stringify(x)); else localStorage.removeItem(SKEY); paintSes(); }
+function setSes(x){ SES = x; if (!x) { MIS = []; paintMis(); CHATS = []; paintChats(); } else if (!CHATS.length) loadChats(); if (x) localStorage.setItem(SKEY, JSON.stringify(x)); else localStorage.removeItem(SKEY); paintSes(); }
 function paintSes(){
   const n = $('#navCuenta'); if (n) n.textContent = SES ? SES.nombre.split(' ')[0] : 'Entrar';
   if ($('#acOut')) { $('#acOut').hidden = !!SES; $('#acIn').hidden = !SES; }
@@ -283,6 +421,7 @@ function paintSes(){
   document.querySelectorAll('.acc-who').forEach(p => { p.innerHTML = SES ? `Como <b>${esc(SES.nombre)}</b> · <a href="#cuenta">no soy yo</a>` : ''; });
   if (foOpen) renderForo();
   if (typeof mkOpen !== 'undefined' && mkOpen) renderAds();
+  paintChats();
 }
 const MODELOS = { al:'Vespino AL', alx:'Vespino ALX', xe:'Vespino XE', nl:'Vespino NL', nlx:'Vespino NLX', f9:'Vespino F9', f18:'Vespino F18',
   velo:'Vespino Velofax', l:'Vespino L', gl:'Vespino GL', sc:'Vespino SC', sca:'Vespino SCA', fds:'Derbi FDS 50', variant:'Derbi Variant Start',
@@ -302,7 +441,7 @@ async function loadMe(){
     setSes({ ...SES, id: j.usuario.id, nombre: j.usuario.nombre, email: j.usuario.email });
     if ($('#acAvisos')) $('#acAvisos').checked = !!j.usuario.avisos;
     if ($('#acAvisosMk')) $('#acAvisosMk').checked = j.usuario.avisosMerca !== false;
-    paintMotos(j.motos);
+    paintMotos(j.motos); loadMis();
   } catch (err) { if (err.message === 'sesion') setSes(null); }
 }
 async function acceder(form, data, msgSel){
@@ -461,8 +600,9 @@ document.addEventListener('submit', async e => {
 const AYUDA = {
   rutas: ['¿Cómo funcionan las rutas?', ['Arriba eliges tu provincia y ves las próximas rutas.', 'Pulsa <b>Apuntarme</b> en la ruta que quieras. Necesitas tu cuenta (es gratis).', 'Pon cuántos vais y qué moto llevas. Te sale en la lista de inscritos.', 'El día de la ruta, sé puntual en el punto de salida y lleva casco, papeles y depósito lleno.']],
   mecanica: ['¿Cómo funciona Mecánica?', ['Cada tema es una avería, una pregunta, un truco o un dato curioso.', 'Pulsa un tema para leerlo entero con sus respuestas y fotos.', 'Con <b>↩ Responder a…</b> contestas a esa persona en concreto, y le llega un correo avisándole.', 'Para abrir un tema pulsa <b>Abrir un tema</b>, cuenta el modelo y lo que pasa, y sube fotos si puedes.', 'Para escribir hace falta entrar con tu cuenta. Leer es libre.', 'Si ves algo que no debería estar, pulsa <b>⚑ Denunciar</b> y lo revisamos.'], 'mecanica/ejemplo', 'Ver un tema de ejemplo'],
-  mercadillo: ['¿Cómo funciona el Mercadillo?', ['Aquí se venden y se buscan motos y piezas entre la comunidad.', 'Filtra por tipo o por provincia. Cada anuncio dice el pueblo o la zona.', 'Pulsa <b>💬 Preguntar</b> para comentar en un anuncio. Al anunciante le llega un correo.', 'Para poner tu anuncio rellena el formulario de abajo con foto, precio y zona. Después puedes mandarlo al grupo de WhatsApp.', 'Para publicar o comentar hace falta tu cuenta. Nunca pagues por adelantado a desconocidos.', 'Si un anuncio parece una estafa o algo ilegal, pulsa <b>⚑ Denunciar</b>.'], 'mercadillo/ejemplo', 'Ver un anuncio de ejemplo'],
+  mercadillo: ['¿Cómo funciona el Mercadillo?', ['Aquí se venden y se buscan motos y piezas entre la comunidad.', 'Filtra por tipo o por provincia. Cada anuncio dice el pueblo o la zona.', 'Pulsa <b>💬 Preguntar</b> para comentar en un anuncio. Al anunciante le llega un correo.', 'Dentro de un anuncio, <b>✉️ Mensaje privado</b> abre un chat solo entre tú y el vendedor (pestaña <b>Mensajes</b>).', 'Tus anuncios los gestionas en <b>Tu cuenta</b> o dentro del propio anuncio: editar, ocultar y marcar como reservado o vendido.', 'Para poner tu anuncio rellena el formulario de abajo con foto, precio y zona. Después puedes mandarlo al grupo de WhatsApp.', 'Para publicar o comentar hace falta tu cuenta. Nunca pagues por adelantado a desconocidos.', 'Si un anuncio parece una estafa o algo ilegal, pulsa <b>⚑ Denunciar</b>.'], 'mercadillo/ejemplo', 'Ver un anuncio de ejemplo'],
   cuenta: ['¿Para qué sirve tu cuenta?', ['Crea tu cuenta con un nombre o apodo, tu correo y una contraseña. Es gratis.', 'Con ella puedes publicar en Mecánica, el Mercadillo y apuntarte a rutas.', 'En <b>Mis motos</b> se guardan las motos que añades en el Taller 3D.', 'En <b>Avisos</b> eliges si quieres un correo cuando te respondan en Mecánica o en el Mercadillo.']],
+  mensajes: ['¿Cómo funcionan los mensajes?', ['En un anuncio del Mercadillo, pulsa <b>✉️ Mensaje privado</b> para escribir al vendedor sin que lo vea nadie más.', 'Aquí te salen todas tus conversaciones. El número rojo de arriba son los mensajes sin leer.', 'Cuando te escriban, te llega un correo con el mensaje (lo puedes quitar en Tu cuenta, Avisos).', 'Respeto siempre. Si alguien te molesta o intenta estafarte, avísanos y lo revisamos.']],
   unete: ['¿Cómo me uno?', ['Rellena tus datos y entras directamente en la comunidad de WhatsApp.', 'Dentro tienes los grupos de Mercadillo, Mecánica y el de tu provincia.', 'Preséntate con una foto de tu moto antes de escribir.', 'Y síguenos en Instagram para ver las rutas y las motos de la gente.']]
 };
 document.addEventListener('click', e => {
@@ -471,6 +611,6 @@ document.addEventListener('click', e => {
   showDlg(`<h3>${esc(a[0])}</h3><ol class="help-steps">${a[1].map(x => `<li>${x}</li>`).join('')}</ol>
     <div class="row">${a[2] ? `<a class="btn" href="#${a[2]}" data-close>${a[3]}</a>` : ''}<button class="btn ghost" data-close>Entendido</button></div>`);
 });
-{ const [v, id] = location.hash.slice(1).split('/'); if (v === 'mecanica' && id) foOpen = id; if (v === 'mercadillo' && id) mkOpen = id; }
+{ const [v, id] = location.hash.slice(1).split('/'); if (v === 'mecanica' && id) foOpen = id; if (v === 'mercadillo' && id) mkOpen = id; if (v === 'mensajes') msgOpen = id || null; }
 paintSes(); renderForo(); loadForo(); loadMe();
 })();
