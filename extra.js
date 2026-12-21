@@ -409,6 +409,7 @@ function dlgSecciones(){
     <h4>Tienda</h4>
     <p class="muted">PayPal: ${window.C49_PP ? `<b>conectado</b> (${window.C49_PP.env === 'live' ? 'cobros reales' : 'modo de pruebas'})` : '<b>sin conectar</b>. Mira las instrucciones que te he pasado.'}</p>
     <label>Gastos de envío (€)<input name="envio" type="number" min="0" step="0.01" value="${esc(T.envio ?? 6.9)}"></label>
+    <label>Margen en las prendas a medida (% sobre lo que cobra Positivos)<input name="margen" type="number" min="0" max="300" step="1" value="${esc(T.margen ?? 30)}"></label>
     <label class="ac-check"><input type="checkbox" name="recogida" ${T.recogida !== false ? 'checked' : ''}> Permitir recogida gratis en la quedada</label>
     <details><summary>Precios de los productos</summary><div class="adm-grid">${prods.map(([id, n, d]) => `<label>${esc(n)}<input name="p_${id}" type="number" min="1" step="0.5" value="${esc(P[id] || d)}"></label>`).join('')}</div></details>
     <details><summary>Restaurar textos y fotos originales</summary><p class="muted">Borra todos los cambios de textos y fotos que hayas hecho y deja la web como estaba.</p><button type="button" class="btn ghost" data-adm-reset>Restaurar todo</button></details>
@@ -418,7 +419,7 @@ document.addEventListener('submit', async e => {
   if (e.target.id !== 'admSecs') return; e.preventDefault(); const f = e.target;
   const secciones = {}; SECS.forEach(([k]) => secciones[k] = f['s_' + k].checked);
   const precios = {}; [...f.querySelectorAll('[name^=p_]')].forEach(i => { if (+i.value > 0) precios[i.name.slice(2)] = +i.value; });
-  BORR = BORR || { textos: {}, imagenes: {} }; BORR.otros = { secciones, tienda: { envio: Math.max(0, +f.envio.value || 0), recogida: f.recogida.checked, precios } };
+  BORR = BORR || { textos: {}, imagenes: {} }; BORR.otros = { secciones, tienda: { envio: Math.max(0, +f.envio.value || 0), recogida: f.recogida.checked, margen: Math.max(0, +f.margen.value || 0), precios } };
   await guardaCfg(f.querySelector('button[type=submit]'));
 });
 document.addEventListener('click', async e => { if (!e.target.closest('[data-adm-reset]')) return;
