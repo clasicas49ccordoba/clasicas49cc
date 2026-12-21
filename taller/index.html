@@ -3126,7 +3126,7 @@ async function borrarMoto49(id,b){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.text
  const _g=garageMenu;garageMenu=function(){_g.apply(this,arguments);const m=document.getElementById('modal');if(!m||m.querySelector('.tabs49'))return
   const first=m.querySelector('p');if(!first)return;const par=first.parentNode,kids=[...par.children].slice([...par.children].indexOf(first))
   kids.forEach(k=>k.dataset.tab49='elegir')
-  const bar=document.createElement('div');bar.className='tabs49';bar.innerHTML='<button data-t=elegir class=on onclick="tab49(\'elegir\')">Elegir modelo</button><button data-t=add onclick="tab49(\'add\')">＋ Añadir moto</button><button data-t=mis onclick="tab49(\'mis\')">Mis motos</button>'
+  const bar=document.createElement('div');bar.className='tabs49';bar.innerHTML='<button data-t=elegir class=on onclick="tab49(\'elegir\')">Elegir modelo</button><button data-t=mis onclick="tab49(\'mis\')">Mis motos</button><button data-t=add onclick="tab49(\'add\')">＋ Añadir moto</button>'
   par.insertBefore(bar,first);const a=document.createElement('div');a.dataset.tab49='add';a.style.display='none';const b=document.createElement('div');b.dataset.tab49='mis';b.style.display='none';par.appendChild(a);par.appendChild(b)}
 }catch(e){console.warn('tabs49 '+e.message)}}
 
