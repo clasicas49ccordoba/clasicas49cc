@@ -340,7 +340,7 @@ function aplicaCfg(c){
 async function cargaCfg(){
   aplicaCfg(CFG);
   if (!API) return;
-  try { const j = await get({ list:'config' }); if (j.ok) { CFG = j.config; window.C49_PP = j.paypal; localStorage.setItem('c49_cfg', JSON.stringify(CFG)); aplicaCfg(CFG); } } catch {}
+  try { const j = await get({ list:'config' }); if (j.ok && j.config) { CFG = j.config; window.C49_PP = j.paypal; localStorage.setItem('c49_cfg', JSON.stringify(CFG)); aplicaCfg(CFG); } } catch {}
 }
 // --- modo administrador ---
 let BORR = null; // cambios sin guardar
