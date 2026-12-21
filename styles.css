@@ -362,3 +362,16 @@ body.owner .hm-shop.shop-only{display:grid!important}
 .acc-gate p{margin:0;font-weight:600}
 .acc-gate .muted{font-size:14px}
 .acc-who{margin:0}
+/* Ayuda y ejemplos */
+.h-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:12px}
+.h-row h2{margin:0}
+.help-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 6px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.help-btn span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--y);color:var(--k);font-weight:800;font-size:17px}
+.help-btn:hover{border-color:var(--r)}
+.help-steps{margin:0;padding-left:22px;display:grid;gap:8px}
+.dlg .row{display:flex;flex-wrap:wrap;gap:10px}
+.demo-tag{display:inline-block;background:var(--y);color:var(--k);font:700 12px/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:5px 8px;border-radius:4px;margin-right:6px}
+.ad.is-demo{position:relative}.ad.is-demo>.demo-tag{position:absolute;top:10px;left:10px;z-index:1}
+.fo-item.is-demo,.ad.is-demo{border-style:dashed}
+.demo-nota{margin:14px 0;padding:12px 14px;border:2px dashed var(--y);border-radius:6px;background:light-dark(#FFF8D6,#2a2610)}
+.fo-main .demo-tag{align-self:flex-start;margin:0 0 4px}

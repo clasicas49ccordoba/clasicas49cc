@@ -91,17 +91,34 @@ $('#mdForm')?.addEventListener('submit', async e => {
 });
 
 /* ---------- Mercadillo: anuncios ---------- */
+
+// ===== Ejemplos (se ven solo mientras no haya publicaciones reales) =====
+const hAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
+const DEMO_TEMA = { id:'ejemplo', demo:true, cat:'Problema', titulo:'Mi Vespino AL se cala al soltar gas en caliente', modelo:'Vespino AL', nombre:'Paco (ejemplo)', fecha:hAgo(50), cuenta:true,
+  texto:'En frío arranca a la primera, pero cuando lleva 10 minutos andando y suelto el gas en un semáforo se queda tiritando y se cala.\n\nHe limpiado el filtro del aire y la bujía está marrón clarita. ¿Por dónde sigo?', fotos:['img/ejemplo/motor.jpg'],
+  respuestas:[
+    { id:'e1', nombre:'Manoli (ejemplo)', fecha:hAgo(47), cuenta:true, texto:'Eso suele ser el ralentí. Con el motor caliente, gira el tornillo del ralentí media vuelta hasta que se quede estable. Si no mejora, desmonta el carburador y sopla el chiclé de baja: a la mía le pasaba exactamente igual.', fotos:[] },
+    { id:'e2', nombre:'Paco (ejemplo)', fecha:hAgo(30), cuenta:true, responde:'e1', texto:'¡Era el chiclé! Estaba medio tapado. Lo he soplado, ajustado el ralentí y ya no se cala. Gracias.', fotos:['img/ejemplo/frontal.jpg'] },
+    { id:'e3', nombre:'Rafa (ejemplo)', fecha:hAgo(6), cuenta:true, responde:'e2', texto:'Apuntado. Mira también que la goma del carburador no esté rajada, que si coge aire pasa lo mismo.', fotos:[] } ] };
+const DEMO_AD = { id:'ejemplo', demo:true, tipo:'Vendo moto', titulo:'Vespino XE con papeles', modelo:'Vespino XE', precio:'650', prov:'Córdoba', zona:'Lucena', nombre:'Juan (ejemplo)', contacto:'', fecha:hAgo(28), cuenta:true,
+  desc:'Funcionando y con papeles al día. Motor revisado este verano, ruedas nuevas. Se puede ver y probar.', fotos:['img/ejemplo/xe.jpg', 'img/ejemplo/fila.jpg'],
+  comentarios:[
+    { id:'c1', nombre:'Lola (ejemplo)', fecha:hAgo(20), cuenta:true, texto:'¿Sigue disponible? ¿Se podría ver el sábado por la mañana?' },
+    { id:'c2', nombre:'Juan (ejemplo)', fecha:hAgo(18), cuenta:true, responde:'c1', texto:'Sí, sigue. El sábado sin problema, te escribo por privado para quedar.' } ] };
+const findTema = id => id === 'ejemplo' ? DEMO_TEMA : TEMAS.find(x => x.id === id);
+const findAd = id => id === 'ejemplo' ? DEMO_AD : ADS.find(x => x.id === id);
+const demoNota = q => `<div class="demo-nota"><b>Esto es un ejemplo inventado</b> para que veas cómo funciona${q}. Aquí no se puede escribir. En cuanto alguien publique de verdad, el ejemplo desaparece de la lista.</div>`;
 let ADS = [], mkFilter = 'Todo', mkProvF = '', mkOpen = null, mkTo = null, mkLoaded = false;
 function renderAds(){
   const box = $('#mkList'); if (!box) return;
   const pane = $('#mkAd'), tools = [$('#mkFilt'), box, document.querySelector('#v-mercadillo .two')];
-  const a = mkOpen && ADS.find(x => x.id === mkOpen);
+  const a = mkOpen && findAd(mkOpen);
   if (mkOpen && !a && !mkLoaded) { box.innerHTML = '<p class="muted">Cargando anuncio…</p>'; return; }
   if (a) {
     tools.forEach(el => el && (el.hidden = true)); pane.hidden = false;
     const keep = $('#mcText')?.value || '';
     const coms = a.comentarios || [], byId = {}; coms.forEach(c => byId[c.id] = c);
-    pane.innerHTML = `<button type="button" class="fo-back" data-ad-back>← Todos los anuncios</button>
+    pane.innerHTML = `<button type="button" class="fo-back" data-ad-back>← Todos los anuncios</button>${a.demo ? demoNota(' un anuncio') : ''}
       <article class="fo-post"><span class="ad-t">${esc(a.tipo)}</span><span class="ad-loc">${a.zona ? esc(a.zona) + ', ' : ''}${esc(a.prov)}</span><h3>${esc(a.titulo)}</h3>
       ${a.modelo ? `<p class="muted">${esc(a.modelo)}</p>` : ''}${a.desc ? `<div class="fo-txt">${texto(a.desc)}</div>` : ''}${fotosHtml(a.fotos, 'fo-pics')}
       <p style="margin-top:12px"><b>${a.precio ? esc(a.precio) + ' €' : (a.tipo === 'Busco' ? '' : 'Precio a consultar')}</b> · ${esc(a.nombre)}${a.contacto ? ' · ' + esc(a.contacto) : ''} · ${hace(a.fecha)}</p></article>
@@ -110,7 +127,7 @@ function renderAds(){
         return `<div class="fo-rep" id="mc-${esc(c.id)}">${q ? `<a class="fo-quote" href="#mc-${esc(q.id)}" data-jump="mc-${esc(q.id)}">↪ En respuesta a <b>${esc(q.nombre)}</b>: «${esc(corto(q.texto, 80))}»</a>` : ''}
         <p class="muted"><b>${esc(c.nombre)}</b>${c.nombre === a.nombre ? ' <span class="pill">Anunciante</span>' : ''} · ${hace(c.fecha)}</p><div class="fo-txt">${texto(c.texto)}</div>
         <button type="button" class="fo-rbtn" data-mc-to="${esc(c.id)}">↩ Responder a ${esc(c.nombre)}</button></div>`; }).join('')}
-      ${SES ? `<form id="mcForm" class="fo-repform" novalidate><h4>Escribe un comentario</h4>
+      ${a.demo ? demoNota(' un anuncio') : SES ? `<form id="mcForm" class="fo-repform" novalidate><h4>Escribe un comentario</h4>
           <div class="fo-to" id="mcTo" hidden></div>
           <label>Comentario<textarea id="mcText" rows="3" maxlength="1000" placeholder="¿Sigue disponible? ¿Lo mandas por correo?"></textarea></label>
           <p class="muted">Comentas como <b>${esc(SES.nombre)}</b>. Los comentarios los ve todo el mundo; para datos personales, usa el contacto del anuncio.</p>
@@ -120,14 +137,14 @@ function renderAds(){
     return;
   }
   mkOpen = null; tools.forEach(el => el && (el.hidden = false)); pane.hidden = true;
-  const list = ADS.filter(a => (mkFilter === 'Todo' || a.tipo === mkFilter) && (!mkProvF || a.prov === mkProvF));
-  box.innerHTML = list.length ? list.map(a => `<article class="ad">
+  const list = (ADS.length || !mkLoaded ? ADS : [DEMO_AD]).filter(a => (mkFilter === 'Todo' || a.tipo === mkFilter) && (!mkProvF || a.prov === mkProvF));
+  box.innerHTML = list.length ? list.map(a => `<article class="ad${a.demo ? ' is-demo' : ''}">${a.demo ? '<span class="demo-tag">Ejemplo</span>' : ''}
     ${a.fotos[0] ? `<img src="${esc(a.fotos[0])}" alt="${esc(a.titulo)}" loading="lazy" referrerpolicy="no-referrer">` : '<div class="ad-nophoto">Sin foto</div>'}
     <div class="ad-b"><span class="ad-t">${esc(a.tipo)}</span><span class="ad-loc">${a.zona ? esc(a.zona) + ', ' : ''}${esc(a.prov)}</span><h3>${esc(a.titulo)}</h3>
     ${a.modelo ? `<p class="muted">${esc(a.modelo)}</p>` : ''}${a.desc ? `<p>${esc(a.desc)}</p>` : ''}
     <div class="ad-f"><b>${a.precio ? esc(a.precio) + ' €' : (a.tipo === 'Busco' ? '' : 'A consultar')}</b><span>${esc(a.nombre)}${a.contacto ? ' · ' + esc(a.contacto) : ''}</span></div>
     ${a.id ? `<button type="button" class="ad-c" data-ad="${esc(a.id)}">💬 ${(a.comentarios || []).length ? (a.comentarios.length + (a.comentarios.length === 1 ? ' comentario' : ' comentarios')) : 'Preguntar'}</button>` : ''}</div></article>`).join('')
-    : `<p class="muted">${API ? (ADS.length ? 'No hay anuncios con ese filtro.' : 'No hay anuncios todavía. Pon el primero.') : 'Aquí saldrán los anuncios en cuanto esté conectado el servidor.'}</p>`;
+    : `<p class="muted">${API ? (mkLoaded ? 'No hay anuncios con ese filtro.' : 'Cargando anuncios…') : 'Aquí saldrán los anuncios en cuanto esté conectado el servidor.'}</p>`;
 }
 async function loadAds(){
   if (!API) { renderAds(); return; }
@@ -143,8 +160,8 @@ document.addEventListener('click', e => {
   const o = e.target.closest('[data-ad]'); if (o) { openAd(o.dataset.ad); return; }
   if (e.target.closest('[data-ad-back]')) { mkOpen = null; mkTo = null; setHash('mercadillo'); renderAds(); $('#v-mercadillo').scrollIntoView({ block:'start' }); return; }
   const t = e.target.closest('[data-mc-to]');
-  if (t) { if (!SES) { document.querySelector('#mkAd .acc-gate')?.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
-    const a = ADS.find(x => x.id === mkOpen), c = a && a.comentarios.find(x => x.id === t.dataset.mcTo);
+  if (t) { if (!SES && mkOpen !== 'ejemplo') { document.querySelector('#mkAd .acc-gate')?.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+    const a = findAd(mkOpen); if (a?.demo) { document.querySelector('#mkAd .demo-nota:last-child, #mkAd .demo-nota')?.scrollIntoView({ behavior:'smooth', block:'center' }); return; } const c = a && a.comentarios.find(x => x.id === t.dataset.mcTo);
     if (c) { mkTo = { id: c.id, nombre: c.nombre, texto: c.texto, cuenta: c.cuenta }; mcBar(); $('#mcForm').scrollIntoView({ behavior:'smooth', block:'center' }); setTimeout(() => $('#mcText').focus({ preventScroll:true }), 300); } return; }
   if (e.target.closest('[data-mc-x]')) { mkTo = null; mcBar(); }
 });
@@ -256,7 +273,7 @@ let TEMAS = [], foCat = '', foQ = '', foOpen = null, foLoaded = false, foTo = nu
 const NAME_KEY = 'c49_nombre';
 const hace = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const s = (Date.now() - d) / 1000;
   if (s < 3600) return 'hace ' + Math.max(1, Math.round(s / 60)) + ' min'; if (s < 86400) return 'hace ' + Math.round(s / 3600) + ' h';
-  if (s < 86400 * 7) return 'hace ' + Math.round(s / 86400) + ' días'; return d.toLocaleDateString('es-ES', { day:'numeric', month:'short', year:'numeric' }); };
+  if (s < 86400 * 7) { const n = Math.round(s / 86400); return n === 1 ? 'hace 1 día' : 'hace ' + n + ' días'; } return d.toLocaleDateString('es-ES', { day:'numeric', month:'short', year:'numeric' }); };
 const texto = t => esc(t).replace(/\n/g, '<br>');
 const corto = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const fotosHtml = (f, cls) => f && f.length ? `<div class="${cls}">${f.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Foto" loading="lazy" referrerpolicy="no-referrer"></a>`).join('')}</div>` : '';
@@ -270,12 +287,12 @@ function toBar(){
 function renderForo(){
   const list = $('#foList'), tema = $('#foTema'); if (!list) return;
   if (foOpen) {
-    const t = TEMAS.find(x => x.id === foOpen);
+    const t = findTema(foOpen);
     if (t) {
       const keep = $('#frText')?.value || '';
       list.hidden = true; tema.hidden = false; $('#foNew').hidden = true; document.querySelector('.fo-tools').hidden = true;
       const byId = {}; t.respuestas.forEach(r => { if (r.id) byId[r.id] = r; });
-      tema.innerHTML = `<button type="button" class="fo-back" data-fo-back>← Todos los temas</button>
+      tema.innerHTML = `<button type="button" class="fo-back" data-fo-back>← Todos los temas</button>${t.demo ? demoNota(' un tema de Mecánica') : ''}
         <article class="fo-post"><span class="fo-cat" data-c="${esc(t.cat)}">${esc(t.cat)}</span><h3>${esc(t.titulo)}</h3>
         <p class="muted">${esc(t.nombre)}${t.modelo ? ' · ' + esc(t.modelo) : ''} · ${hace(t.fecha)}</p>
         <div class="fo-txt">${texto(t.texto)}</div>${fotosHtml(t.fotos, 'fo-pics')}
@@ -285,15 +302,15 @@ function renderForo(){
           return `<div class="fo-rep" id="rep-${esc(r.id)}">${q ? `<a class="fo-quote" href="#rep-${esc(q.id)}" data-jump="rep-${esc(q.id)}">↪ En respuesta a <b>${esc(q.nombre)}</b>: «${esc(corto(q.texto, 80))}»</a>` : ''}
           <p class="muted"><b>${esc(r.nombre)}</b> · ${hace(r.fecha)}</p><div class="fo-txt">${texto(r.texto)}</div>${fotosHtml(r.fotos, 'fo-pics sm')}
           ${r.id ? `<button type="button" class="fo-rbtn" data-to="${esc(r.id)}">↩ Responder a ${esc(r.nombre)}</button>` : ''}</div>`; }).join('')}
-        ${SES ? '' : `<div class="acc-gate fo-repform"><p>Para responder tienes que entrar con tu cuenta.</p><a class="btn" href="#cuenta" data-volver>Entrar o crear cuenta</a><span class="muted">Es gratis y tardas un minuto.</span></div>`}
-        <form id="foRep" class="fo-repform" novalidate ${SES ? '' : 'hidden'}><h4>Responder</h4>
+        ${t.demo ? demoNota(' un tema de Mecánica') : SES ? '' : `<div class="acc-gate fo-repform"><p>Para responder tienes que entrar con tu cuenta.</p><a class="btn" href="#cuenta" data-volver>Entrar o crear cuenta</a><span class="muted">Es gratis y tardas un minuto.</span></div>`}
+        <form id="foRep" class="fo-repform" novalidate ${SES && !t.demo ? '' : 'hidden'}><h4>Responder</h4>
           <div class="fo-to" id="frTo" hidden></div>
           <label>Tu respuesta<textarea id="frText" required rows="4" maxlength="2000"></textarea></label>
           <label>Fotos (hasta 3)<input id="frFotos" type="file" accept="image/*" multiple></label>
           <p class="muted">Respondes como <b>${esc(SES?.nombre || '')}</b>. Te avisaremos por correo cuando te contesten.</p>
           <input id="frWeb" name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
           <button class="btn" type="submit">Publicar respuesta</button><div id="frMsg" role="status"></div></form>`;
-      $('#frText').value = keep; toBar();
+      if ($('#frText')) $('#frText').value = keep; toBar();
       return;
     }
     if (!foLoaded) { list.innerHTML = '<p class="muted">Cargando tema…</p>'; return; }
@@ -301,15 +318,15 @@ function renderForo(){
   }
   list.hidden = false; tema.hidden = true; $('#foNew').hidden = false; document.querySelector('.fo-tools').hidden = false;
   const q = foQ.toLowerCase();
-  const l = TEMAS.filter(t => (!foCat || t.cat === foCat) && (!q || (t.titulo + ' ' + t.modelo + ' ' + t.texto).toLowerCase().includes(q)));
+  const l = (TEMAS.length ? TEMAS : [DEMO_TEMA]).filter(t => (!foCat || t.cat === foCat) && (!q || (t.titulo + ' ' + t.modelo + ' ' + t.texto).toLowerCase().includes(q)));
   list.innerHTML = !foLoaded ? '<p class="muted">Cargando temas…</p>' : l.length ? l.map(t => {
     const last = t.respuestas.length ? t.respuestas[t.respuestas.length - 1].fecha : t.fecha;
-    return `<button type="button" class="fo-item" data-fo="${esc(t.id)}">
+    return `<button type="button" class="fo-item${t.demo ? ' is-demo' : ''}" data-fo="${esc(t.id)}">
       ${t.fotos[0] ? `<img src="${esc(t.fotos[0])}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="fo-noimg" aria-hidden="true">🔧</span>'}
-      <span class="fo-main"><span class="fo-cat" data-c="${esc(t.cat)}">${esc(t.cat)}</span><b>${esc(t.titulo)}</b>
+      <span class="fo-main">${t.demo ? '<span class="demo-tag">Ejemplo</span>' : ''}<span class="fo-cat" data-c="${esc(t.cat)}">${esc(t.cat)}</span><b>${esc(t.titulo)}</b>
       <span class="muted">${esc(t.nombre)}${t.modelo ? ' · ' + esc(t.modelo) : ''} · ${hace(last)}</span></span>
       <span class="fo-n"><b>${t.respuestas.length}</b>${t.respuestas.length === 1 ? 'respuesta' : 'respuestas'}</span></button>`; }).join('')
-    : `<p class="muted">${TEMAS.length ? 'No hay temas con ese filtro.' : 'Todavía no hay temas. Abre el primero.'}</p>`;
+    : `<p class="muted">No hay temas con ese filtro.</p>`;
 }
 async function loadForo(){
   if (!API) { foLoaded = true; renderForo(); return; }
@@ -322,7 +339,8 @@ document.addEventListener('click', e => {
   const it = e.target.closest('[data-fo]'); if (it) { openTema(it.dataset.fo); return; }
   if (e.target.closest('[data-fo-back]')) { foOpen = null; foTo = null; setHash('mecanica'); renderForo(); $('#v-mecanica').scrollIntoView({ block:'start' }); return; }
   const to = e.target.closest('[data-to]');
-  if (to) { if (!SES) { document.querySelector('#foTema .acc-gate')?.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+  if (to) { if (foOpen === 'ejemplo') { document.querySelector('#foTema .demo-nota:last-of-type')?.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+    if (!SES) { document.querySelector('#foTema .acc-gate')?.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
     const t = TEMAS.find(x => x.id === foOpen); if (!t) return;
     const r = to.dataset.to ? t.respuestas.find(x => x.id === to.dataset.to) : null;
     foTo = r ? { id: r.id, nombre: r.nombre, texto: r.texto, cuenta: r.cuenta } : null; toBar();
@@ -369,6 +387,21 @@ document.addEventListener('submit', async e => {
     say(m, 'err', err.message === 'sin-servidor' ? offline : 'No se ha podido publicar. Prueba otra vez en un rato.');
     b.disabled = false; b.textContent = 'Publicar respuesta';
   }
+});
+
+// ===== Botones «¿Cómo funciona?» =====
+const AYUDA = {
+  rutas: ['¿Cómo funcionan las rutas?', ['Arriba eliges tu provincia y ves las próximas rutas.', 'Pulsa <b>Apuntarme</b> en la ruta que quieras. Necesitas tu cuenta (es gratis).', 'Pon cuántos vais y qué moto llevas. Te sale en la lista de inscritos.', 'El día de la ruta, sé puntual en el punto de salida y lleva casco, papeles y depósito lleno.']],
+  mecanica: ['¿Cómo funciona Mecánica?', ['Cada tema es una avería, una pregunta, un truco o un dato curioso.', 'Pulsa un tema para leerlo entero con sus respuestas y fotos.', 'Con <b>↩ Responder a…</b> contestas a esa persona en concreto, y le llega un correo avisándole.', 'Para abrir un tema pulsa <b>Abrir un tema</b>, cuenta el modelo y lo que pasa, y sube fotos si puedes.', 'Para escribir hace falta entrar con tu cuenta. Leer es libre.'], 'mecanica/ejemplo', 'Ver un tema de ejemplo'],
+  mercadillo: ['¿Cómo funciona el Mercadillo?', ['Aquí se venden y se buscan motos y piezas entre la comunidad.', 'Filtra por tipo o por provincia. Cada anuncio dice el pueblo o la zona.', 'Pulsa <b>💬 Preguntar</b> para comentar en un anuncio. Al anunciante le llega un correo.', 'Para poner tu anuncio rellena el formulario de abajo con foto, precio y zona. Después puedes mandarlo al grupo de WhatsApp.', 'Para publicar o comentar hace falta tu cuenta. Nunca pagues por adelantado a desconocidos.'], 'mercadillo/ejemplo', 'Ver un anuncio de ejemplo'],
+  cuenta: ['¿Para qué sirve tu cuenta?', ['Crea tu cuenta con un nombre o apodo, tu correo y una contraseña. Es gratis.', 'Con ella puedes publicar en Mecánica, el Mercadillo y apuntarte a rutas.', 'En <b>Mis motos</b> se guardan las motos que añades en el Taller 3D.', 'En <b>Avisos</b> eliges si quieres un correo cuando te respondan en Mecánica o en el Mercadillo.']],
+  unete: ['¿Cómo me uno?', ['Rellena tus datos y entras directamente en la comunidad de WhatsApp.', 'Dentro tienes los grupos de Mercadillo, Mecánica y el de tu provincia.', 'Preséntate con una foto de tu moto antes de escribir.', 'Y síguenos en Instagram para ver las rutas y las motos de la gente.']]
+};
+document.addEventListener('click', e => {
+  const h = e.target.closest('[data-help]'); if (!h) return;
+  const a = AYUDA[h.dataset.help]; if (!a) return;
+  showDlg(`<h3>${esc(a[0])}</h3><ol class="help-steps">${a[1].map(x => `<li>${x}</li>`).join('')}</ol>
+    <div class="row">${a[2] ? `<a class="btn" href="#${a[2]}" data-close>${a[3]}</a>` : ''}<button class="btn ghost" data-close>Entendido</button></div>`);
 });
 { const [v, id] = location.hash.slice(1).split('/'); if (v === 'mecanica' && id) foOpen = id; if (v === 'mercadillo' && id) mkOpen = id; }
 paintSes(); renderForo(); loadForo(); loadMe();
