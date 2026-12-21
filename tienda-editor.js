@@ -9,7 +9,7 @@ const cfgT = () => { try { return JSON.parse(localStorage.getItem('c49_cfg') || 
 const eu = n => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
 const cm = n => n.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' cm';
 const FUENTES = [['Oswald', 'Oswald'], ['Inter', 'Inter'], ['Georgia', 'Clásica'], ['Courier New', 'Máquina de escribir']];
-const token = () => { try { return SES && SES.token || ''; } catch { return ''; } }; // SES viene de extra.js
+const token = () => { try { return JSON.parse(localStorage.getItem('c49_sesion') || 'null')?.token || ''; } catch { return ''; } }; // sesión que guarda extra.js
 const PPP = 200, MAX_FOTO = 8 * 1024 * 1024;
 let grupo = 'Todo', P = null, S = null, sel = null, uid = 0;
 
