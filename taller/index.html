@@ -3143,5 +3143,42 @@ async function borrarMoto49(id,b){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.text
  window.addEventListener('hashchange',()=>{if(Object.prototype.hasOwnProperty.call(garage,location.hash.slice(1)))window.nopick49=false})}
 }catch(e){console.warn('nopick49 '+e.message)}}
 
+/* ---------- Guía para nuevos: recorrido por pasos que señala cada parte del taller. Sale sola la primera vez; se reabre con «?» ---------- */
+const GUIA49=[
+ {t:'Bienvenido al Taller 3D',d:'Este es el taller de Clásicas 49cc Córdoba. Aquí puedes ver tu ciclomotor pieza a pieza, desmontarlo, buscar referencias y preguntar averías. Te lo enseño en un minuto.'},
+ {s:'#models',t:'Modelos',d:'Elige aquí tu ciclomotor. En las pestañas «Añadir moto» y «Mis motos» guardas las tuyas en tu cuenta de la web para abrirlas desde cualquier sitio.'},
+ {s:'#stage',t:'La moto en 3D',d:'Arrastra con un dedo para girarla y pellizca (o usa la rueda del ratón) para acercarte. Toca cualquier pieza y abajo verás su ficha.'},
+ {s:'#sys49',t:'Sistemas',d:'Muestra solo un sistema: admisión y escape, motor, transmisión, ruedas y frenos, electricidad o carrocería. «Todo» vuelve a enseñar la moto entera.'},
+ {s:'#tools',t:'Vista',d:'Abre este menú para ponerla de lado, desde el volante o desde arriba, centrarla o acercarte. «Ligero» o «HD» cambia la calidad si tu móvil va lento.'},
+ {s:'#dress',t:'Atajos de la moto',d:'Ver fotos, ir a los frenos, ponerla de frente, quitar la carrocería para ver el chasis, saltar al motor o subirla al elevador.'},
+ {s:'#controls',t:'Despiece y animaciones',d:'Mueve «Despiece» para separar las piezas. «Ciclo 2T» enseña cómo trabaja el motor, «Colores» pinta cada pieza de un color y «Rayos X» deja ver por dentro. Lo que quitas se queda guardado hasta pulsar «Restablecer moto».'},
+ {s:'#nav',t:'Conjuntos',d:'Salta a un conjunto concreto: motor completo, frenos, cilindro y pistón, cigüeñal, carburador, encendido, variador, embrague… Desliza la barra para ver todos.'},
+ {s:'#card',t:'Ficha de la pieza',d:'Cómo funciona, dónde va y qué revisar. Con «Comprar pieza» buscas recambio y con «Pedir en el mercadillo» copias un mensaje listo para el grupo.'},
+ {s:'#bar',t:'Herramientas del taller',d:'«Restaurar» lleva una lista de trabajos con fotos, «Diagnosticar» te pregunta los síntomas, «De serie / Preparado» marca lo que no es original y «Desmontar paso a paso» te guía hasta la pieza que quieras.'},
+ {s:'#lamb49',t:'Láminas, pares y manuales',d:'Las láminas del catálogo de fábrica con sus números, la tabla de pares de apriete y los manuales originales.'},
+ {s:'#fab49',t:'Mecánico IA',d:'Cuéntale qué le pasa a tu moto, con fotos si quieres, y te orienta. Para que responda, abre el taller dentro de Claude.'},
+ {t:'¡Listo!',d:'Cuando quieras repasar algo, pulsa el botón «?» de arriba y vuelve a salir esta guía. Para dudas, pregunta en Mecánica o en el grupo.'}]
+let guiaI49=-1
+function guia49(i=0){guiaI49=i;let o=document.getElementById('gov49');if(!o){o=document.createElement('div');o.id='gov49';o.innerHTML='<div id=gspot49></div><div id=gcard49></div>';document.body.appendChild(o)}
+ const st=GUIA49[i],el=st.s?document.querySelector(st.s):null,vis=el&&el.getBoundingClientRect().width>0
+ if(st.s&&!vis&&i<GUIA49.length-1)return guia49(i+1)
+ if(vis)el.scrollIntoView({block:'center',behavior:'instant'})
+ const spot=document.getElementById('gspot49'),card=document.getElementById('gcard49'),n=GUIA49.length
+ card.innerHTML=`<small>${i+1} de ${n}</small><h3>${st.t}</h3><p>${st.d}</p><div class=gb49x><button onclick="guiaFin49()">${i===n-1?'Cerrar':'Saltar'}</button><span style="flex:1"></span>${i?'<button onclick="guia49(guiaI49-1)">‹ Atrás</button>':''}${i<n-1?'<button class=red onclick="guia49(guiaI49+1)">Siguiente ›</button>':'<button class=red onclick="guiaFin49()">Empezar</button>'}</div>`
+ requestAnimationFrame(()=>{const W=innerWidth,H=innerHeight,cw=Math.min(360,W-20);card.style.width=cw+'px'
+  if(vis){const r=el.getBoundingClientRect(),p=6;spot.style.display='block';Object.assign(spot.style,{left:r.left-p+'px',top:Math.max(0,r.top-p)+'px',width:r.width+2*p+'px',height:Math.min(r.height+2*p,H)+'px'})
+   const ch=card.offsetHeight;let top=r.bottom+12;if(top+ch>H-8)top=r.top-ch-12;if(top<8)top=H-ch-12;let left=Math.min(Math.max(10,r.left+r.width/2-cw/2),W-cw-10);Object.assign(card.style,{top:top+'px',left:left+'px'})}
+  else{spot.style.display='none';Object.assign(card.style,{top:Math.max(10,(H-card.offsetHeight)/2)+'px',left:(W-cw)/2+'px'})}})}
+function guiaFin49(){document.getElementById('gov49')?.remove();guiaI49=-1;try{localStorage.setItem('guia49_vista','1')}catch{}}
+{try{const st=document.createElement('style');st.textContent=`#gov49{position:fixed;inset:0;z-index:200}#gspot49{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(10,12,14,.68);outline:3px solid #ffda51;transition:all .2s;pointer-events:none}
+#gov49:has(#gspot49[style*="display: none"]){background:rgba(10,12,14,.68)}
+#gcard49{position:fixed;background:#fff;color:#171c20;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);border-top:6px solid;border-image:linear-gradient(90deg,#c33129 0 16.66%,#ffda51 16.66% 33.33%,#c33129 33.33% 50%,#21ba56 50% 66.66%,#fff 66.66% 83.33%,#21ba56 83.33%) 1;font:15px/1.45 system-ui}
+#gcard49 small{color:#c33129;font-weight:800;letter-spacing:.06em}#gcard49 h3{margin:4px 0 6px;font-size:19px}#gcard49 p{margin:0 0 12px}.gb49x{display:flex;gap:8px;align-items:center}.gb49x button{border:1px solid #cfd3d7;background:#fff;border-radius:9px;padding:8px 12px;font-weight:700}.gb49x button.red{background:#c33129;border-color:#c33129;color:#fff}`;document.head.appendChild(st)
+ const hb=[...document.querySelectorAll('header button')].find(b=>/help\(\)/.test(b.getAttribute('onclick')||''));if(hb){hb.setAttribute('onclick','guia49(0)');hb.title='¿Cómo funciona? Guía del taller';hb.setAttribute('aria-label','¿Cómo funciona? Guía del taller')}
+ addEventListener('resize',()=>{if(guiaI49>=0)guia49(guiaI49)})
+ addEventListener('keydown',ev=>{if(guiaI49<0)return;if(ev.key==='Escape')guiaFin49();if(ev.key==='ArrowRight'&&guiaI49<GUIA49.length-1)guia49(guiaI49+1);if(ev.key==='ArrowLeft'&&guiaI49>0)guia49(guiaI49-1)})
+ if(!window.nopick49&&!localStorage.getItem('guia49_vista'))setTimeout(()=>{if(!document.getElementById('modal').open&&guiaI49<0)guia49(0)},2500)
+}catch(e){console.warn('guia49 '+e.message)}}
+
 </script>
 </html>
