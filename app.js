@@ -90,7 +90,7 @@ const sv=(inner)=>`<svg viewBox="0 0 300 300" aria-hidden="true">${inner}</svg>`
 const stripe=(x,y,w,h,cs)=>cs.map((c,i)=>`<rect x="${x+i*w/cs.length}" y="${y}" width="${w/cs.length}" height="${h}" fill="${c}"/>`).join('');
 const arch=`<path d="M110 150 A40 40 0 0 1 190 150" fill="none" stroke="${W}" stroke-width="14"/><path d="M110 150 A40 40 0 0 1 190 150" fill="none" stroke="${R}" stroke-width="14" stroke-dasharray="7 7"/>`;
 const SZ=['S','M','L','XL','XXL'];
-const tee=(id,name,desc)=>({id:'tee-'+id,name,price:18,buy:STRIPE_TEE,buyTxt:'Comprar · eliges modelo y talla al pagar ↗',desc,art:`<img src="img/orig_${id}.jpg" alt="Camiseta ${name}" style="width:100%;height:100%;object-fit:contain">`});
+const tee=(id,name,desc)=>({id:'tee-'+id,name,price:18,sizes:SZ,desc,art:`<img src="img/orig_${id}.jpg" alt="Camiseta ${name}" style="width:100%;height:100%;object-fit:contain">`});
 const MODELS=[['al','Vespino AL','#fff'],['gl','Vespino GL roja','#fff'],['sc','Vespino SC','#fff'],['derbi','Derbi Variant Botón Rojo','#fff'],['box','Derbi Box','#fff'],['alxb','Vespino ALX','#fff']];
 const STRIPE_TEE='https://buy.stripe.com/test_7sYbJ2cWR0GmdpSbxOd3i02';
 const STRIPE_GORRO='https://buy.stripe.com/test_fZueVee0Vdt81Ha1Xed3i01';
@@ -108,8 +108,8 @@ const PRODUCTS=[
  tee('sc','Camiseta Vespino SC','Blanca. La SC azul; delante, escudo y nombre.'),
  tee('derbi','Camiseta Derbi Botón Rojo','Blanca. La Variant roja de llantas doradas; delante, escudo y nombre.'),
  tee('box','Camiseta Derbi Box','Blanca. La Box en negro; delante, escudo y nombre.'),
- {...winter('sud-cap','Sudadera con capucha · tu modelo',32,'hood','Blanca, Gildan Heavy Blend, con el diseño de tu moto a la espalda. También Vespino GL azul, Vespa PK-XL y Vespino ALX. Se fabrica bajo pedido y llega en 5–8 días (envío 6,90 €). Tallas S a XXL.'),sizes:null,buy:STRIPE_HOODIE},
- {id:'gorro',name:'Gorro con escudo',price:22,winter:1,buy:STRIPE_GORRO,buyTxt:'Comprar · eliges talla al pagar ↗',desc:'Negro, con el escudo del club impreso al frente. Se fabrica bajo pedido y llega en 5–8 días (envío 6,90 €). Tallas S, M y L.',
+ {...winter('sud-cap','Sudadera con capucha · tu modelo',32,'hood','Blanca, Gildan Heavy Blend, con el diseño de tu moto a la espalda. Elige el modelo y la talla. Se fabrica bajo pedido y llega en 5–8 días. Tallas S a XXL.')},
+ {id:'gorro',name:'Gorro con escudo',price:22,winter:1,sizes:['S','M','L'],desc:'Negro, con el escudo del club impreso al frente. Se fabrica bajo pedido y llega en 5–8 días. Tallas S, M y L.',
   art:`<img src="img/gorro.png" alt="Gorro negro con el escudo de Clásicas 49cc" style="width:100%;height:100%;object-fit:contain">`},
  {id:'braga',soon:1,name:'Braga de cuello polar',price:10,winter:1,desc:'Forro polar negro para las rutas de frío, con el escudo y CLÁSICAS 49CC. Talla única.',
   art:sv(`<path d="M92 70 Q150 86 208 70 L214 236 Q150 254 86 236 Z" fill="${K}"/><path d="M92 70 Q150 86 208 70" fill="none" stroke="#333" stroke-width="6"/><path d="M86 236 Q150 254 214 236" fill="none" stroke="#333" stroke-width="6"/><image href="logo.png" x="116" y="104" width="68" height="68"/><text x="150" y="204" text-anchor="middle" fill="${W}" style="${F};font-size:17px;letter-spacing:1px">CLÁSICAS 49CC</text>`)},
@@ -119,9 +119,11 @@ const PRODUCTS=[
   art:sv(`<image href="logo.png" x="40" y="40" width="220" height="220"/>`)}
 ];
 let cart=store.get('c49_cart',[]);
+const precio=p=>{const o=+((window.C49_CFG||{}).tienda?.precios||{})[p.id];return o>0?o:p.price};
+window.C49_renderShop=()=>{renderShop();if(location.hash==='#carrito')renderCart()};
 const pick={};
 function renderShop(){const card=p=>`<article class="card"><div class="art">${p.models?garment(pick[p.id+'#m']||'al',p.kind):p.art}</div>${p.chest?`<img class="chest" src="${p.chest}" alt="Delantera de la ${esc(p.name)}">`:''}<div class="body">
-  <div class="row" style="justify-content:space-between;align-items:baseline"><h3>${esc(p.name)}</h3><span class="price">${eur(p.price)}</span></div>
+  <div class="row" style="justify-content:space-between;align-items:baseline"><h3>${esc(p.name)}</h3><span class="price">${eur(precio(p))}</span></div>
   <p class="muted" style="margin:0">${esc(p.desc)}</p>
   ${p.models?`<label class="mdl">Ver diseño<select data-model="${p.id}">${p.models.map(m=>`<option value="${m[0]}"${(pick[p.id+'#m']||'al')===m[0]?' selected':''}>${esc(m[1])}</option>`).join('')}</select></label>`:''}
   ${p.sizes?`<div class="sizes row" role="group" aria-label="Talla de ${esc(p.name)}">${p.sizes.map(s=>`<button type="button" data-size="${p.id}|${s}" aria-pressed="${pick[p.id]===s}">${s}</button>`).join('')}</div>`:''}
@@ -138,29 +140,40 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-close]'))$('#dlg').close();
 });
 function saveCart(){store.set('c49_cart',cart);$('#cartN').textContent=cart.reduce((a,b)=>a+b.q,0)}
-const SHIP=4.5;
 function renderCart(){
-  if(!cart.length){$('#cartBox').innerHTML='<p>Tu carrito está vacío.</p><a class="btn" href="#tienda">Ir a la tienda</a>';return}
-  const sub=cart.reduce((a,l)=>a+PRODUCTS.find(p=>p.id===l.id).price*l.q,0);
-  $('#cartBox').innerHTML=cart.map(l=>{const p=PRODUCTS.find(x=>x.id===l.id);return `<div class="line"><span><b>${esc(p.name)}</b>${l.size?` · ${/·/.test(l.size)?esc(l.size):'talla '+esc(l.size)}`:''}</span><span class="qty"><button aria-label="Quitar uno" data-q="${l.key}#-1">−</button><span>${l.q}</span><button aria-label="Añadir uno" data-q="${l.key}#1">+</button></span><b>${eur(p.price*l.q)}</b></div>`}).join('')+
-  `<form id="payForm" style="margin-top:20px;max-width:none">
-    <label>Entrega<select id="pShip"><option value="0">Recogida gratis en la próxima quedada</option><option value="1">Envío a casa (+${eur(SHIP)})</option></select></label>
-    <label>Nombre<input id="pName" required autocomplete="name"></label>
-    <label>Email para el recibo<input id="pMail" type="email" required autocomplete="email"></label>
-    <label id="addrL" hidden>Dirección de envío<textarea id="pAddr" rows="3" autocomplete="street-address"></textarea></label>
-    <p style="font-size:20px">Total: <b id="pTot">${eur(sub)}</b></p>
-    <button class="btn" type="submit">Pagar con tarjeta, Apple Pay o Google Pay</button>
-    <p class="note">El pago se hace en la página segura de Stripe. En este borrador no se cobra nada.</p>
+  const box=$('#cartBox');if(!box)return;cart=cart.filter(l=>PRODUCTS.some(p=>p.id===l.id));
+  if(!cart.length){box.innerHTML='<p>Tu carrito está vacío.</p><a class="btn" href="#tienda">Ir a la tienda</a>';return}
+  const T=(window.C49_CFG||{}).tienda||{},SHIP=+T.envio||0,pick0=T.recogida!==false;
+  const sub=cart.reduce((a,l)=>a+precio(PRODUCTS.find(p=>p.id===l.id))*l.q,0);
+  box.innerHTML=cart.map(l=>{const p=PRODUCTS.find(x=>x.id===l.id);return `<div class="line"><span><b>${esc(p.name)}</b>${l.size?` · ${/·/.test(l.size)?esc(l.size):'talla '+esc(l.size)}`:''}</span><span class="qty"><button aria-label="Quitar uno" data-q="${l.key}#-1">−</button><span>${l.q}</span><button aria-label="Añadir uno" data-q="${l.key}#1">+</button></span><b>${eur(precio(p)*l.q)}</b></div>`}).join('')+
+  `<form id="payForm" style="margin-top:20px;max-width:560px" novalidate>
+    <label>Entrega<select id="pShip">${pick0?'<option value="0">Recogida gratis en la próxima quedada</option>':''}<option value="1">Envío a casa (+${eur(SHIP)})</option></select></label>
+    <label>Nombre y apellidos<input id="pName" required autocomplete="name"></label>
+    <label>Correo (te mandamos el recibo)<input id="pMail" type="email" required autocomplete="email"></label>
+    <label>Nota para el pedido (opcional)<input id="pNota" maxlength="300" placeholder="Por ejemplo: es un regalo"></label>
+    <p style="font-size:20px;margin:0">Total: <b id="pTot">${eur(sub)}</b></p>
+    <p class="note" id="pShipNote" hidden>La dirección de envío la eliges en PayPal al pagar.</p>
+    <div id="ppBtns"></div>
     <div id="pMsg" role="status"></div></form>`;
-  const upd=()=>{const s=$('#pShip').value==='1';$('#addrL').hidden=!s;$('#pTot').textContent=eur(sub+(s?SHIP:0))};
-  $('#pShip').addEventListener('change',upd);
-  $('#payForm').addEventListener('submit',e=>{e.preventDefault();
-    const s=$('#pShip').value==='1';const name=$('#pName').value.trim(),mail=$('#pMail').value.trim(),addr=$('#pAddr').value.trim();
-    if(!name||!/^\S+@\S+\.\S+$/.test(mail)||(s&&!addr)){$('#pMsg').innerHTML='<div class="err">Completa nombre, email'+(s?' y dirección':'')+'.</div>';return}
-    const order={n:'C49-'+Date.now().toString().slice(-6),lines:cart,ship:s,total:sub+(s?SHIP:0)};
-    if(CONFIG.live&&CONFIG.stripeCheckoutEndpoint){/* producción: crear sesión y redirigir a Stripe */return}
-    store.set('c49_orders',[...store.get('c49_orders',[]),order]);cart=[];saveCart();
-    $('#cartBox').innerHTML=`<div class="ok">Pedido ${order.n} confirmado (demostración). Total ${eur(order.total)}. ${s?'Te lo enviamos a casa cuando cierre el drop.':'Lo recoges en la próxima quedada.'}</div><p style="margin-top:16px"><a class="btn" href="#inicio">Volver al inicio</a></p>`});
+  const upd=()=>{const s=$('#pShip').value==='1';$('#pShipNote').hidden=!s;$('#pTot').textContent=eur(sub+(s?SHIP:0))};
+  $('#pShip').addEventListener('change',upd);upd();
+  const msg=h=>{$('#pMsg').innerHTML=h};
+  const PP=window.C49_PP;
+  if(!PP){msg('<div class="err">Los pagos online todavía no están activados. Vuelve muy pronto.</div>');return}
+  const datos=()=>{const name=$('#pName').value.trim(),mail=$('#pMail').value.trim();
+    if(!name||!/^\S+@\S+\.\S+$/.test(mail)){msg('<div class="err">Pon tu nombre y un correo válido antes de pagar.</div>');return null}
+    msg('');return {nombre:name,email:mail,nota:$('#pNota').value.trim(),envio:$('#pShip').value==='1',lineas:cart.map(l=>({id:l.id,size:l.size,q:l.q}))}};
+  const pintar=()=>{if(!window.paypal||!$('#ppBtns'))return;
+    window.paypal.Buttons({style:{layout:'vertical',color:'gold',shape:'rect',label:'pay'},
+      onClick:(d,actions)=>datos()?actions.resolve():actions.reject(),
+      createOrder:async()=>{const j=await window.C49_post({tipo:'ppCrear',...datos()});return j.id},
+      onApprove:async d=>{msg('<div class="ok">Confirmando el pago…</div>');
+        try{const j=await window.C49_post({tipo:'ppCapturar',orderID:d.orderID});cart=[];saveCart();
+          box.innerHTML=`<div class="ok"><b>¡Pedido ${esc(j.pedido)} pagado!</b> Total ${esc(j.total)} €. Te hemos mandado un correo con el resumen.</div><p style="margin-top:16px"><a class="btn" href="#inicio">Volver al inicio</a></p>`}
+        catch(e){msg('<div class="err">No se ha podido confirmar el pago. Si te han cobrado, escríbenos a clasicas49ccordoba@gmail.com y lo revisamos.</div>')}},
+      onError:()=>msg('<div class="err">Ha habido un problema con PayPal. Prueba otra vez en un momento.</div>')
+    }).render('#ppBtns')};
+  if(window.paypal)pintar();else{const sc=document.createElement('script');sc.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(PP.clientId)+'&currency=EUR&locale=es_ES&intent=capture';sc.onload=pintar;sc.onerror=()=>msg('<div class="err">No se ha podido cargar PayPal. Revisa tu conexión.</div>');document.head.appendChild(sc)}
 }
 function showDlg(h){$('#dlgBody').innerHTML=h;$('#dlg').showModal()}
 
@@ -183,8 +196,8 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if
 const waShare=t=>'https://api.whatsapp.com/send?text='+encodeURIComponent(t);
 
 /* ---------- Navegación ---------- */
-const VIEWS=['inicio','taller','rutas','subir','reglamento','tienda','mercadillo','mecanica','provincias','unete','cuenta','mensajes'];
-function route(force){const full=typeof force==='string'?force:location.hash.slice(1);const h=full.split('/')[0];let v=VIEWS.includes(h)?h:'inicio';if(v==='tienda'&&!OWNER)v='inicio';if($('#dlg').open)$('#dlg').close();
+const VIEWS=['inicio','taller','rutas','subir','reglamento','tienda','carrito','mercadillo','mecanica','provincias','unete','cuenta','mensajes'];
+function route(force){const full=typeof force==='string'?force:location.hash.slice(1);const h=full.split('/')[0];let v=VIEWS.includes(h)?h:'inicio';const PRIV=OWNER||window.C49_ADMIN;if((v==='tienda'||v==='carrito')&&!PRIV&&!window.C49_TIENDA)v='inicio';if((window.C49_OFF||[]).includes(v)&&!PRIV)v='inicio';if(v==='carrito')renderCart();if($('#dlg').open)$('#dlg').close();
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   window.scrollTo(0,0);dispatchEvent(new CustomEvent('c49:route',{detail:full}));if(pendingGoto){const t=document.getElementById(pendingGoto);pendingGoto='';if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),50)}}

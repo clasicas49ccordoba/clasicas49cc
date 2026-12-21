@@ -302,6 +302,136 @@ document.addEventListener('submit', async e => {
   if (await editarMio(f.dataset.id, c, b)) $('#dlg').close(); else { b.disabled = false; b.textContent = 'Guardar cambios'; }
 });
 
+
+/* ---------- Configuración de la web (textos, fotos y secciones) y panel de administrador ---------- */
+window.C49_post = post;
+const SECS = [['rutas', 'Rutas'], ['subir', 'Subir fotos'], ['reglamento', 'Reglamento'], ['tienda', 'Tienda'], ['mercadillo', 'Mercadillo'], ['mensajes', 'Mensajes'],
+  ['mecanica', 'Mecánica'], ['taller', 'Taller 3D'], ['provincias', 'Provincias'], ['unete', 'Únete']];
+let CFG = JSON.parse(localStorage.getItem('c49_cfg') || 'null') || { secciones: { tienda: false }, textos: {}, imagenes: {}, tienda: { envio: 6.9, recogida: true, precios: {} } };
+const ORIG = {}, ORIGIMG = {};
+document.querySelectorAll('[data-edit]').forEach(el => ORIG[el.dataset.edit] = el.innerHTML);
+document.querySelectorAll('[data-img]').forEach(el => ORIGIMG[el.dataset.img] = el.getAttribute('src'));
+function limpia(html){
+  const d = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html').body.firstChild;
+  const ok = { B:1, STRONG:1, I:1, EM:1, BR:1, A:1, SPAN:1 };
+  (function walk(n){ [...n.childNodes].forEach(c => {
+    if (c.nodeType === 3) return;
+    if (c.nodeType !== 1 || !ok[c.tagName]) { if (c.nodeType === 1 && /^(DIV|P)$/.test(c.tagName)) { walk(c); c.replaceWith(...(c.previousSibling ? [document.createElement('br')] : []), ...c.childNodes); } else c.replaceWith(document.createTextNode(c.textContent || '')); return; }
+    [...c.attributes].forEach(a => { const keep = c.tagName === 'A' && (a.name === 'href' && /^(https?:|#|mailto:|tel:)/i.test(a.value) || a.name === 'target' || a.name === 'rel') || (c.tagName === 'SPAN' && a.name === 'class' && /^pill( [a-z])?$/.test(a.value)); if (!keep) c.removeAttribute(a.name); });
+    walk(c); }); })(d);
+  return d.innerHTML.replace(/(<br>)+$/, '');
+}
+function aplicaCfg(c){
+  const T = c.textos || {};
+  document.querySelectorAll('[data-edit]').forEach(el => { const k = el.dataset.edit; if (document.body.classList.contains('c49-edit')) return;
+    el.innerHTML = k in T ? limpia(T[k]) : ORIG[k]; });
+  const I = c.imagenes || {};
+  document.querySelectorAll('[data-img]').forEach(el => { el.src = I[el.dataset.img] || ORIGIMG[el.dataset.img]; });
+  const sec = c.secciones || {}, off = SECS.map(x => x[0]).filter(k => k === 'tienda' ? sec.tienda !== true : sec[k] === false);
+  window.C49_OFF = off; window.C49_TIENDA = !off.includes('tienda');
+  document.body.classList.toggle('tienda-on', window.C49_TIENDA);
+  document.body.classList.toggle('owner', window.C49_TIENDA || !!localStorage.getItem('c49_dueno') || !!SES?.admin);
+  document.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'); const k = h === 'taller/' ? 'taller' : h.startsWith('#') ? h.slice(1).split('/')[0] : null;
+    if (k && SECS.some(x => x[0] === k) && k !== 'tienda') a.classList.toggle('sec-off', off.includes(k)); });
+  window.C49_CFG = c; window.C49_renderShop?.();
+  const v = location.hash.slice(1).split('/')[0];
+  if (v && !document.querySelector('#v-' + CSS.escape(v) + '.on') && document.getElementById('v-' + v)) dispatchEvent(new HashChangeEvent('hashchange'));
+}
+async function cargaCfg(){
+  aplicaCfg(CFG);
+  if (!API) return;
+  try { const j = await get({ list:'config' }); if (j.ok) { CFG = j.config; window.C49_PP = j.paypal; localStorage.setItem('c49_cfg', JSON.stringify(CFG)); aplicaCfg(CFG); } } catch {}
+}
+// --- modo administrador ---
+let BORR = null; // cambios sin guardar
+const nCambios = () => BORR ? Object.keys(BORR.textos).length + Object.keys(BORR.imagenes).length + (BORR.otros ? 1 : 0) : 0;
+function pintaAdmin(){
+  const on = !!SES?.admin, antes = window.C49_ADMIN; window.C49_ADMIN = on; if (on !== !!antes && typeof CFG !== 'undefined') setTimeout(() => aplicaCfg(CFG));
+  let b = $('#admBar');
+  if (!on) { b?.remove(); document.body.classList.remove('c49-edit', 'c49-admin'); return; }
+  document.body.classList.add('c49-admin', 'owner');
+  if (!b) { b = document.createElement('div'); b.id = 'admBar'; b.className = 'adm-bar'; document.body.appendChild(b); }
+  const ed = document.body.classList.contains('c49-edit'), n = nCambios();
+  b.innerHTML = `<span class="adm-t">⚙️ Administrador</span>
+    <button type="button" data-adm="edit" aria-pressed="${ed}">${ed ? '✏️ Editando: pulsa un texto o una foto' : '✏️ Editar textos y fotos'}</button>
+    <button type="button" data-adm="secs">🧩 Secciones y tienda</button><button type="button" data-adm="pedidos">📦 Pedidos</button>
+    ${n ? `<button type="button" class="adm-save" data-adm="save">💾 Guardar ${n} cambio${n > 1 ? 's' : ''}</button><button type="button" data-adm="undo">Descartar</button>` : ''}`;
+}
+function modoEdicion(on){
+  document.body.classList.toggle('c49-edit', on);
+  if (on && !BORR) BORR = { textos: {}, imagenes: {} };
+  document.querySelectorAll('[data-edit]').forEach(el => { if (on) { el.contentEditable = 'true'; el.spellcheck = true; } else el.removeAttribute('contenteditable'); });
+  pintaAdmin();
+}
+document.addEventListener('input', e => { const el = e.target.closest?.('[data-edit]'); if (!el || !document.body.classList.contains('c49-edit')) return;
+  BORR.textos[el.dataset.edit] = limpia(el.innerHTML); clearTimeout(pintaAdmin.t); pintaAdmin.t = setTimeout(pintaAdmin, 300); });
+document.addEventListener('paste', e => { if (!e.target.closest?.('[data-edit][contenteditable]')) return; e.preventDefault();
+  document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest?.('[data-edit][contenteditable]') && /^(H[1-4]|A)$/.test(e.target.tagName)) e.preventDefault(); });
+document.addEventListener('click', async e => {
+  if (document.body.classList.contains('c49-edit')) {
+    const ed = e.target.closest('[data-edit]'); if (ed && (ed.tagName === 'A' || ed.closest('a') || e.target.closest('a'))) { e.preventDefault(); e.stopImmediatePropagation(); }
+    const im = e.target.closest('img[data-img]');
+    if (im) { e.preventDefault(); e.stopImmediatePropagation(); cambiaFoto(im.dataset.img); return; }
+  }
+  const a = e.target.closest('[data-adm]'); if (!a) return;
+  const k = a.dataset.adm;
+  if (k === 'edit') modoEdicion(!document.body.classList.contains('c49-edit'));
+  if (k === 'secs') dlgSecciones();
+  if (k === 'pedidos') dlgPedidos();
+  if (k === 'undo') { BORR = null; modoEdicion(false); aplicaCfg(CFG); }
+  if (k === 'save') guardaCfg(a);
+}, true);
+function cambiaFoto(key){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async () => { if (!inp.files[0]) return;
+    showDlg('<h3>Subiendo foto…</h3><p class="muted">Un momento.</p>');
+    try { const [f] = await photos(inp, 1); const j = await post({ tipo:'subirImagen', token: SES.token, foto: f });
+      BORR.imagenes[key] = j.url; document.querySelectorAll(`[data-img="${key}"]`).forEach(i => i.src = j.url); $('#dlg').close(); pintaAdmin();
+    } catch (err) { $('#dlgBody').innerHTML = `<h3>No se ha podido subir</h3><p>${esc(errTxt(err) || 'Prueba con otra foto.')}</p><button class="btn" data-close>Vale</button>`; } };
+  inp.click();
+}
+async function guardaCfg(btn){
+  const nueva = { ...CFG, textos: { ...CFG.textos, ...(BORR?.textos || {}) }, imagenes: { ...CFG.imagenes, ...(BORR?.imagenes || {}) } };
+  if (BORR?.otros) Object.assign(nueva, BORR.otros);
+  for (const k in nueva.textos) if (nueva.textos[k] === limpia(ORIG[k] || '')) delete nueva.textos[k];
+  if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
+  try { const j = await post({ tipo:'guardarConfig', token: SES.token, config: nueva }); CFG = j.config; localStorage.setItem('c49_cfg', JSON.stringify(CFG)); BORR = null; modoEdicion(false); aplicaCfg(CFG);
+    showDlg('<h3>Cambios guardados</h3><p>Ya los ve todo el mundo.</p><button class="btn" data-close>Vale</button>'); return true;
+  } catch (err) { showDlg(`<h3>No se ha podido guardar</h3><p>${esc(err.message === 'admin' ? 'Tu cuenta no es de administrador.' : 'Prueba otra vez en un momento.')}</p><button class="btn" data-close>Vale</button>`); pintaAdmin(); return false; }
+}
+function dlgSecciones(){
+  const sec = CFG.secciones || {}, T = CFG.tienda || {}, P = T.precios || {};
+  const prods = [['tee-al','Camiseta Vespino AL',18],['tee-alx','Camiseta Vespino ALX negra',18],['tee-gl','Camiseta Vespino GL',18],['tee-sc','Camiseta Vespino SC',18],['tee-derbi','Camiseta Derbi Botón Rojo',18],['tee-box','Camiseta Derbi Box',18],['sud-cap','Sudadera con capucha',32],['gorro','Gorro con escudo',22]];
+  showDlg(`<form id="admSecs"><h3>Secciones y tienda</h3>
+    <p class="muted">Las secciones apagadas desaparecen del menú y de la portada para todo el mundo. Tú las sigues viendo.</p>
+    <div class="adm-grid">${SECS.map(([k, n]) => `<label class="ac-check"><input type="checkbox" name="s_${k}" ${(k === 'tienda' ? sec.tienda === true : sec[k] !== false) ? 'checked' : ''}> ${n}</label>`).join('')}</div>
+    <h4>Tienda</h4>
+    <p class="muted">PayPal: ${window.C49_PP ? `<b>conectado</b> (${window.C49_PP.env === 'live' ? 'cobros reales' : 'modo de pruebas'})` : '<b>sin conectar</b>. Mira las instrucciones que te he pasado.'}</p>
+    <label>Gastos de envío (€)<input name="envio" type="number" min="0" step="0.01" value="${esc(T.envio ?? 6.9)}"></label>
+    <label class="ac-check"><input type="checkbox" name="recogida" ${T.recogida !== false ? 'checked' : ''}> Permitir recogida gratis en la quedada</label>
+    <details><summary>Precios de los productos</summary><div class="adm-grid">${prods.map(([id, n, d]) => `<label>${esc(n)}<input name="p_${id}" type="number" min="1" step="0.5" value="${esc(P[id] || d)}"></label>`).join('')}</div></details>
+    <details><summary>Restaurar textos y fotos originales</summary><p class="muted">Borra todos los cambios de textos y fotos que hayas hecho y deja la web como estaba.</p><button type="button" class="btn ghost" data-adm-reset>Restaurar todo</button></details>
+    <div class="row"><button class="btn" type="submit">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button></div></form>`);
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'admSecs') return; e.preventDefault(); const f = e.target;
+  const secciones = {}; SECS.forEach(([k]) => secciones[k] = f['s_' + k].checked);
+  const precios = {}; [...f.querySelectorAll('[name^=p_]')].forEach(i => { if (+i.value > 0) precios[i.name.slice(2)] = +i.value; });
+  BORR = BORR || { textos: {}, imagenes: {} }; BORR.otros = { secciones, tienda: { envio: Math.max(0, +f.envio.value || 0), recogida: f.recogida.checked, precios } };
+  await guardaCfg(f.querySelector('button[type=submit]'));
+});
+document.addEventListener('click', async e => { if (!e.target.closest('[data-adm-reset]')) return;
+  BORR = { textos: {}, imagenes: {}, otros: { textos: {}, imagenes: {} } }; CFG = { ...CFG, textos: {}, imagenes: {} };
+  aplicaCfg(CFG); await guardaCfg(e.target); });
+async function dlgPedidos(){
+  showDlg('<h3>Pedidos de la tienda</h3><p class="muted">Cargando…</p>');
+  try { const j = await post({ tipo:'pedidos', token: SES.token });
+    $('#dlgBody').innerHTML = `<h3>Pedidos de la tienda</h3>${j.pedidos.length ? `<div class="adm-ped">${j.pedidos.map(p => `<div><b>${esc(p.n)}</b> · ${esc(p.total)} € · ${hace(p.fecha)}<br>${esc(p.nombre)} · ${esc(p.entrega)}<br><span class="muted">${esc(p.productos).replace(/\n/g, '<br>')}</span><br><small>${esc(p.estado)}</small></div>`).join('')}</div>` : '<p>Todavía no hay pedidos.</p>'}
+      <p class="muted">Están todos en la hoja «Pedidos». Cambia allí el estado cuando los prepares.</p><button class="btn" data-close>Cerrar</button>`;
+  } catch { $('#dlgBody').innerHTML = '<h3>Pedidos</h3><p>No se han podido cargar.</p><button class="btn" data-close>Cerrar</button>'; }
+}
+
 /* ---------- Mensajes privados ---------- */
 let CHATS = [], msgOpen = null, chatsLoaded = false, pendiente = null;
 const msgBtn = a => a.demo || !a.id ? '' : (SES && esMio(a.id)) ? '' : !a.cuenta ? '' :
@@ -431,7 +561,7 @@ loadAds();
 /* ---------- Cuentas ---------- */
 const SKEY = 'c49_sesion';
 let SES = null; try { SES = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch {}
-function setSes(x){ SES = x; if (!x) { MIS = []; paintMis(); MIST = null; paintMisTemas(); CHATS = []; paintChats(); } else if (!CHATS.length) loadChats(); if (x) localStorage.setItem(SKEY, JSON.stringify(x)); else localStorage.removeItem(SKEY); paintSes(); }
+function setSes(x){ SES = x; pintaAdmin(); if (!x) { MIS = []; paintMis(); MIST = null; paintMisTemas(); CHATS = []; paintChats(); } else if (!CHATS.length) loadChats(); if (x) localStorage.setItem(SKEY, JSON.stringify(x)); else localStorage.removeItem(SKEY); paintSes(); }
 function paintSes(){
   const n = $('#navCuenta'); if (n) n.textContent = SES ? SES.nombre.split(' ')[0] : 'Entrar';
   if ($('#acOut')) { $('#acOut').hidden = !!SES; $('#acIn').hidden = !SES; }
@@ -457,7 +587,7 @@ async function loadMe(){
   if (!SES || !API) return;
   try {
     const j = await post({ tipo:'yo', token: SES.token });
-    setSes({ ...SES, id: j.usuario.id, nombre: j.usuario.nombre, email: j.usuario.email });
+    setSes({ ...SES, id: j.usuario.id, nombre: j.usuario.nombre, email: j.usuario.email, admin: !!j.usuario.admin });
     if ($('#acAvisos')) $('#acAvisos').checked = !!j.usuario.avisos;
     if ($('#acAvisosMk')) $('#acAvisosMk').checked = j.usuario.avisosMerca !== false;
     paintMotos(j.motos); loadMis(); loadMisTemas();
@@ -631,5 +761,5 @@ document.addEventListener('click', e => {
     <div class="row">${a[2] ? `<a class="btn" href="#${a[2]}" data-close>${a[3]}</a>` : ''}<button class="btn ghost" data-close>Entendido</button></div>`);
 });
 { const [v, id] = location.hash.slice(1).split('/'); if (v === 'mecanica' && id) foOpen = id; if (v === 'mercadillo' && id) mkOpen = id; if (v === 'mensajes') msgOpen = id || null; }
-paintSes(); renderForo(); loadForo(); loadMe();
+paintSes(); pintaAdmin(); cargaCfg(); renderForo(); loadForo(); loadMe();
 })();
