@@ -357,6 +357,9 @@ body.owner .hm-shop.shop-only{display:grid!important}
 .ac-link{background:none;border:0;padding:10px 0;min-height:44px;color:var(--rt);font:inherit;text-decoration:underline;cursor:pointer;text-align:left;justify-self:start}
 .ac-borra summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .ac-borra form{display:grid;gap:10px;max-width:460px}
+.priv{max-width:760px}
+.priv h2{font-size:24px;margin:28px 0 8px}
+.priv li{margin-bottom:8px}
 .ac-tel{margin-top:24px;max-width:none}
 body:not(.tienda-on) .sin-ped{display:none} /* sin tienda y sin pedidos no hace falta */
 .ac-tel input{max-width:320px}

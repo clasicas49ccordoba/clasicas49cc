@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 <link rel="stylesheet" href="tienda-editor.css">
 <link rel="stylesheet" href="club.css">
 <link rel="stylesheet" href="temas.css?v=3">
@@ -488,6 +488,7 @@
           <label>Teléfono (solo lo ve el organizador de las rutas)<input id="regTel" type="tel" required maxlength="20" autocomplete="tel" placeholder="600 00 00 00"></label>
           <label>Contraseña (mínimo 6 caracteres)<input id="regPass" type="password" required minlength="6" autocomplete="new-password"></label>
           <input id="regWeb" name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+          <p class="muted" style="font-size:14px;margin:0">Al crear la cuenta aceptas el <a href="#reglamento">reglamento</a>. Mira qué hacemos con tus datos en <a href="#privacidad">Privacidad</a>.</p>
           <button class="btn" type="submit">Crear cuenta</button>
           <div id="regMsg" role="status"></div>
         </form>
@@ -636,19 +637,46 @@
   </div>
 </section>
 
+<section class="view" id="v-privacidad">
+  <div class="wrap priv">
+    <h1 class="pg-h">Privacidad</h1>
+    <p>Qué datos guarda esta web, para qué y cómo borrarlos.</p>
+    <h2>Quién responde de tus datos</h2>
+    <p>Daniel Jiménez, organizador de Clásicas 49cc. Para cualquier cosa sobre tus datos, escribe a <a href="mailto:clasicas49ccordoba@gmail.com">clasicas49ccordoba@gmail.com</a>.</p>
+    <h2>Qué guardamos y para qué</h2>
+    <ul>
+      <li><b>Tu cuenta:</b> nombre o apodo, correo, teléfono y contraseña cifrada. Sirven para que puedas entrar y para avisarte de lo que pase en tus rutas, temas y anuncios. El correo y el teléfono no se enseñan en la web.</li>
+      <li><b>Las rutas:</b> a qué salida te apuntas, con qué moto y cuántos vais. Tu nombre, tu moto y tus acompañantes salen en la lista de apuntados.</li>
+      <li><b>Lo que publicas:</b> anuncios, temas, respuestas, comentarios y fotos. Lo ve cualquiera, también el contacto que pongas en un anuncio.</li>
+      <li><b>Mensajes privados:</b> los ves tú y la otra persona. Se guardan en la base de datos del club, y la organización solo los mira si hay una denuncia o un problema.</li>
+      <li><b>Tus motos del Taller 3D, tus sellos y tus votos.</b></li>
+      <li><b>Tu ubicación:</b> solo si pulsas «Preparar aviso con mi ubicación». Va en el mensaje que mandas tú y la web no la guarda.</li>
+    </ul>
+    <p>Lo guardamos porque tú nos lo das al crear la cuenta o al publicar. No vendemos tus datos ni los usamos para publicidad.</p>
+    <h2>Dónde están</h2>
+    <p>En la cuenta de Google del club (Hojas de cálculo, Drive y Gmail). La página está alojada en GitHub y usa letras de Google, así que las dos empresas reciben tu dirección IP al abrirla. Pueden tratar datos fuera de la Unión Europea.</p>
+    <p>La web no usa cookies de publicidad ni de seguimiento. En tu móvil u ordenador solo se guarda lo necesario para no tener que entrar cada vez y para que la web se abra sin cobertura.</p>
+    <h2>Cuánto tiempo</h2>
+    <p>Mientras tengas la cuenta. La puedes borrar tú en <a href="#cuenta">Tu cuenta</a>, en «Borrar mi cuenta». Lo que hayas escrito en Mecánica se queda sin tu nombre.</p>
+    <h2>Tus derechos</h2>
+    <p>Puedes pedir una copia de tus datos, corregirlos, borrarlos, limitar su uso u oponerte a él escribiendo al correo de arriba. Si crees que no los tratamos bien, puedes reclamar ante la <a href="https://www.aepd.es" target="_blank" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
+    <p>Para crear una cuenta tienes que tener al menos 14 años.</p>
+  </div>
+</section>
+
 </main>
 
 <footer class="site">
   <div class="wrap ft">
     <div class="ft-id"><img src="img/logo-256.webp" alt="" width="64" height="64"><div><b>Clásicas 49cc Andalucía</b><span>Los clásicos no se abandonan. Se restauran. Se cuidan. Se conducen.</span></div></div>
-    <div class="ft-links"><a href="#rutas">Rutas</a><a href="#mercadillo">Mercadillo</a><a href="#mecanica">Mecánica</a><a href="taller/">Taller 3D</a><a href="#reglamento">Reglamento</a><a href="#en-ruta">En ruta</a><a href="#moto-del-mes" class="club-on" hidden>Moto del mes</a><a href="#unete">Únete</a></div>
+    <div class="ft-links"><a href="#rutas">Rutas</a><a href="#mercadillo">Mercadillo</a><a href="#mecanica">Mecánica</a><a href="taller/">Taller 3D</a><a href="#reglamento">Reglamento</a><a href="#en-ruta">En ruta</a><a href="#moto-del-mes" class="club-on" hidden>Moto del mes</a><a href="#unete">Únete</a><a href="#privacidad">Privacidad</a></div>
     <div class="ft-links"><a href="https://www.instagram.com/clasicas49ccordoba" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/share/184LdV3WYb/" target="_blank" rel="noopener">Facebook</a><a href="mailto:clasicas49ccordoba@gmail.com">clasicas49ccordoba@gmail.com</a></div>
   </div>
   <div class="flag" aria-hidden="true"></div>
 </footer>
 
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script src="extra.js?v=6"></script>
 <script src="tienda-datos.js"></script>
 <script src="tienda-prendas.js"></script>

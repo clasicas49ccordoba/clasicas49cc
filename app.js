@@ -225,7 +225,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if
 const waShare=t=>'https://api.whatsapp.com/send?text='+encodeURIComponent(t);
 
 /* ---------- Navegación ---------- */
-const VIEWS=['inicio','en-ruta','moto-del-mes','taller','rutas','subir','reglamento','tienda','carrito','mercadillo','mecanica','provincias','unete','cuenta','mensajes'];
+const VIEWS=['inicio','en-ruta','moto-del-mes','taller','rutas','subir','reglamento','tienda','carrito','mercadillo','mecanica','provincias','unete','cuenta','mensajes','privacidad'];
 function route(force){const full=typeof force==='string'?force:location.hash.slice(1);const h=full.split('/')[0];let v=VIEWS.includes(h)?h:'inicio';const PRIV=OWNER||window.C49_ADMIN;if((v==='tienda'||v==='carrito')&&!PRIV&&!window.C49_TIENDA)v='inicio';if((window.C49_OFF||[]).includes(v)&&!PRIV)v='inicio';if(v==='carrito')renderCart();if($('#dlg').open)$('#dlg').close();
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
