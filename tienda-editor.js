@@ -9,6 +9,7 @@ const cfgT = () => { try { return JSON.parse(localStorage.getItem('c49_cfg') || 
 const eu = n => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
 const cm = n => n.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' cm';
 const FUENTES = [['Oswald', 'Oswald'], ['Inter', 'Inter'], ['Georgia', 'Clásica'], ['Courier New', 'Máquina de escribir']];
+const foto = (r, n) => `<img class="ed-foto" src="${r.img}" alt="${e(n)}" width="900" height="960" loading="lazy" decoding="async">`;
 const txt = p => (window.C49_TXT || {})[p.id] || ['', []];
 const token = () => { try { return JSON.parse(localStorage.getItem('c49_sesion') || 'null')?.token || ''; } catch { return ''; } }; // sesión que guarda extra.js
 const PPP = 200, MAX_FOTO = 8 * 1024 * 1024;
@@ -29,7 +30,7 @@ function catalogo() {
   const gs = ['Todo', ...new Set(CAT.map(p => p.g))];
   root.innerHTML = `<div class="filters" role="group" aria-label="Tipo de producto">${gs.map(g => `<button type="button" data-g="${e(g)}" aria-pressed="${g === grupo}">${e(g)}</button>`).join('')}</div>
   <div class="ed-cat">${CAT.filter(p => grupo === 'Todo' || p.g === grupo).map(p => { const c = p.c[Math.min(p.c.length - 1, p.g === 'Camisetas' ? 0 : 1)];
-    return `<button type="button" class="ed-prod" data-p="${p.id}"><span class="ed-art">${C49_prenda(p.f, 'f', c[0], c[1]).svg}</span><b>${e(p.n)}</b><span class="price">desde ${eu(venta(p.p))}</span><span class="muted">${p.c.length > 1 ? p.c.length + ' colores' : e(p.c[0][1])}${p.t.length ? ' · ' + e(p.t[0]) + ' a ' + e(p.t.at(-1)) : ''}</span>${txt(p)[0] ? `<span class="ed-txt">${e(txt(p)[0])}</span>` : ''}</button>`; }).join('')}</div>`;
+    return `<button type="button" class="ed-prod" data-p="${p.id}"><span class="ed-art">${foto(C49_prenda(p.f, 'f', c[0], c[1]), p.n)}</span><b>${e(p.n)}</b><span class="price">desde ${eu(venta(p.p))}</span><span class="muted">${p.c.length > 1 ? p.c.length + ' colores' : e(p.c[0][1])}${p.t.length ? ' · ' + e(p.t[0]) + ' a ' + e(p.t.at(-1)) : ''}</span>${txt(p)[0] ? `<span class="ed-txt">${e(txt(p)[0])}</span>` : ''}</button>`; }).join('')}</div>`;
 }
 
 /* ---------- editor ---------- */
@@ -62,14 +63,14 @@ function paso1() {
       <label class="ed-q">Cantidad<input type="number" id="edQ" min="1" max="20" value="${S.q}" inputmode="numeric"></label>
       <div id="edMsg" role="status"></div>
       <button type="button" class="btn ed-pedir" data-pedir>Pedir</button>
-      <p class="note">El dibujo es orientativo. El color y la posición pueden variar un poco en la prenda real.</p></div></div>
+      <p class="note">La foto es orientativa y está hecha por ordenador. El color y la posición pueden variar un poco en la prenda real.</p></div></div>
     <input type="file" id="edF" accept="image/png,image/jpeg,image/webp" hidden>`;
   pinta();
 }
 function pinta() {
   const r = C49_prenda(P.f, S.zona, S.color[0], S.color[1]), z = zona(), W = z.w * r.k, H = z.h * r.k;
   const pc = (v, t) => (v / t * 100).toFixed(3) + '%';
-  $1('#edL').innerHTML = r.svg + `<div class="ed-area" style="left:${pc(r.cx - W / 2, 600)};top:${pc(r.y, 640)};width:${pc(W, 600)};height:${pc(H, 640)}">${S.el[S.zona].map(o => `<img src="${o.ver}" alt="${e(o.n)}" data-o="${o.id}" tabindex="0" draggable="false" class="${o.id === sel ? 'on' : ''}">`).join('')}</div>`;
+  $1('#edL').innerHTML = foto(r, `${P.n}, ${S.color[1]}`) + `<div class="ed-area" style="left:${pc(r.cx - W / 2, 600)};top:${pc(r.y, 640)};width:${pc(W, 600)};height:${pc(H, 640)}">${S.el[S.zona].map(o => `<img src="${o.ver}" alt="${e(o.n)}" data-o="${o.id}" tabindex="0" draggable="false" class="${o.id === sel ? 'on' : ''}">`).join('')}</div>`;
   S.el[S.zona].forEach(coloca);
   $n('[data-z]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.z === S.zona); b.classList.toggle('con', S.el[b.dataset.z].length > 0); });
   $n('[data-c]').forEach(b => b.setAttribute('aria-pressed', P.c[b.dataset.c] === S.color));
@@ -147,7 +148,7 @@ async function dibuja(x, k, esc, dx, dy) {
 async function vista(k) { // foto del editor, para el correo
   const r = C49_prenda(P.f, k, S.color[0], S.color[1]), z = zona(k), c = document.createElement('canvas'), q = 1.5; c.width = 900; c.height = 960;
   const x = c.getContext('2d'); x.fillStyle = '#E9E5DC'; x.fillRect(0, 0, 900, 960);
-  x.drawImage(await carga('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(r.svg.replace('<svg ', '<svg width="900" height="960" '))), 0, 0, 900, 960);
+  x.drawImage(await carga(r.img), 0, 0, 900, 960);
   const W = z.w * r.k * q, H = z.h * r.k * q, X = r.cx * q - W / 2, Y = r.y * q;
   x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip(); await dibuja(x, k, r.k * q, X, Y); x.restore();
   return c.toDataURL('image/jpeg', .88);
