@@ -73,7 +73,7 @@ function pintaPas() {
   const n = SELLOS.length, meta = n < 5 ? 5 : n < 10 ? 10 : Math.ceil((n + 1) / 5) * 5, val = $('#psCod')?.value || '', msg = $('#psMsg')?.innerHTML || '';
   c.innerHTML = `<div class="ps"><div class="ps-tapa"><img src="img/logo-256.webp" alt="" width="104" height="104"><h2>Pasaporte de rutas</h2><p>${esc(X.ses().nombre)}</p><p class="ps-n"><b>${n}</b> ${n === 1 ? 'sello' : 'sellos'}</p></div>
     <div class="ps-hoja"><div class="ps-grid">${SELLOS.map(sello).join('')}${Array.from({ length: meta - n }, (_, i) => `<span class="ps-v" aria-hidden="true">${n + i + 1}</span>`).join('')}</div>
-    <p>${n < 5 ? `Con 5 sellos te llevas una pegatina del club. Te ${5 - n === 1 ? 'falta 1' : 'faltan ' + (5 - n)}.` : n < 10 ? `Ya tienes tu pegatina ganada: pídela en la próxima salida. Con 10 sellos, un parche.` : 'Pegatina y parche ganados. Pídelos en la próxima salida.'}</p>
+    <p>${n < 5 ? `Con 5 sellos te llevas una pegatina del club. Te ${5 - n === 1 ? 'falta 1' : 'faltan ' + (5 - n)}.` : 'Ya tienes tu pegatina ganada: pídela en la próxima salida.'}</p>
     <form id="psForm" novalidate><label>Código de la ruta<input id="psCod" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="5 letras"></label><button class="btn" type="submit">Sellar</button></form><div id="psMsg" role="status"></div><p class="muted">El guía da el código el día de la salida.</p></div></div>`;
   $('#psCod').value = val; $('#psMsg').innerHTML = msg;
 }
