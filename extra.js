@@ -132,10 +132,13 @@ async function loadList(){
       : '<p class="muted">Aún no se ha apuntado nadie. Sé el primero.</p>';
   } catch { box.innerHTML = '<p class="muted">No se ha podido cargar la lista ahora mismo.</p>'; }
 }
+// el teléfono va en la cuenta, no se pide en cada ruta
+const telOk = v => /^\+?\d{9,15}$/.test(String(v).replace(/[\s().\-]/g, '').replace(/^00/, '+'));
+const TEL_MAL = 'Pon un teléfono válido, con sus 9 cifras.';
 $('#rtForm')?.addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#rtMsg'), b = e.target.querySelector('button[type=submit]');
   const d = { tipo:'ruta', token: SES?.token || '', ruta: next.id, titulo: next.title, nombre: SES?.nombre || '', moto: $('#rtMoto').value.trim(),
-    telefono: $('#rtTel').value.trim(), mas: $('#rtMas').value, web: $('#rtWeb').value };
+    mas: $('#rtMas').value, web: $('#rtWeb').value };
   if (!SES) { paintSes(); return; }
   const txt = `Me apunto a la ${next.title} (${next.when}). ${d.nombre}${d.moto ? ', con la ' + d.moto : ''}${+d.mas ? ` y ${d.mas} más` : ''}.`;
   b.disabled = true; b.textContent = 'Apuntando…';
@@ -683,6 +686,7 @@ async function loadMe(){
   try {
     const j = await post({ tipo:'yo', token: SES.token });
     setSes({ ...SES, id: j.usuario.id, nombre: j.usuario.nombre, email: j.usuario.email, admin: !!j.usuario.admin });
+    if ($('#acTel') && document.activeElement !== $('#acTel')) $('#acTel').value = j.usuario.telefono || '';
     if ($('#acAvisos')) $('#acAvisos').checked = !!j.usuario.avisos;
     if ($('#acAvisosMk')) $('#acAvisosMk').checked = j.usuario.avisosMerca !== false;
     paintMotos(j.motos); loadMis(); loadMisTemas();
@@ -706,10 +710,17 @@ $('#inForm')?.addEventListener('submit', e => { e.preventDefault();
   if (!email || !clave) { say($('#inMsg'), 'err', 'Pon tu correo y tu contraseña.'); return; }
   acceder(e.target, { tipo:'entrar', email, clave }, '#inMsg'); });
 $('#upAcc')?.addEventListener('submit', e => { e.preventDefault();
-  const nombre = $('#regName').value.trim(), email = $('#regEmail').value.trim(), clave = $('#regPass').value;
+  const nombre = $('#regName').value.trim(), email = $('#regEmail').value.trim(), clave = $('#regPass').value, telefono = $('#regTel').value.trim();
   if (!nombre || !email || clave.length < 6) { say($('#regMsg'), 'err', 'Rellena tu nombre, tu correo y una contraseña de al menos 6 caracteres.'); return; }
-  acceder(e.target, { tipo:'registro', nombre, email, clave, web: $('#regWeb').value }, '#regMsg'); });
-$('#acOutBtn')?.addEventListener('click', () => { setSes(null); });
+  if (!telOk(telefono)) { say($('#regMsg'), 'err', TEL_MAL); $('#regTel').focus(); return; }
+  acceder(e.target, { tipo:'registro', nombre, email, clave, telefono, web: $('#regWeb').value }, '#regMsg'); });
+$('#acOutBtn')?.addEventListener('click', () => { setSes(null); $('#acTel').value = ''; });
+$('#telForm')?.addEventListener('submit', async e => { e.preventDefault(); const m = $('#telMsg'), b = e.target.querySelector('button'), v = $('#acTel').value.trim();
+  if (!telOk(v)) { say(m, 'err', TEL_MAL); return; }
+  b.disabled = true;
+  try { const j = await post({ tipo:'telefono', token: SES?.token || '', telefono: v }); $('#acTel').value = j.telefono; say(m, 'ok', 'Teléfono guardado.'); }
+  catch (err) { if (err.message === 'cuenta') setSes(null); else say(m, 'err', errTxt(err) || 'No se ha podido guardar. Prueba otra vez en un rato.'); }
+  finally { b.disabled = false; } });
 document.addEventListener('click', e => { if (e.target.closest('[data-volver]')) sessionStorage.setItem('c49_volver', location.hash || '#inicio'); }, true);
 document.querySelectorAll('#acAvisos,#acAvisosMk').forEach(cb => cb.addEventListener('change', async e => {
   const on = e.target.checked, campo = e.target.dataset.campo, que = campo === 'merca' ? 'del Mercadillo' : 'de Mecánica';

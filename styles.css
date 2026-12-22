@@ -348,6 +348,9 @@ body.owner .hm-shop.shop-only{display:grid!important}
 .nav-acct{border:1px solid rgba(255,255,255,.35);border-radius:4px}
 .ac-box{padding:20px;border:1px solid light-dark(#d8d4cb,#333);border-radius:6px;background:light-dark(#fff,#1a1a1a);display:grid;gap:10px;align-content:start}
 .ac-box h3{margin:0 0 4px}
+.ac-tel{margin-top:24px}
+.ac-tel input{max-width:320px}
+.ac-tel .btn{justify-self:start}
 .ac-forms{align-items:start}
 .ac-motos{margin:0;padding-left:18px;display:grid;gap:6px}
 .ac-check{display:flex!important;gap:10px;align-items:flex-start;font-weight:400}

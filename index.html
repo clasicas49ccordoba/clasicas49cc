@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 <link rel="stylesheet" href="tienda-editor.css">
 <link rel="stylesheet" href="club.css">
 <link rel="stylesheet" href="temas.css?v=3">
@@ -133,7 +133,6 @@
         <form id="rtForm" class="rt-form" novalidate>
           <p class="acc-who muted"></p>
           <label>Moto<input id="rtMoto" maxlength="60" placeholder="Vespino AL"></label>
-          <label>Teléfono (solo lo ve el organizador)<input id="rtTel" type="tel" maxlength="20" autocomplete="tel"></label>
           <label>Vienen contigo<select id="rtMas"><option value="0">Nadie más</option><option>1</option><option>2</option><option>3</option></select></label>
           <input id="rtWeb" name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
           <button class="btn" type="submit">Apuntarme</button>
@@ -472,6 +471,7 @@
           <h3>Crear cuenta</h3>
           <label>Nombre o apodo (visible para todos)<input id="regName" required maxlength="40" autocomplete="nickname"></label>
           <label>Correo (no se enseña a nadie)<input id="regEmail" type="email" required autocomplete="email"></label>
+          <label>Teléfono (solo lo ve el organizador de las rutas)<input id="regTel" type="tel" required maxlength="20" autocomplete="tel" placeholder="600 00 00 00"></label>
           <label>Contraseña (mínimo 6 caracteres)<input id="regPass" type="password" required minlength="6" autocomplete="new-password"></label>
           <input id="regWeb" name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
           <button class="btn" type="submit">Crear cuenta</button>
@@ -496,6 +496,12 @@
           <button type="button" class="btn ghost" id="acOutBtn" style="margin-top:18px">Cerrar sesión</button>
         </div>
       </div>
+      <form id="telForm" class="ac-box ac-tel" novalidate>
+        <h3>Mi teléfono</h3>
+        <label>Solo lo ve el organizador, por si hay que avisarte de algo de una ruta<input id="acTel" type="tel" required maxlength="20" autocomplete="tel" placeholder="600 00 00 00"></label>
+        <button class="btn" type="submit">Guardar teléfono</button>
+        <div id="telMsg" role="status"></div>
+      </form>
       <div id="pasaporte" hidden></div>
       <div class="ac-box" style="margin-top:24px">
         <h3>Mis pedidos</h3>
@@ -620,7 +626,7 @@
 
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script src="app.js?v=3"></script>
-<script src="extra.js?v=3"></script>
+<script src="extra.js?v=4"></script>
 <script src="tienda-datos.js"></script>
 <script src="tienda-prendas.js"></script>
 <script src="tienda-textos.js"></script>
