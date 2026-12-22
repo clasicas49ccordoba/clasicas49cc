@@ -142,11 +142,11 @@ function plate(w,h,l,cr,c,x,holes=[],dir='x',y=0,z=0){
 let parts=[],p,axis=speeds?1.19:(modelKey==='variant'?.52:.17),D=(l,y=0,z=0)=>[l*Math.cos(axis)-y*Math.sin(axis),l*Math.sin(axis)+y*Math.cos(axis),z],zero=[0,0,0]
 function part(g,n,fig,pos,delta,job,mount,t=-1,rot=0){p=new T.Group;scene.add(p);p.position.fromArray(pos);p.rotation.z=rot;Object.assign(p.userData,{g,n,fig,pos,delta,job,mount,t,rot,id:parts.length});parts.push(p);return p}
 function shape(geo,c,x=0,y=0,z=0,dir='z',parent=p){let mat=alloy(c);let m=new T.Mesh(geo,mat);parent.add(m);m.position.set(x,y,z);if(dir==='z')m.rotation.x=pi/2;if(dir==='x')m.rotation.z=-pi/2;m.userData.part=p;return m}
-function cyl(r,l,c,x=0,y=0,z=0,d='z',s=96,r2=r){return shape(new T.CylinderGeometry(r,r2,l,s),c,x,y,z,d)}
+function cyl(r,l,c,x=0,y=0,z=0,d='z',s=r<3?12:r<8?20:r<20?36:r<45?56:80,r2=r){return shape(new T.CylinderGeometry(r,r2,l,s),c,x,y,z,d)}
 function box(w,h,l,c,x=0,y=0,z=0){return shape(roundBox(w,h,l),c,x,y,z,'y')}
-function ring(r,h,l,c,x=0,y=0,z=0,d='z',s=96){let b=Math.min(.85,(r-h)*.23,l*.21),u=l/2;let path=[[h,-u+b],[h+b,-u],[r-b,-u],[r-b*.16,-u+b*.26],[r,-u+b],[r,u-b],[r-b*.16,u-b*.26],[r-b,u],[h+b,u],[h,u-b],[h,-u+b]].map(t=>new T.Vector2(...t));return shape(new T.LatheGeometry(path,s),c,x,y,z,d)}
+function ring(r,h,l,c,x=0,y=0,z=0,d='z',s=r<5?14:r<10?22:r<24?40:r<60?64:96){let b=Math.min(.85,(r-h)*.23,l*.21),u=l/2;let path=[[h,-u+b],[h+b,-u],[r-b,-u],[r-b*.16,-u+b*.26],[r,-u+b],[r,u-b],[r-b*.16,u-b*.26],[r-b,u],[h+b,u],[h,u-b],[h,-u+b]].map(t=>new T.Vector2(...t));return shape(new T.LatheGeometry(path,s),c,x,y,z,d)}
 function nut(x=0,y=0,z=0,d='z',r=9){ring(r,r*.43,r*.84,steel,x,y,z,d,6)}
-function pipe(pts,r,c,loop=false){return shape(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>V(...a)),loop),Math.max(32,pts.length*2),r,10,loop),c,0,0,0,'y')}
+function pipe(pts,r,c,loop=false){return shape(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>V(...a)),loop),pts.length>40?pts.length*2:Math.max(40,pts.length*12),r,r>9?22:r>4?14:8,loop),c,0,0,0,'y')}
 function spring(r,l,c,d='z',N=8,rad=1.6){pipe(Array.from({length:121},(_,i)=>{let a=i/120*tw*N,x=r*Math.cos(a),y=r*Math.sin(a),z=l*(i/120-.5);return d==='z'?[x,y,z]:[x,z,y]}),rad,c)}
 function radial(n,r,fn){for(let i=0;i<n;i++){let a=i*tw/n;fn(r*Math.cos(a),r*Math.sin(a),a,i)}}
 function gear(r,l,n,c){ring(r-2,6,l,c);radial(n,r-1,(x,y,a)=>box(5,3.5,l,c,x,y).rotation.z=a);ring(r*.38,6,l+4,iron)}
@@ -755,22 +755,22 @@ const K=modelKey,A=K==='ant',isVar=variant,F=fds,W=K==='velo',early=['l','gl','s
 const bone=0xf5ebce,ink=0x171d24,slate=0x303743,tangerine=0xf08c18,vermilion=0xdb261c
 // Wheelbase and proportions are visual parameters, not workshop dimensions.
 const designs={
-fds:[0xe12d1c,ink,0xe3e9ee,1260,306,330,0,500,594,291,'Enduro · máscara, fuelles y aleta alta'],
+fds:[0xe12d1c,ink,0xc39a34,1260,306,330,0,500,594,291,'Enduro · máscara, fuelles y aleta alta'],
 ant:[0xb2161e,0xb2161e,bone,1175,282,282,0,470,510,232,'Turismo · depósito bicolor y doble amortiguador'],
 variant:[0x24252b,0x353942,0x1d1e21,1100,264,264,5,446,505,208,'Start · llanta dorada y carrocería baja'],
-l:[0x78b5d5,0x78b5d5,chrom,1080,271,271,0,432,479,173,'L · faro redondo y radios'],
-gl:[0xd45221,0xd45221,chrom,1110,274,274,0,451,498,202,'Gran Lujo · horquilla cromada y escudo estrecho'],
-sc:[0xa51c20,0xa51c20,chrom,1120,271,271,0,445,506,217,'SC · curva baja y ruedas de radios'],
-sca:[0x145581,0x145581,steel,1120,271,271,0,450,501,204,'SCA · tapas laterales y suspensión vista'],
+l:[0xcdbb52,0xcdbb52,chrom,1080,271,271,0,432,479,173,'L · faro redondo y radios'],
+gl:[0xc22b1c,0xc22b1c,chrom,1110,274,274,0,451,498,202,'Gran Lujo · horquilla cromada y escudo estrecho'],
+sc:[0x1c7fd0,0x1c7fd0,chrom,1120,271,271,0,445,506,217,'SC · curva baja y ruedas de radios'],
+sca:[0x17191c,0x17191c,0xb9bec3,1120,271,271,10,450,501,204,'SCA · tapas laterales y suspensión vista'],
 al:[0xb21620,0xb21620,0xb4b7ba,1130,287,287,10,425,585,187,'AL 82C · faro redondo y llantas de aleación de diez brazos'],
-alx:[0xed2821,0xed2821,satin,1130,275,275,6,447,517,222,'ALX · frontal anguloso y filetes azules'],
-xe:[bone,bone,bone,1130,274,274,5,460,514,216,'XE · paneles altos y llantas claras'],
-nl:[0xe9e9dc,ink,steel,1125,271,271,3,452,507,209,'New Look · frontal oscuro y carcasas claras'],
-nlx:[0xf8f2d9,bone,satin,1125,275,275,3,464,516,212,'NLX · carenado envolvente y grafismo bicolor'],
-f9:[0x11a5c7,0x12abce,ink,1140,276,276,3,472,532,220,'F9 · ruedas de tres brazos y tapas corridas'],
+alx:[0x16181b,0x16181b,satin,1130,277,277,8,447,517,222,'ALX · frontal anguloso y filetes azules'],
+xe:[0xc3112a,0xc3112a,0xc3c8cc,1130,277,277,6,460,514,216,'XE · paneles altos y llantas claras'],
+nl:[0x16181b,0x16181b,0xc3c8cc,1125,277,277,5,452,507,209,'New Look · frontal oscuro y carcasas claras'],
+nlx:[0xefe9d3,0xefe9d3,0xefe9d3,1125,277,277,5,464,516,212,'NLX · carenado envolvente y grafismo bicolor'],
+f9:[0xf2d21c,0xf2d21c,0x5d6368,1135,279,279,5,472,532,220,'F9 · ruedas de tres brazos y tapas corridas'],
 velo:[0xc81c19,0xc81c19,steel,1140,275,279,3,472,525,214,'Velofax · asiento escalonado y colín elevado'],
 cady:[0x15171a,0x15171a,0x8c2a20,1150,279,279,10,432,479,173,'Cady E-14 · tipo 00292, llantas integrales'],
-f18:[0xe62b1d,0xe62b1d,satin,1138,266,266,3,468,530,215,'F18 · frontal ancho y plataforma central']
+f18:[0x141518,0x141518,0x8a9095,1138,277,277,5,468,530,215,'F18 · frontal ancho y plataforma central']
 }
 let [paint,trim,rim,wb,rr,rf,sp,h,fy,rake,edition]=designs[K]
 const X=D?-585:-408,Y=D?0:-7,Z=D?0:-111,U=X+wb,B=Y+rf-rr,H=U-rake
@@ -780,13 +780,13 @@ function item(i,name,delta,job,mount,skin=false){
  p=q;Object.assign(q.userData,{n:name,pos:[0,0,Z],rot:0,delta,job,mount,body:skin,edition})
  if(skin)shell.push(q);all.push(q);return q}
 function bar(a,b,r,c,facets=24){
- let u=V(...a),v=V(...b),mid=u.clone().lerp(v,.5),m=cyl(r,u.distanceTo(v),c,...mid.toArray(),'y',facets)
+ let u=V(...a),v=V(...b),mid=u.clone().lerp(v,.5),m=cyl(r,u.distanceTo(v),c,...mid.toArray(),'y',r>14?40:facets)
  m.quaternion.setFromUnitVectors(V(0,1,0),v.sub(u).normalize());return m}
 function tube(points,r,c){pipe(points,r,c)}
 function loft(S,c,z=0,power=.55){
- let g=new T.BufferGeometry(),pts=[],idx=[],uv=[],N=28,spow=t=>Math.sign(t)*Math.pow(Math.abs(t),power)
+ let g=new T.BufferGeometry(),pts=[],idx=[],uv=[],N=44,spow=t=>Math.sign(t)*Math.pow(Math.abs(t),power)
  let C=[0,1,2,3].map(j=>new T.CatmullRomCurve3(S.map((s,i)=>V(i,s[j],0)),false,'catmullrom',.30))
- let count=6*(S.length-1)
+ let count=12*(S.length-1)
  for(let i=0;i<=count;i++){
  let [x,l,u,w]=C.map(cur=>cur.getPoint(i/count).y)
  for(let j=0;j<N;j++){let a=tw*j/N;pts.push(x,(l+u)/2+spow(Math.cos(a))*(u-l)/2,z+spow(Math.sin(a))*w);uv.push(i/count,j/N)
@@ -809,11 +809,12 @@ function wheelBuild(front){
  for(let s of [-1,1]){ring(inner+6,inner-6,5,rim,x,y,s*(tire-6));ring(R-tire+9,R-tire+7,2,black,x,y,s*(tire-.6));ring(51,26,6,satin,x,y,31*s)}
  ring(inner,inner-12,2*tire-12,rim,x,y)
  if(!sp)radial(36,47,(a,b,t,j)=>{let u=Math.cos(t+(j%2?1:-1)*.31),v=Math.sin(t+(j%2?1:-1)*.31);bar([x+a,y+b,j%4<2?32:-32],[x+u*(inner-10),y+v*(inner-10),0],1.85,chrom,10)})
+ else if(K==='cady'&&sp)radial(6,1,(a,b,t)=>{for(let s of [-1,1]){let m=loft([[33,s*15-7,s*15+7,15],[90,s*15-5,s*15+5,11],[inner-44,s*19-5,s*19+5,12],[inner-7,s*24-8,s*24+8,17]],rim);m.rotation.z=t;m.position.set(x,y,0)}let w=loft([[inner-30,-24,24,8],[inner-6,-36,36,12]],rim);w.rotation.z=t;w.position.set(x,y,0)})
  else radial(sp,1,(a,b,t,j)=>{
- let thick=sp===3?21:10,k=K==='xe'||K==='nlx'||W?.18:K==='f9'?-.16:0
+ let thick=sp===3?21:sp===5?15:10,k=K==='xe'?.34:W?.18:0
  let m=loft([[33,-thick*1.6,thick*1.6,16],[87,-thick,thick,12],[inner-38,-thick+inner*k*.62,thick+inner*k*.62,14],[inner-7,-thick*1.4+k*inner,thick*1.4+k*inner,19]],rim)
  m.rotation.z=t;m.position.set(x,y,0)
- if(sp>=5)bar([x+52*a,y+52*b,15],[x+(inner-23)*a-inner*k*.84*b,y+(inner-23)*b+inner*k*.84*a,15],2.7,satin)})
+ if(sp>=6&&K!=='xe')bar([x+52*a,y+52*b,15],[x+(inner-23)*a-inner*k*.84*b,y+(inner-23)*b+inner*k*.84*a,15],2.7,satin)})
  ring(K==='al'?64:47,10,75,satin,x,y);ring(27,11,89,iron,x,y)
  if(F||W||isVar)radial(F?66:76,R-1,(a,b,t,j)=>{let m=box(F?10:4,F?20:5,tire*1.45,rub,x+a,y+b);m.rotation.z=t;m.rotateX(j%2?.23:-.23)})
  else radial(60,R-2,(a,b,t)=>{let m=box(4,4,29,black,x+a,y+b);m.rotation.z=t;m.rotateX(.4)})
@@ -1080,7 +1081,7 @@ if(!D){
  loft([[-467,-33,14,4],[-426,-70,51,13],[-270,-54,61,15],[-151,-27,46,8],[-137,-4,19,3]],early?satin:ink,-91)
  for(let x of [-391,-239,-165])cyl(4,4,steel,x,12,-107,'z',6)
 }
-if(F){
+if(F||A){
  skinPart('Tapa del encendido',[0,0,-203],'Resguarda el volante frente a la suciedad y el contacto accidental.','En el lado del volante. Se muestra en la vista de la moto vestida.')
  ring(62,51,54,iron,0,0,-85);cyl(61,14,black,0,0,-110);ring(47,44,4,iron,0,0,-119)
  radial(5,54,(x,y)=>cyl(4,5,steel,x,y,-119,'z',6))
@@ -1941,7 +1942,9 @@ const PREP49=[
  {k:'luz12',n:'Encendido y luces a 12 V',ids:[36,37,40,104],serie:'Encendido 6 V, faro biluz 6 V 25/25 W (lám. 9).',txt:'Más luz y repuestos más fáciles. Hay que cambiar estátor o regulador, bombillas y a veces el cableado. Comprueba compatibilidad de cono del volante.'}
 ]
 let prep49=JSON.parse(localStorage.getItem('prep49_'+modelKey)||'{}'),prepBuilt49={}
+let prepListo49=false
 function prepVisual49(k,on){
+ if(!prepListo49)return
  const q=parts[PREP49.find(x=>x.k===k).ids[0]];if(!q)return
  if(!prepBuilt49[k]){
   const add=[]
@@ -2312,7 +2315,7 @@ function addFast49(){
    const wp=n.getWorldPosition(new T.Vector3());const near=hn.children.filter(m=>m.isMesh&&m!==n&&!nuts.includes(m)&&m.getWorldPosition(new T.Vector3()).distanceTo(wp)<12);near.forEach(m=>g.attach(m));g.attach(n)
    g.userData.fast={name:'Tuerca de culata',ref:'S.15334',qty:4,tor:11,fig:'1.26',note:'Fija culata y cilindro al cárter. Lleva arandela elástica S.6977 (fig. 1.27). Aflójalas en cruz y con el motor frío.',group:'culata'};FAST49.push(g)}}
  /* tuercas del escape en el cilindro */
- const ex=parts[66];if(ex){let tube;ex.traverse(m=>{if(!tube&&m.isMesh&&m.geometry.type==='TubeGeometry')tube=m});if(tube){const P=tube.geometry.parameters.path,p0=P.getPoint(0),t0=P.getTangent(0);const wp=tube.localToWorld(p0.clone()),wt=t0.clone().transformDirection(tube.matrixWorld)
+ const ex=parts[66];if(ex){let tube;ex.traverse(m=>{if(!tube&&m.isMesh&&m.geometry.type==='TubeGeometry')tube=m});if(tube){const {p0,t0}=tubeEnd49(tube);const wp=tube.localToWorld(p0.clone()),wt=t0.clone().transformDirection(tube.matrixWorld)
   for(const s of [-1,1]){const side=new T.Vector3(0,0,1).cross(wt).normalize().multiplyScalar(14*s);const w=wp.clone().add(side).addScaledVector(wt,-4);const l=ex.worldToLocal(w.clone());const g=screw49(ex,{x:l.x,y:l.y,z:l.z,axis:'y',len:0,r:3,head:'nut',name:'Tuerca del escape al cilindro',ref:'—',qty:2,tor:8,fig:'—',note:'El manual de taller (pág. 53) pide quitar las fijaciones del escape al cilindro y al cárter y poner junta del colector NUEVA. El catálogo de 1985 no me deja identificar la referencia de esta tuerca con seguridad: lleva la vieja a la tienda.',group:'escape'});g.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),wt.clone().negate().transformDirection(new T.Matrix4().copy(ex.matrixWorld).invert()).normalize())}}}
 }
 const G49=[
@@ -2453,7 +2456,7 @@ if(!isAL){try{
     g.userData.fast={name:'Tuerca de culata',ref:'—',qty:nuts.length,tor:11,fig:'—',note:'Fija culata y cilindro al cárter. Lleva arandela. Aflójalas en cruz y con el motor frío. '+NOTE,group:'culata'};FAST49.push(g);n0++}}
   if(!n0){const s=G49.find(x=>x.g==='culata');if(s&&hn){delete s.g;s.parts=[hn.userData.id]}}
   const ex=parts[pid49(/^Escape/)];let e0=0
-  if(ex){ex.updateMatrixWorld(true);let tube;ex.traverse(m=>{if(!tube&&m.isMesh&&m.geometry.type==='TubeGeometry')tube=m});if(tube){const P=tube.geometry.parameters.path,p0=P.getPoint(0),t0=P.getTangent(0);const wp=tube.localToWorld(p0.clone()),wt=t0.clone().transformDirection(tube.matrixWorld)
+  if(ex){ex.updateMatrixWorld(true);let tube;ex.traverse(m=>{if(!tube&&m.isMesh&&m.geometry.type==='TubeGeometry')tube=m});if(tube){const {p0,t0}=tubeEnd49(tube);const wp=tube.localToWorld(p0.clone()),wt=t0.clone().transformDirection(tube.matrixWorld)
    for(const s of [-1,1]){const side=new T.Vector3(0,0,1).cross(wt).normalize().multiplyScalar(14*s);const w=wp.clone().add(side).addScaledVector(wt,-4);const l=ex.worldToLocal(w.clone());const g=screw49(ex,{x:l.x,y:l.y,z:l.z,axis:'y',len:0,r:3,head:'nut',name:'Tuerca del escape al cilindro',ref:'—',qty:2,tor:8,fig:'—',note:'Pon junta del colector nueva al montar. '+NOTE,group:'escape'});g.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),wt.clone().negate().transformDirection(new T.Matrix4().copy(ex.matrixWorld).invert()).normalize());e0++}}}
   if(!e0){const s=G49.find(x=>x.g==='escape');if(s){delete s.g;s.parts=[ex.userData.id]}}}
  stepOf49=function(id){for(let i=0;i<G49.length;i++){const s=G49[i];if((s.out||[]).includes(id)||(s.parts||[]).includes(id)||(s.pre||[]).includes(id))return i;if(s.g==='culata'&&parts[pid49(/^Tuercas y arandelas de culata/)]?.userData.id===id)return i}return -1}
@@ -2504,12 +2507,13 @@ try{room49=(()=>{
   for(let i=0;i<6;i++){g.fillStyle='rgba(40,35,30,.07)';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,40+Math.random()*90,25+Math.random()*60,Math.random()*3,0,7);g.fill()}
   g.strokeStyle='rgba(50,54,58,.55)';g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*w/4,0);g.lineTo(i*w/4,h);g.stroke();g.beginPath();g.moveTo(0,i*h/4);g.lineTo(w,i*h/4);g.stroke()}},[4,4])
  const floor=new T.Mesh(new T.PlaneGeometry(2*RX,2*RZ),mat(0xffffff,{map:floorT,r:.55}));floor.rotation.x=-pi/2;floor.position.set(cx,FY,cz);room.add(floor)
+ {const t4=floorT.clone();t4.repeat.set(20,20);t4.needsUpdate=true;const f2=new T.Mesh(new T.PlaneGeometry(10*RX,10*RZ),mat(0xffffff,{map:t4,r:.55}));f2.rotation.x=-pi/2;f2.position.set(cx,FY-4,cz);room.add(f2)}
  const lift0=x0-380,lift1=x1+330,LL=lift1-lift0,LW=560,lc=(lift0+lift1)/2
  for(const [w,d,x,z] of [[LL+500,60,lc,cz-LW/2-250],[LL+500,60,lc,cz+LW/2+250],[60,LW+560,lift0-250,cz],[60,LW+560,lift1+250,cz]]){const m=new T.Mesh(new T.PlaneGeometry(w,d),mat(0xf2b705,{r:.6}));m.rotation.x=-pi/2;m.position.set(x,FY+1,z);room.add(m)}
  /* paredes: cada una se oculta cuando queda entre la cámara y la moto */
  const walls=[]
  const wall=(n,draw,W)=>{const g=new T.Group;room.add(g);const t=tex(2048,Math.round(2048*H/W),draw);const m=new T.Mesh(new T.PlaneGeometry(W,H),mat(0xffffff,{map:t,r:.9}));g.add(m);walls.push({g,n});return {g,m}}
- const paint=(g,w,h,band='#34383e')=>{g.fillStyle='#eceae4';g.fillRect(0,0,w,h);g.strokeStyle='rgba(120,110,100,.18)';g.lineWidth=2;const bh=h/44;for(let r=0;r<44;r++){const y=r*bh;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();for(let x=(r%2)*bh*1.5;x<w;x+=bh*3){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+bh);g.stroke()}}
+ const paint=(g,w,h,band='#5a636b')=>{g.fillStyle='#eceae4';g.fillRect(0,0,w,h);g.strokeStyle='rgba(120,110,100,.18)';g.lineWidth=2;const bh=h/44;for(let r=0;r<44;r++){const y=r*bh;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();for(let x=(r%2)*bh*1.5;x<w;x+=bh*3){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+bh);g.stroke()}}
   g.fillStyle=band;g.fillRect(0,h*.64,w,h*.36);g.fillStyle='#c8202a';g.fillRect(0,h*.64-26,w,26);g.fillStyle='#f2b705';g.fillRect(0,h*.64,w,6);g.fillRect(0,h-24,w,24)}
  const logo=(g,x,y,s)=>{g.save();g.translate(x,y);g.fillStyle='#1b1d20';g.beginPath();g.arc(0,0,s,0,7);g.fill();g.strokeStyle='#f2b705';g.lineWidth=s*.08;g.beginPath();g.arc(0,0,s*.86,0,7);g.stroke();g.fillStyle='#fff';g.font=`900 ${s*.62}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('49',0,-s*.08);g.font=`700 ${s*.17}px system-ui,sans-serif`;g.fillStyle='#f2b705';g.fillText('CÓRDOBA',0,s*.45);g.restore()}
  /* fondo: rótulo del taller y panel de herramientas */
@@ -2550,10 +2554,13 @@ try{room49=(()=>{
  const steelR=mat(0xc8202a,{m:.35,r:.42}),dk=mat(0x24272b,{m:.5,r:.45})
  const base=new T.Mesh(new T.BoxGeometry(LL-200,40,LW-120),dk);base.position.set(lc,FY+20,cz);lift.add(base)
  const top=new T.Group;rig.add(top)
- const matT=tex(512,128,(g,w,h)=>{g.fillStyle='#16181b';g.fillRect(0,0,w,h);g.fillStyle='#24272b';for(let x=0;x<w;x+=16)g.fillRect(x,0,8,h)},[LL/400,1])
+ const matT=tex(512,128,(g,w,h)=>{g.fillStyle='#7c8288';g.fillRect(0,0,w,h);g.lineWidth=3;g.lineCap='round';for(let x=0;x<w;x+=16)for(let y=0;y<h;y+=16){const k=((x+y)/16)%2,p=(o,c)=>{g.strokeStyle=c;g.beginPath();g.moveTo(x+3+o,y+(k?3:13)+o);g.lineTo(x+13+o,y+(k?13:3)+o);g.stroke()};p(1,'#565b60');p(0,'#a7adb3')}},[LL/400,1])
  box(top,LL,46,LW,0,lc,ground-23-4,cz,null).material=[steelR,steelR,mat(0xffffff,{map:matT,r:.9}),steelR,steelR,steelR]
  box(top,LL,8,30,0xf2b705,lc,ground-30,cz+LW/2+2,{r:.5});box(top,LL,8,30,0xf2b705,lc,ground-30,cz-LW/2-2,{r:.5})
- for(const s of [-1,1])box(top,280,170,14,0x1b1d20,x1+40,ground+80,cz+s*52,{m:.4,r:.4})
+ {/* mordaza baja de rueda: dos mordientes con tornillo de apriete, sin tapar la llanta */
+  const G=new T.Group;top.add(G);G.userData.clamp49=1;box(G,300,12,170,0x24272b,x1-40,ground+6,cz,{m:.5,r:.45})
+  for(const s of [-1,1]){const sh=new T.Shape();sh.moveTo(-120,0);sh.lineTo(120,0);sh.lineTo(96,58);sh.quadraticCurveTo(0,34,-96,58);sh.closePath();const j=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:8,bevelEnabled:true,bevelSize:1.5,bevelThickness:1.5,bevelSegments:2}),steelR);j.position.set(x1-125,ground+12,cz+s*36-4);G.add(j)}
+  const v=cyl(G,7,7,120,0xc4c9ce,x1-125,ground+30,cz+98,{m:.95,r:.22});v.rotation.x=pi/2;const h=cyl(G,5,5,90,0xc4c9ce,x1-125,ground+30,cz+154,{m:.95,r:.22});for(const k of [-45,45]){const b=new T.Mesh(new T.SphereGeometry(8,16,12),dk);b.position.set(x1-125,ground+30+k,cz+154);G.add(b)}}
  const ramp=new T.Mesh(new T.BoxGeometry(520,14,LW-40),steelR);lift.add(ramp)
  const bars=[];for(const s of [-1,1])for(const k of [0,1]){const b=new T.Mesh(new T.BoxGeometry(1,36,22),dk);lift.add(b);bars.push({b,s,k})}
  const ram=new T.Mesh(new T.CylinderGeometry(26,26,1,20),mat(0xb8bec4,{m:.9,r:.2})),body=new T.Mesh(new T.CylinderGeometry(42,42,300,20),mat(0x1b1d20,{m:.4,r:.4}));lift.add(ram,body)
@@ -2685,7 +2692,7 @@ function ind49(put,x,y,z,s,fx,L=52,Hh=38,W=26){const blk=new T.MeshStandardMater
  put(new T.Mesh(new T.BoxGeometry(L,Hh,W),blk),x,y,z)
  put(new T.Mesh(new T.BoxGeometry(L-6,Hh-6,5),amb()),x,y,z+s*(W/2+2))
  put(new T.Mesh(new T.BoxGeometry(5,Hh-6,W*.55),amb()),x+fx*(L/2+1.5),y,z+s*W*.22)}
-if(['l','gl','sc','sca'].includes(modelKey)){try{
+if(false){try{ /* primera versión de L/GL/SC/SCA: sustituida por la de inject2 */
  const P=re=>parts[parts.findIndex(q=>re.test(q.userData.n||''))]
  const tapas=P(/^Tapas laterales/),cub=P(/^Cubierta central/),fen=P(/^Guardabarros trasero/),seat=P(/^Asiento/)
  const paintM=(()=>{let m=null;tapas.traverse(x=>{if(!m&&x.isMesh)m=x.material});return m.clone()})()
@@ -2758,6 +2765,10 @@ if(modelKey==='velo'){try{
  refresh();draw()}catch(e){console.warn('velo49 '+e.message+' '+(e.stack||'').split('\n')[1])}}
 
 /* ---------- Derbi FDS: geometría corregida con foto lateral real (Derbi FDS 50 de serie, ejes alineados): motor y cuna 170 mm más altos, pipa, horquilla, depósito y frontal más altos, guardabarros trasero caído ---------- */
+/* mueve una pieza entera cambiando su posición de montaje: así giran y se despiezan bien las que tienen giro propio (cigüeñal, cilindro, descompresor) */
+/* boca real de un tubo (centro y dirección), leída de sus vértices: vale aunque la pieza se haya movido o girado */
+function tubeEnd49(m){const g=m.geometry,a=g.attributes.position,n=g.parameters.radialSegments+1,c=k=>{const v=new T.Vector3();for(let i=0;i<n-1;i++)v.add(new T.Vector3().fromBufferAttribute(a,k*n+i));return v.multiplyScalar(1/(n-1))},p0=c(0);return {p0,t0:c(1).sub(p0).normalize()}}
+function shift49(q,dx,dy,dz=0){const d=q.userData;d.pos=[d.pos[0]+dx,d.pos[1]+dy,d.pos[2]+dz]}
 function bake49(q,M){q.updateMatrixWorld(true);const inv=new T.Matrix4().copy(q.matrixWorld).invert();q.traverse(m=>{if(!m.isMesh)return;const rel=new T.Matrix4().multiplyMatrices(inv,m.matrixWorld),G=new T.Matrix4().copy(rel).invert().multiply(M).multiply(rel);m.geometry=m.geometry.clone();m.geometry.applyMatrix4(G);m.geometry.computeBoundingBox();m.geometry.computeBoundingSphere()})}
 const mv49=(dx,dy)=>new T.Matrix4().makeTranslation(dx,dy,0)
 function seg49(a,b,a2,b2,scaleAll){const t1=Math.atan2(b[1]-a[1],b[0]-a[0]),t2=Math.atan2(b2[1]-a2[1],b2[0]-a2[0]),k=Math.hypot(b2[0]-a2[0],b2[1]-a2[1])/Math.hypot(b[0]-a[0],b[1]-a[1])
@@ -2784,7 +2795,7 @@ if(modelKey==='fds'){try{
  bake49(P(/^Guardabarros delantero/),mv49(0,105))
  /* motor completo, transmisión primaria y caja de cambios */
  const ENG=new Set([...Array(39).keys(),...[47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,68,72,73,74,75,76,77,78,79,80,81,82,109]].map(i=>parts[i]).concat([P(/^Anclaje motor/),P(/^Estriberas/)]))
- ENG.forEach(q=>q&&bake49(q,mv49(-32,170)))
+ ENG.forEach(q=>q&&shift49(q,-32,170));pos();scene.updateMatrixWorld(true)
  {const ex=P(/^Escape/);bake49(ex,mv49(-32,150).multiply(new T.Matrix4().makeScale(1,1,-1)));ex.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.side=T.DoubleSide}})} /* en la FDS el escape va por el lado derecho: en la foto lateral izquierda no se ve */
  bake49(P(/^Caja de filtro/),mv49(-32,150))
  /* cadena: gira sobre el eje trasero hasta el nuevo piñón; basculante hasta el nuevo eje de pivote */
@@ -2834,7 +2845,7 @@ if(modelKey==='ant'){try{
  P(/^Guardabarros trasero/).children.forEach(m=>m.isMesh&&m.material.color.getHex()===0xb2161e&&recol(m,0x15171a,.1,.5))
  const ex=P(/^Escape/),chrome=new T.MeshStandardMaterial({color:0xaeb5bb,metalness:.8,roughness:.3})
  ex.children.forEach(m=>{if(m.isMesh&&m.visible&&(m.geometry.type==='TubeGeometry'||m.geometry.parameters&&m.geometry.parameters.radiusTop>20))m.visible=false})
- const hdr=new T.CatmullRomCurve3([[128,72,12],[168,10,30],[140,-80,62],[40,-112,84],[-120,-104,94],[-250,-82,98]].map(p=>new T.Vector3(...p)),false,'catmullrom',.4)
+ const hdr=new T.CatmullRomCurve3([[74,57,0],[112,58,3],[158,18,22],[146,-78,58],[40,-112,84],[-120,-104,94],[-250,-82,98]].map(p=>new T.Vector3(...p)),false,'catmullrom',.4)
  own49(ex,new T.Mesh(new T.TubeGeometry(hdr,60,15,14,false),chrome))
  own49(ex,loft49([[-262,-100,-62,17],[-300,-112,-44,34],[-420,-108,-34,38],[-620,-94,-20,36],[-700,-84,-18,28],[-724,-76,-26,14]],chrome.clone(),98,.62))
  own49(P(/^Tapas laterales/),loft49([[-190,104,140,14],[-160,96,160,24],[-40,96,166,26],[110,100,164,26],[168,110,150,16]],new T.MeshStandardMaterial({color:0xc4161e,metalness:.25,roughness:.35}),84,.45))
@@ -2851,7 +2862,7 @@ if(modelKey==='cady'){try{
  P(/^Bastidor/)?.children.forEach(m=>{if(m.isMesh)m.visible=false})
  /* motor AV7 adelantado bajo la viga, como en el folleto; la transmisión se estira hasta la rueda */
  const ED=[250,-30],eng=parts.filter((q,i)=>i<=46&&!/^Correa|^Tapa protectora|^Soporte de la transmisión/.test(q.userData.n)).concat([P(/^Anclaje motor/)]).filter(Boolean)
- eng.forEach(q=>bake49(q,mv49(...ED)))
+ eng.forEach(q=>shift49(q,...ED));pos();scene.updateMatrixWorld(true)
  const tr=x=>cl(0,1,(x+322)/242);[/^Correa/,/^Tapa protectora/,/^Soporte de la transmisión/].forEach(re=>{const q=P(re);q&&warp49(q,(x,y)=>[ED[0]*tr(x),ED[1]*tr(x)])})
  {const ex=P(/^Escape/);ex&&warp49(ex,(x,y)=>{const t=cl(0,1,(x+400)/400);return [ED[0]*t,ED[1]*t]})}
  P(/^Tapa protectora/)?.traverse(m=>{if(m.isMesh&&m.geometry.type==='PlaneGeometry')m.visible=false})
@@ -2940,7 +2951,7 @@ if(isAL&&modelKey!=='al'){try{const M=modelKey==='velo'?'Velofax':modelKey.toUpp
 /* ---------- ALX, XE, NL, NLX, F9 y F18: la carcasa del manillar va a la altura de SU manillar, no flotando a la del AL (fotos reales) ---------- */
 if(['alx','xe','nl','nlx','f9','f18'].includes(modelKey)){try{const cv=parts.find(q=>/^Carcasa del manillar/.test(q.userData.n||''));if(cv&&!cv.userData.fit49){cv.userData.fit49=1;const K=cv.children
  const bb=new T.Box3().setFromObject(K[1]);scene.updateMatrixWorld(true)
- const d=new T.Vector3(bb.min.x-425,bb.min.y-602,0),inv=new T.Matrix4().copy(cv.matrixWorld).invert()
+ const d=window.dCab49=new T.Vector3(bb.min.x-425,bb.min.y-602,0),inv=new T.Matrix4().copy(cv.matrixWorld).invert()
  const o=new T.Vector3(0,0,0).applyMatrix4(cv.matrixWorld),dd=o.clone().add(d).applyMatrix4(inv)
  K.forEach((m,i)=>{if(i>=17)m.position.add(dd)})
  const BC=new T.Color(BCOL49())
@@ -3092,10 +3103,10 @@ header button{padding:6px 9px!important;font-size:13px!important;min-height:0!im
 /* ---------- Ventana de modelos con pestañas: Elegir modelo · Añadir moto · Mis motos (cuenta de la web) ---------- */
 const API49='https://script.google.com/macros/s/AKfycbwLrfjITDZ319_sFXHjodk8VOjB7cXtcwgZKOWkvx2hN44_3ZySNhNLHA98NTquGalT/exec',CUENTA49='https://clasicas49ccordoba.github.io/clasicas49cc/#cuenta'
 function ses49(){try{const s=JSON.parse(localStorage.getItem('c49_sesion')||'null');return s&&s.token?s:null}catch{return null}}
-async function api49(o){const r=await fetch(API49,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});const j=await r.json();if(j&&j.ok===false&&j.error==='sesion')j.error='Tu sesión ha caducado. Vuelve a entrar en tu cuenta desde la web.';return j}
+async function apiWeb49(o){const r=await fetch(API49,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});const j=await r.json();if(j&&j.ok===false&&j.error==='sesion')j.error='Tu sesión ha caducado. Vuelve a entrar en tu cuenta desde la web.';return j}
 let motos49=null
-async function cargarMotos49(){const s=ses49();if(!s)return null;const r=await api49({tipo:'yo',token:s.token});if(!r||!r.ok)throw new Error(r&&r.error||'No se pudo leer tu cuenta');let m=r.motos;if(typeof m==='string'){try{m=JSON.parse(m)}catch{m=[]}}motos49=Array.isArray(m)?m:[];return motos49}
-async function guardarMotos49(m){const s=ses49();const r=await api49({tipo:'guardarMotos',token:s.token,motos:m});if(!r||!r.ok)throw new Error(r&&r.error||'No se pudo guardar');motos49=m}
+async function cargarMotos49(){const s=ses49();if(!s)return null;const r=await apiWeb49({tipo:'yo',token:s.token});if(!r||!r.ok)throw new Error(r&&r.error||'No se pudo leer tu cuenta');let m=r.motos;if(typeof m==='string'){try{m=JSON.parse(m)}catch{m=[]}}motos49=Array.isArray(m)?m:[];return motos49}
+async function guardarMotos49(m){const s=ses49();const r=await apiWeb49({tipo:'guardarMotos',token:s.token,motos:m});if(!r||!r.ok)throw new Error(r&&r.error||'No se pudo guardar');motos49=m}
 function esc49(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function sinCuenta49(txt){return `<div class=acc49><b>${txt}</b><p>Entra en tu cuenta de Clásicas 49cc o créala en la web. Es la misma cuenta de los foros.</p><a class=accb49 href="${CUENTA49}" target=_blank rel=noopener>Entrar o crear cuenta ↗</a><p class=muted style="margin-top:8px">Cuando hayas entrado, vuelve aquí y pulsa <button onclick="tab49('${txt.includes('añadir')?'add':'mis'}')">Ya he entrado</button></p></div>`}
 function tab49(t){const m=document.getElementById('modal');if(!m)return;m.querySelectorAll('.tabs49 button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));m.querySelectorAll('[data-tab49]').forEach(el=>el.style.display=el.dataset.tab49===t?'':'none');if(t==='mis')misMotos49();if(t==='add')addMoto49()}
@@ -3179,6 +3190,662 @@ function guiaFin49(){document.getElementById('gov49')?.remove();guiaI49=-1;try{l
  addEventListener('keydown',ev=>{if(guiaI49<0)return;if(ev.key==='Escape')guiaFin49();if(ev.key==='ArrowRight'&&guiaI49<GUIA49.length-1)guia49(guiaI49+1);if(ev.key==='ArrowLeft'&&guiaI49>0)guia49(guiaI49-1)})
  if(!window.nopick49&&!localStorage.getItem('guia49_vista'))setTimeout(()=>{if(!document.getElementById('modal').open&&guiaI49<0)guia49(0)},2500)
 }catch(e){console.warn('guia49 '+e.message)}}
+
+</script>
+<script>
+/* ==================== Calidad gráfica 2026: estudio de luz, sombras reales y materiales ==================== */
+const TACT49=matchMedia('(pointer:coarse)').matches
+const PART49=re=>parts.find(q=>re.test(q.userData.n||''))
+const PARTS_49=re=>parts.filter(q=>re.test(q.userData.n||''))
+/* texturas de grano compartidas por toda la moto: vinilo del asiento, plástico y goma */
+function grano49(size,fn,rep){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');fn(g,size);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=4;return t}
+const TEX49=ren.simple?{}:{
+ vinilo:grano49(256,(g,s)=>{g.fillStyle='#888';g.fillRect(0,0,s,s);let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<2600;i++){const x=rnd()*s,y=rnd()*s,a=1.5+rnd()*3.4,v=rnd()>.5?165:92;g.strokeStyle=`rgba(${v},${v},${v},.55)`;g.lineWidth=1;for(const [dx,dy] of [[0,0],[s,0],[-s,0],[0,s],[0,-s]]){g.beginPath();g.ellipse(x+dx,y+dy,a,a*.7,rnd()*3,0,6.3);g.stroke()}}},5)}
+function estudio49(){
+ if(ren.simple)return
+ const w=1024,h=512,d=new Float32Array(w*h*4),ss=(a,b,x)=>{if(a>b)return 1-ss(b,a,x);x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
+ /* caja de luz con bordes suaves: u,v centro; a,b semianchos; k intensidad */
+ const L=[[.16,.70,.085,.09,6.4,1,1,1],[.66,.72,.12,.07,7.6,1,1,1],[.41,.66,.016,.2,5,.96,.98,1],[.91,.6,.02,.22,5.2,.96,.98,1],[.29,.80,.025,.09,3,1,1,1]]
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=(x+.5)/w,v=(y+.5)/h,i=(y*w+x)*4
+  /* v=0 suelo, v=1 techo */
+  let l=v<.5?.06+.2*ss(.5,.1,v):.05+.34*ss(.5,.8,v)*(1-.55*ss(.82,1,v));l*=1-.62*Math.exp(-(((v-.475)/.05)**2))
+  let r=l*1.0,g=l*1.0,b=l*1.02
+  for(const [cu,cv,a,bb,k,R,G,B] of L){let du=Math.abs(u-cu);du=Math.min(du,1-du);const m=(1-ss(a*.8,a*1.12,du))*(1-ss(bb*.8,bb*1.12,Math.abs(v-cv)));if(m>0){r+=k*m*R;g+=k*m*G;b+=k*m*B}}
+  d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=1}
+ const t=new T.DataTexture(d,w,h,T.RGBAFormat,T.FloatType);t.mapping=T.EquirectangularReflectionMapping;t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true
+ const p=new T.PMREMGenerator(ren);scene.environment=p.fromEquirectangular(t).texture;t.dispose();p.dispose()}
+/* luz principal con sombra; las sombras solo se recalculan cuando cambia algo, no al girar la cámara */
+let sol49=null
+function luces49(){
+ if(ren.simple)return
+ const dl=[];scene.traverse(o=>{if(o.isDirectionalLight)dl.push(o);if(o.isHemisphereLight)o.intensity=.22})
+ dl.forEach(l=>l.intensity*=.5)
+ const b=new T.Box3();for(const q of parts)b.expandByObject(q);const c=b.getCenter(new T.Vector3())
+ const l=sol49=new T.DirectionalLight(0xfffaf3,1.95);l.position.set(c.x+900,c.y+2600,c.z+1500);l.target.position.copy(c);scene.add(l,l.target)
+ l.castShadow=true;const s=l.shadow,R=1500;s.mapSize.setScalar(TACT49?1536:3072);Object.assign(s.camera,{left:-R,right:R,top:R,bottom:-R,near:400,far:5600});s.camera.updateProjectionMatrix();s.bias=-.0004;s.normalBias=1.6;s.radius=3
+ ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true}
+/* materiales: pintura con laca, cromo, aluminio, goma, vinilo y plástico, según la pieza y su color real */
+function lum49(c){return .2126*c.r+.7152*c.g+.0722*c.b}
+function materiales49(){
+ const M=new Map,BC=new T.Color(BCOL49())
+ const phys=(m,o)=>{const p=new T.MeshPhysicalMaterial({color:m.color,side:m.side,map:m.map,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,vertexColors:m.vertexColors,flatShading:m.flatShading,polygonOffset:m.polygonOffset,polygonOffsetFactor:m.polygonOffsetFactor,polygonOffsetUnits:m.polygonOffsetUnits,alphaTest:m.alphaTest});Object.assign(p,o);return p}
+ for(const q of parts){const n=q.userData.n||'',seat=/^Asiento/.test(n),wheel=/^Rueda (del|tras)/.test(n),body=q.userData.body||/^(Bastidor|Horquilla|Carcasa|Faro|Guardabarros|Tapas laterales|Cubierta central|Faldón|Protector|Carenado|Dirección)/.test(n)&&q.userData.g===9
+  q.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true
+   let a=m.material;if(m.userData.glass49){m.castShadow=false;return}if(!a||Array.isArray(a)||a.isMeshBasicMaterial||a.isShaderMaterial||a.transmission>0){m.castShadow=false;return}
+   const c=m.userData.original||a.color,met=m.userData.metal??a.metalness,L=lum49(c),h={};c.getHSL(h)
+   if(a.map){a.envMapIntensity=.5;a.roughness=.5;return}
+   const plano=m.geometry.type==='PlaneGeometry'
+   if(wheel&&L<.02&&met<.3){a.roughness=.86;a.envMapIntensity=.35;return}
+   if(seat&&L<.12){m.material=a=phys(a,{roughness:.5,clearcoat:.12,clearcoatRoughness:.45,envMapIntensity:.55,bumpMap:m.geometry.attributes.uv?TEX49.vinilo:null,bumpScale:.35});return}
+   if(met>=.7){a.metalness=1;m.userData.metal=1;if(L>.68){a.roughness=.09;a.envMapIntensity=1.12}else if(L>.4){a.roughness=Math.min(a.roughness,.27);a.envMapIntensity=.98}else if(L<.03){a.metalness=m.userData.metal=.35;a.roughness=.45;a.envMapIntensity=.6}else a.envMapIntensity=.9;return}
+   if(met>=.4){a.envMapIntensity=.9;return}
+   if(a.emissiveIntensity&&lum49(a.emissive)>.005){a.envMapIntensity=.9;return}
+   /* pintura: el color de la moto o cualquier color vivo en piezas de carrocería */
+   const pinta=body&&!plano&&(Math.abs(c.r-BC.r)+Math.abs(c.g-BC.g)+Math.abs(c.b-BC.b)<.03||h.s>.35&&L>.02||L>.5)
+   if(pinta||wheel&&met<.3&&L>.03){m.material=phys(a,{metalness:met,roughness:.42,clearcoat:.7,clearcoatRoughness:.05,envMapIntensity:L<.02?.3:L>.5?.42:.46});return}
+   if(L<.05){a.roughness=Math.max(a.roughness,.52);a.envMapIntensity=.42;return}
+   a.envMapIntensity=Math.max(a.envMapIntensity,.6)})}
+ /* taller: menos quemado, recibe sombras */
+ if(room49){room49.room.traverse(m=>{if(!m.isMesh)return;m.receiveShadow=true;for(const a of [].concat(m.material)){a.envMapIntensity=.42;if(a.map)a.color.setHex(0xc9c7c3)}});
+  for(const g of [room49.lift,room49.rig])g.traverse(m=>{if(m.isMesh&&!m.userData.part){m.receiveShadow=true;m.castShadow=m.geometry.type!=='PlaneGeometry'&&!showroom.floorShadows.includes(m);for(const a of [].concat(m.material))if('envMapIntensity' in a)a.envMapIntensity=.6}})}}
+/* ==================== Modelado: faros con óptica de verdad, retrovisor en su sitio, tapa de motor Derbi cerrada… ==================== */
+const paso49=(n,f)=>{try{f()}catch(e){console.warn('mod49 '+n+' '+e.message+' '+(e.stack||'').split('\n')[1])}}
+const std49=(c,m=0,r=.5,o={})=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r,side:T.DoubleSide,...o})
+const pon49=(q,g,mat,x=0,y=0,z=0,f)=>{const m=new T.Mesh(g,mat);m.position.set(x,y,z);f&&f(m);return own49(q,m)}
+const rayas49=(n)=>{const c=document.createElement('canvas');c.width=512;c.height=8;const g=c.getContext('2d'),d=g.createImageData(512,8);for(let x=0;x<512;x++){const v=255*Math.pow(Math.abs(Math.sin(x/512*Math.PI*n)),.7);for(let y=0;y<8;y++)d.data.set([v,v,v,255],(y*512+x)*4)}g.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
+const vidrio49=(n,o={})=>new T.MeshPhysicalMaterial({color:0xf3f8fa,metalness:0,roughness:.06,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.1,bumpMap:ren.simple?null:rayas49(n),bumpScale:2.2,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide,...o})
+const cristal49=(m,op=.42)=>{m.userData.glass49=op;m.renderOrder=2;return m}
+/* faro redondo mirando a +x: aro cromado, parábola, bombilla con casquillo y cristal estriado abombado */
+function faroRedondo49(q,x,y,z,R,aro=0xe2e6e9,k=.62){
+ const G=new T.Group;G.position.set(x,y,z);G.rotation.z=-pi/2;q.add(G)
+ const put=(g,mat,f)=>{const m=new T.Mesh(g,mat);f&&f(m);m.userData.original=m.material.color.clone();m.userData.metal=m.material.metalness;m.userData.part=q;G.add(m);return m}
+ const L=(p,s=64)=>new T.LatheGeometry(p.map(a=>new T.Vector2(...a)),s)
+ put(L([[R*.985,-10],[R*1.02,-7],[R*1.035,-1],[R*1.02,4],[R*.97,6.5],[R*.92,5],[R*.905,2]]),std49(aro,1,.1))
+ put(L(Array.from({length:14},(_,i)=>{const r=.09+i/13*.83;return [R*r,-R*k+R*k*(r/.92)**2]})),std49(0xeef1f3,1,.07))
+ put(L([[0,-R*k],[R*.13,-R*k],[R*.13,-R*k+R*.12],[R*.1,-R*k+R*.14],[0,-R*k+R*.14]],24),std49(0xb58a3c,1,.3))
+ cristal49(put(L([[0,.46],[.055,.44],[.09,.36],[.085,.26],[.055,.18],[.05,.12]].map(([a,b])=>[R*a,-R*k+R*b*Math.min(1,k/.62+.1)]),24),new T.MeshPhysicalMaterial({color:0xffffff,roughness:.03,clearcoat:1,transparent:true,opacity:.35,depthWrite:false})),.35)
+ put(new T.TorusGeometry(R*.03,.6,6,14),std49(0xffd9a0,.2,.4,{emissive:0xffb45a,emissiveIntensity:.8}),m=>m.position.y=-R*k+R*.3*Math.min(1,k/.62+.1)).userData.emi49=0xffb45a
+ const cg=new T.SphereGeometry(R*1.55,48,20,0,tw,0,Math.asin(.93/1.55));{const P=cg.attributes.position,U=cg.attributes.uv,h=R*1.55*Math.cos(Math.asin(.93/1.55));for(let i=0;i<P.count;i++){P.setY(i,P.getY(i)-h+2);U.setXY(i,P.getZ(i)/(2*R)+.5,P.getX(i)/(2*R)+.5)}}
+ cristal49(put(cg,vidrio49(15)))
+ return G}
+/* faro rectangular mirando a +x, con esquinas redondeadas */
+function faroRect49(q,x,y,z,w,h,o={}){
+ const G=new T.Group;G.position.set(x,y,z);G.rotation.y=pi/2;G.rotation.order='ZYX';if(o.tilt)G.rotation.z=o.tilt;q.add(G)
+ const put=(g,mat,f)=>{const m=new T.Mesh(g,mat);f&&f(m);m.userData.original=m.material.color.clone();m.userData.metal=m.material.metalness;m.userData.part=q;G.add(m);return m}
+ const rr=(W,H,r)=>{const s=new T.Shape(),a=-W/2,b=-H/2;s.moveTo(a+r,b);s.lineTo(a+W-r,b);s.quadraticCurveTo(a+W,b,a+W,b+r);s.lineTo(a+W,b+H-r);s.quadraticCurveTo(a+W,b+H,a+W-r,b+H);s.lineTo(a+r,b+H);s.quadraticCurveTo(a,b+H,a,b+H-r);s.lineTo(a,b+r);s.quadraticCurveTo(a,b,a+r,b);return s}
+ const r=o.r??10,S=rr(w+10,h+10,r+4);S.holes.push(rr(w-4,h-4,r))
+ put(new T.ExtrudeGeometry(S,{depth:9,bevelEnabled:true,bevelSize:1.5,bevelThickness:1.5,bevelSegments:3,curveSegments:10}),std49(o.aro??0x131417,.05,.5),m=>m.position.z=-6)
+ /* parábola rectangular: rejilla que se hunde hacia el centro */
+ const pg=new T.PlaneGeometry(w-2,h-2,28,18),P=pg.attributes.position,D=Math.min(w,h)*.42;for(let i=0;i<P.count;i++){const u=P.getX(i)/(w/2),v=P.getY(i)/(h/2);P.setZ(i,-D*Math.max(0,1-(u*u*.62+v*v*.62)))}pg.computeVertexNormals()
+ put(pg,std49(0xeef1f3,1,.08))
+ put(new T.CylinderGeometry(7,7,8,20),std49(0xb58a3c,1,.3),m=>{m.rotation.x=pi/2;m.position.z=-D+3})
+ cristal49(put(new T.SphereGeometry(7.5,18,12),new T.MeshPhysicalMaterial({color:0xffffff,roughness:.03,clearcoat:1,transparent:true,opacity:.35,depthWrite:false}),m=>m.position.z=-D+13),.35)
+ const g=new T.PlaneGeometry(w-3,h-3,24,14),Q=g.attributes.position;for(let i=0;i<Q.count;i++){const u=Q.getX(i)/(w/2),v=Q.getY(i)/(h/2);Q.setZ(i,3.5*(1-u*u)*(1-v*v*.5))}g.computeVertexNormals()
+ cristal49(put(g,vidrio49(Math.round(w/8))));return G}
+const caja49=ms=>{const b=new T.Box3;ms.forEach(m=>b.expandByObject(m));return b}
+/*U0*//* ==================== Vespino L, GL, SC y SCA rehechos: chapa en U, cubremotor, horquilla y manillar calcados de las fotos laterales de los manuales de Motovespa (L 1970, GL 1973-76, SC/SCA 1984) ==================== */
+/* barrido de sección ovalada por una curva plana: S=[x,y,semigrueso,semiancho] */
+function barrido49(S,mat,pw=.6,N=40,per=10){const C=new T.CatmullRomCurve3(S.map(s=>new T.Vector3(s[0],s[1],0)),false,'centripetal'),A=[2,3].map(j=>new T.CatmullRomCurve3(S.map((s,i)=>new T.Vector3(i,s[j],0)),false,'catmullrom',.4)),n=per*(S.length-1),P=[],I=[],U=[],sp=t=>Math.sign(t)*Math.pow(Math.abs(t),pw)
+ for(let i=0;i<=n;i++){const t=i/n,p=C.getPoint(t),d=C.getTangent(t),h=A[0].getPoint(t).y,w=A[1].getPoint(t).y;for(let j=0;j<=N;j++){const a=tw*j/N,u=sp(Math.cos(a))*h,v=sp(Math.sin(a))*w;P.push(p.x-d.y*u,p.y+d.x*u,v);U.push(t*6,j/N);if(i&&j){const k=(i-1)*(N+1)+j-1;I.push(k,k+1,k+N+1,k+N+1,k+1,k+N+2)}}}
+ for(const e of [0,n]){const c=P.length/3,p=C.getPoint(e/n);P.push(p.x,p.y,0);U.push(0,0);for(let j=0;j<N;j++){const k=e*(N+1)+j;e?I.push(c,k,k+1):I.push(c,k+1,k)}}
+ const g=new T.BufferGeometry();g.setIndex(I);g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.computeVertexNormals();return new T.Mesh(g,mat)}
+/* pieza a lo ancho (manillares): S=[z,centroX,semiX,centroY,semiY] simétrica */
+function ancho49(S,mat,pw=.6,N=36){const F=S.slice().reverse().filter(s=>s[0]>0).map(s=>[-s[0],...s.slice(1)]).concat(S),C=[0,1,2,3,4].map(j=>new T.CatmullRomCurve3(F.map((s,i)=>new T.Vector3(i,s[j],0)),false,'catmullrom',.4)),n=8*(F.length-1),P=[],I=[],sp=t=>Math.sign(t)*Math.pow(Math.abs(t),pw)
+ for(let i=0;i<=n;i++){const [z,cx,ax,cy,ay]=C.map(c=>c.getPoint(i/n).y);for(let j=0;j<=N;j++){const a=tw*j/N;P.push(cx+sp(Math.cos(a))*ax,cy+sp(Math.sin(a))*ay,z);if(i&&j){const k=(i-1)*(N+1)+j-1;I.push(k,k+1,k+N+1,k+N+1,k+1,k+N+2)}}}
+ const g=new T.BufferGeometry();g.setIndex(I);g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.computeVertexNormals();return new T.Mesh(g,mat)}
+/* guardabarros con falda y reborde: arco a0..a1 (grados) de radio R alrededor del eje */
+function aleta49(cx,cy,R,a0,a1,hw,falda,mat,pico=0){const P=[],I=[],n=72,M=[];for(let j=0;j<=6;j++)M.push([-hw,-falda+j/6*(falda-hw*.55)]);for(let j=1;j<=14;j++){const a=pi*(1-j/14);M.push([Math.cos(a)*hw,-hw*.55+Math.sin(a)*hw*.55])}for(let j=1;j<=6;j++)M.push([hw,-hw*.55-j/6*(falda-hw*.55)])
+ const m=M.length;for(let i=0;i<=n;i++){const t=i/n,a=(a0+(a1-a0)*t)*pi/180,k=Math.min(1,.62+.38*Math.min(1,Math.min(t*9,(1-t)*9)));for(let j=0;j<m;j++){const r=R+M[j][1]*k+pico*Math.max(0,1-t*8)**2;P.push(cx+r*Math.cos(a),cy+r*Math.sin(a),M[j][0]*(.86+.14*k));if(i&&j){const q=(i-1)*m+j-1;I.push(q,q+m,q+1,q+1,q+m,q+m+1)}}}
+ const g=new T.BufferGeometry();g.setIndex(I);g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.computeVertexNormals();return new T.Mesh(g,mat)}
+const poli49=(pts,r=8)=>{const S=new T.Shape(),n=pts.length;pts.forEach((p,i)=>{const a=pts[(i+n-1)%n],b=pts[(i+1)%n],v=(q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy),k=Math.min(p[2]??r,l*.45);return [p[0]+dx/l*k,p[1]+dy/l*k]},u=v(a),w=v(b);S[i?'lineTo':'moveTo'](...u);S.quadraticCurveTo(p[0],p[1],...w)});S.closePath();return S}
+const placa49=(shape,d,mat,bev=3)=>{const g=new T.ExtrudeGeometry(shape,{depth:d-2*bev,bevelEnabled:bev>0,bevelSize:bev,bevelThickness:bev,bevelOffset:-bev,bevelSegments:4,curveSegments:14});g.translate(0,0,-d/2+bev);return new T.Mesh(g,mat)}
+const barra49=(a,b,r,mat,seg=24)=>{const u=new T.Vector3(...a),v=new T.Vector3(...b),m=new T.Mesh(new T.CylinderGeometry(r,r,u.distanceTo(v),seg),mat);m.position.copy(u).lerp(v,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.sub(u).normalize());return m}
+const tubo49=(pts,r,mat,seg=80)=>new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'centripetal'),seg,r,r>8?20:12),mat)
+/* rótulo o vinilo pintado en un plano, mirando a cada lado */
+function vinilo49(q,draw,x,y,z,w,h,ang=0,lados=[-1,1]){const c=document.createElement('canvas');c.width=1024;c.height=Math.max(32,Math.round(1024*h/w));const g=c.getContext('2d');draw(g,c.width,c.height);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
+ for(const s of lados){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({color:0xffffff,map:t,transparent:false,alphaTest:.45,roughness:.4,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.position.set(x,y,s*z);m.rotation.order='ZYX';m.rotation.z=ang;m.rotation.y=s<0?pi:0;own49(q,m);m.userData.vinilo49=1}}
+const letra49=(txt,font,col,o={})=>(g,w,h)=>{o.fondo&&o.fondo(g,w,h);g.font=font.replace('$',Math.round(h*(o.k||.8)));g.textAlign='center';g.textBaseline='middle';const m=g.measureText(txt).width,W=w*(o.w||.96);g.save();g.translate(w*(o.x||.5),h*(o.y||.53));g.scale(W/m,1);if(o.borde){g.lineWidth=h*.12;g.strokeStyle=o.borde;g.lineJoin='round';g.strokeText(txt,0,0)}g.fillStyle=col;g.fillText(txt,0,0);g.restore()}
+if(['l','gl','sc','sca'].includes(modelKey))paso49('vespinoU',()=>{
+ const K=modelKey,SCx=K==='sc'||K==='sca',P=PART49,U=P(/^Rueda delantera/),bc=BCOL49()
+ scene.updateMatrixWorld(true);const ub=new T.Box3().setFromObject(U).getCenter(new T.Vector3()).x,FX=ub,FY=-7
+ const pt=()=>std49(bc,.08,.4),cr=()=>std49(0xe4e8eb,1,.1),bk=(r=.55)=>std49(0x15171a,.05,r),gr=()=>std49(0xa9afb4,.55,.36),al=()=>std49(0xc3c8cc,.85,.32)
+ const lim=re=>{const q=P(re);q&&q.traverse(m=>{if(m.isMesh)m.visible=false});return q}
+ const put=(q,m)=>own49(q,m)
+ /* ---- bastidor: viga en U de chapa, cuello y pipa ---- */
+ const B=lim(/^Bastidor/),TL=lim(/^Tapas laterales/),CU=lim(/^Cubierta central/),AS=lim(/^Asiento/),GD=lim(/^Guardabarros delantero/),GT=lim(/^Guardabarros trasero/),PO=lim(/^Portaequipajes/),FA=lim(/^Faro y carcasa/),ES=lim(/^Espejo/),HO=lim(/^Horquilla/),DI=lim(/^Dirección y manillar/),CA=lim(/^Cables y mandos/),PI=lim(/^Piloto/),AM=lim(/^Amortiguador trasero/),TP=lim(/^Tapa protectora de correa/),EX=lim(/^Escape/)
+ lim(/^Protector lateral/)
+ put(B,barrido49([[-262,322,50,54],[-196,300,52,56],[-150,240,52,56],[-108,190,44,55],[-40,152,33,54],[60,137,29,53],[165,142,29,50],[250,168,29,44],[330,232,29,37],[398,318,28,33],[452,408,28,31],[486,476,26,30]],pt(),.5))
+ put(B,barrido49([[-262,322,50,54],[-330,336,34,54],[-400,340,28,54],[-480,336,24,50]],pt(),.5))
+ put(B,barra49([466,556,0],[531,372,0],31,pt(),40));put(B,barra49([462,570,0],[468,552,0],36,al(),40));put(B,barra49([530,376,0],[537,357,0],36,al(),40))
+ /* costado trasero de chapa que cierra el depósito de herramientas, con su registro */
+ const cost=[[-300,352,14],[-120,352,14],[-96,300,40],[-66,196,20],[-58,96,12],[-140,82,10],[-152,150,30],[-190,226,40],[-262,286,40],[-318,318,10]]
+ for(const s of [-1,1]){const m=placa49(poli49(cost,12),12,pt(),4);m.position.z=s*52;put(B,m)
+  const r=placa49(poli49([[-196,326,10],[-128,326,14],[-108,262,20],[-92,186,14],[-128,176,14],[-148,226,26],[-196,278,16]],10),5,pt(),1.6);r.position.z=s*59;put(TL,r)
+  const c=new T.Mesh(new T.CylinderGeometry(9,9,5,28),bk(.4));c.rotation.x=pi/2;c.position.set(-164,309,s*62.5);put(TL,c);const c2=new T.Mesh(new T.BoxGeometry(12,2.2,1.4),al());c2.position.set(-164,309,s*65.4);put(TL,c2)}
+ /* ---- aletas ---- */
+ put(GT,aleta49(-408,-7,331,14,168,54,K==='l'||K==='gl'?64:56,pt()))
+ put(GD,aleta49(FX,FY,319,54,176,44,56,pt(),6))
+ {const m=aleta49(FX,FY,321,175,192,42,40,bk(.8));put(GD,m)}
+ for(const s of [-1,1]){put(GD,barra49([FX-216,FY+98,s*40],[FX-34,FY+44,s*60],5.5,K==='gl'||K==='l'?pt():bk()));put(GD,barra49([FX-205,FY+66,s*40],[FX-26,FY+16,s*60],5.5,K==='gl'||K==='l'?pt():bk()))}
+ if(!SCx){/* adorno cromado de la aleta delantera */const m=barrido49([[FX+18,FY+323,2,5],[FX+70,FY+315,5,7],[FX+130,FY+293,6,6],[FX+178,FY+266,3,3]],cr(),.8);put(GD,m)}
+ /* ---- cubremotor ---- */
+ const pod=SCx?[[-62,78,122,70],[-20,34,124,84],[60,-6,126,92],[190,-14,128,92],[300,-6,126,86],[345,14,124,76],[362,52,116,58]]:[[-70,60,126,68],[-34,2,130,86],[50,-32,132,96],[190,-42,132,97],[306,-38,130,90],[346,-14,126,78],[364,34,116,56]]
+ put(CU,loft49(pod,pt(),0,SCx?.3:.36,56))
+ if(SCx){const t=loft49([[-86,118,150,60],[-40,118,144,82],[60,120,138,88],[260,120,136,86],[340,118,134,72],[364,112,128,50]],bk(.7),0,.26,48);put(CU,t);for(let i=-7;i<=7;i++)if(Math.abs(i)>3){const b=new T.Mesh(new T.BoxGeometry(300,2.4,3),bk(.8));b.position.set(130,138.4,i*10.5);put(CU,b)}
+  const cap=new T.Mesh(new T.CylinderGeometry(17,17,18,30),bk(.45));cap.position.set(330,146,0);put(CU,cap)}
+ for(const s of [-1,1])for(const [x,y] of [[-34,96],[326,100]]){const zz=s*(SCx?84:88),b=new T.Mesh(new T.CylinderGeometry(6,6,5,20),al());b.rotation.x=pi/2;b.position.set(x,y,x<0?s*82:s*84);put(CU,b);const l=new T.Mesh(new T.BoxGeometry(9,1.6,1.2),bk());l.position.set(x,y,b.position.z+s*2.8);l.rotation.z=.6;put(CU,l)}
+ const blanco='#f4f3ee'
+ if(K==='gl')vinilo49(CU,(g,w,h)=>{letra49('vespino GL','900 $px Georgia,"Times New Roman",serif',blanco,{w:.66,k:.86})(g,w,h);g.fillStyle=blanco;for(const a of [0,.86])g.fillRect(a*w,h*.2,w*.13,h*.62);g.fillRect(0,0,w,h*.07);g.fillRect(0,h*.93,w,h*.07)},168,62,97.8,290,31,-.035)
+ if(K==='l'){vinilo49(CU,letra49('Vespino','italic 700 $px "Brush Script MT","Segoe Script",cursive',blanco,{k:.8,w:.9}),80,92,97.4,118,38,.02);for(const s of [-1,1])put(CU,tubo49([[-10,52,s*95],[120,46,s*98.4],[280,46,s*96.5],[322,58,s*91],[330,84,s*88]],1.6,std49(0xf4f3ee,.1,.4),60))}
+ if(SCx)vinilo49(CU,letra49('vespino','900 $px Georgia,"Times New Roman",serif',K==='sc'?blanco:blanco,{k:.84}),176,48,92.8,172,38,-.02)
+ if(K==='sca'){const F=(g,w,h)=>{const c=['#f4c81e','#ef7f1a','#d5301c'];c.forEach((k,i)=>{g.fillStyle=k;g.beginPath();const o=i*h*.3;g.moveTo(w*.0,h*.05+o);g.lineTo(w*.93-i*w*.02,h*.05+o);g.lineTo(w*(.965-i*.02),h*.0+o);g.lineTo(w*(.965-i*.02),h*.22+o);g.lineTo(0,h*.25+o);g.fill()})};vinilo49(CU,F,150,100,92.6,350,18,-.0)
+  for(const s of [-1,1]){}vinilo49(TL,(g,w,h)=>{['#f4c81e','#ef7f1a','#d5301c'].forEach((k,i)=>{g.fillStyle=k;const y=i*h/3;g.beginPath();g.moveTo(0,y+h*.18);g.bezierCurveTo(w*.35,y-h*.1,w*.6,y+h*.3,w,y+h*.02);g.lineTo(w,y+h*.24);g.bezierCurveTo(w*.6,y+h*.52,w*.35,y+h*.14,0,y+h*.4);g.fill()})},-146,206,62.5,64,34,.1)}
+ /* placa del modelo en el costado */
+ if(K==='gl')vinilo49(TL,(g,w,h)=>{g.fillStyle=blanco;g.font=`italic 700 ${h*.62}px Georgia,serif`;g.fillText('G',w*.08,h*.56);g.fillText('L',w*.44,h*.92)},-130,252,62.6,44,52)
+ if(SCx)vinilo49(TL,(g,w,h)=>{g.fillStyle='#16181b';g.fillRect(0,0,w,h);g.strokeStyle='#d8dadc';g.lineWidth=h*.06;g.strokeRect(h*.06,h*.06,w-h*.12,h-h*.12);letra49(K==='sca'?'SCA':'SC','900 $px Georgia,serif','#f4f3ee',{k:.72,w:K==='sca'?.78:.62})(g,w,h)},-148,262,62.6,58,27)
+ /* ---- sillín ---- */
+ const vin=()=>std49(0x17191c,0,.5)
+ if(SCx){put(AS,loft49([[-538,384,424,62],[-530,378,470,92],[-508,376,506,104],[-420,378,508,106],[-306,380,506,107],[-298,380,500,105],[-290,380,506,107],[-150,382,508,106],[20,386,510,100],[44,390,506,94],[54,404,486,80]],vin(),0,.3,56));put(AS,barrido49([[-298,382,4,108],[-298,511,4,108]],vin(),.35))}
+ else{put(AS,loft49([[-572,372,390,64],[-556,368,440,92],[-520,366,496,104],[-478,366,500,108],[-420,366,478,110],[-300,368,474,112],[-140,370,474,110],[-20,370,472,102],[6,374,462,92],[14,388,440,78]],vin(),0,.36,56))
+  for(const s of [-1,1])put(AS,tubo49([[-566,380,s*70],[-530,378,s*101],[-420,377,s*111],[-300,377,s*113],[-190,376,s*112]],3,cr()))
+  put(AS,barra49([-566,380,-70],[-566,380,70],3,cr()))}
+ put(AS,loft49([[-520,352,380,54],[-300,350,380,62],[-60,350,384,58]],bk(.7),0,.4))
+ /* ---- portabultos ---- */
+ if(SCx){const c=cr();for(const s of [-1,1]){put(PO,tubo49([[-596,366,s*92],[-560,366,s*108],[-420,364,s*112],[-200,366,s*110],[-110,370,s*96]],6,cr(),90));put(PO,tubo49([[-560,366,s*110],[-556,330,s*112],[-540,250,s*110],[-500,236,s*108],[-380,240,s*108],[-352,262,s*108],[-338,364,s*110]],5.5,cr(),110))}
+  put(PO,tubo49([[-590,366,92],[-612,372,86],[-618,410,80],[-616,436,60],[-616,438,0],[-616,436,-60],[-618,410,-80],[-612,372,-86],[-590,366,-92]],6,cr(),120));for(const x of [-590,-548])put(PO,barra49([x,366,-96],[x,366,96],4.5,cr()))}
+ else{for(const s of [-1,1])put(PO,tubo49([[-300,362,s*100],[-420,360,s*104],[-540,362,s*104],[-606,372,s*98],[-640,404,s*88],[-650,452,s*80]],6,cr(),90));put(PO,tubo49([[-650,452,80],[-650,470,64],[-650,474,0],[-650,470,-64],[-650,452,-80]],6,cr(),60));put(PO,barra49([-560,363,-104],[-560,363,104],5,cr()))
+  if(K==='l'||K==='gl'){}}
+ /* ---- horquilla ---- */
+ const T0=[500,552],dx=T0[0]-FX,dy=T0[1]-FY,LL=Math.hypot(dx,dy),fk=(t,z=0,o=0)=>[FX+dx*t+o*-dy/LL*-1,FY+dy*t+o*dx/LL*-1*-1,z]
+ const nx=dy/LL,ny=-dx/LL,at=(t,z,o=0)=>[FX+dx*t+nx*o,FY+dy*t+ny*o,z]
+ for(const s of [-1,1]){const z=s*72
+  if(SCx){put(HO,barra49(at(0,z),at(.34,z),16,K==='sc'?bk(.45):bk(.45),32));put(HO,barra49(at(.33,z),at(.60,z),20.5,pt(),36));put(HO,barra49(at(.60,z),at(.985,z),14.5,cr(),36))}
+  else if(K==='gl'){put(HO,barra49(at(0,z),at(.36,z),17,gr(),32));put(HO,barra49(at(.35,z),at(.62,z),14.5,cr(),36));put(HO,barra49(at(.35,z),at(.375,z),19,cr(),32));put(HO,barra49(at(.615,z),at(.985,z),19.5,pt(),36))}
+  else{put(HO,barra49(at(0,z),at(.36,z),17,pt(),32));put(HO,barra49(at(.35,z),at(.62,z),20,pt(),36));put(HO,barra49(at(.615,z),at(.985,z),14.5,cr(),36))}
+  put(HO,barra49(at(.98,z),at(1.005,z),21,pt(),32));{const m=barra49(at(1.0,z),at(1.022,z),11,cr(),6);put(HO,m)}
+  const e=new T.Mesh(new T.CylinderGeometry(19,19,26,36),SCx?bk(.45):gr());e.rotation.x=pi/2;e.position.set(FX,FY,z);put(HO,e);const n=new T.Mesh(new T.CylinderGeometry(13,13,10,6),cr());n.rotation.x=pi/2;n.position.set(FX,FY,s*91);put(HO,n);const v=new T.Mesh(new T.CylinderGeometry(6,6,16,20),al());v.rotation.x=pi/2;v.position.set(FX,FY,s*98);put(HO,v)}
+ /* tijas: placa superior e inferior abrazando las botellas */
+ for(const [t,g2] of [[.965,17],[.612,22]]){const w=ancho49([[0,0,34,0,g2/2],[34,0,28,0,g2/2],[64,0,25,0,g2/2],[88,0,23,0,g2/2],[96,0,14,0,g2/2.6]],pt(),.45),c=at(t,0,6);w.position.set(...c);w.rotation.z=Math.atan2(ny,nx);put(HO,w)
+  for(const s of [-1,1]){const m=barra49(at(t,s*50,24),at(t,s*50,36),5.5,cr(),6);put(HO,m)}}
+ /* claxon redondo cromado con la concha y emblema hexagonal */
+ {const c=at(.93,0,48),h=new T.Group;h.position.set(...c);h.rotation.z=Math.atan2(ny,nx)-pi/2;HO.add(h);const p=(g,m,f)=>{const x=new T.Mesh(g,m);f&&f(x);x.userData.original=x.material.color.clone();x.userData.metal=x.material.metalness;x.userData.part=HO;h.add(x)}
+  p(new T.LatheGeometry([[0,-14],[27,-14],[31,-8],[31,0],[28,5],[24,6],[0,7]].map(a=>new T.Vector2(...a)),48),cr());for(let i=-3;i<=3;i++)p(new T.CylinderGeometry(1.6,2.8,38-Math.abs(i)*3,10),cr(),m=>{m.rotation.x=pi/2;m.rotation.z=i*.24;m.position.set(Math.sin(i*.24)*7,7.4,3)})}
+ {const c=at(.79,0,33),e=new T.Mesh(new T.CylinderGeometry(15,15,4,6),std49(0x2a7fc0,.2,.3));e.position.set(...c);e.rotation.z=Math.atan2(ny,nx)-pi/2;e.rotation.y=0;put(B,e);const r=new T.Mesh(new T.CylinderGeometry(17.5,17.5,3,6),cr());r.position.set(...c);r.rotation.copy(e.rotation);put(B,r)}
+ /* ---- manillar: cubierta de chapa en una pieza, faro, puños y manetas ---- */
+ const hx=470,hy=640
+ put(DI,barrido49([[500,548,30,30],[484,592,31,34],[474,628,34,44]],pt(),.7))
+ const round=K==='l'
+ put(FA,ancho49(round?[[0,hx+8,54,hy+14,46],[34,hx+6,50,hy+13,41],[62,hx-6,30,hy+8,25],[110,hx-24,19,hy+3,16],[170,hx-44,16,hy-3,14],[205,hx-56,15,hy-7,14]]:[[0,hx+4,56,hy+12,45],[42,hx+3,54,hy+12,43],[66,hx-6,32,hy+9,26],[110,hx-24,20,hy+4,17],[170,hx-44,17,hy-3,14.5],[205,hx-56,16,hy-7,14.5]],pt(),.55))
+ if(round){put(FA,(m=>{m.rotation.z=-pi/2;m.position.set(hx+62,hy+14,0);return m})(new T.Mesh(new T.LatheGeometry([[40,-34],[52,-24],[60,-8],[62,2],[56,2]].map(a=>new T.Vector2(...a)),56),pt())));faroRedondo49(FA,hx+62,hy+14,0,59,0xe2e6e9,.5)}
+ else{const f=faroRect49(FA,hx+62,hy+12,0,118,74,{r:20,aro:0xdfe3e6});f.rotation.x=0;put(FA,(m=>{m.rotation.y=pi/2;m.position.set(hx+44,hy+12,0);return m})(placa49(poli49([[-62,-40,20],[62,-40,20],[62,40,20],[-62,40,20]],20),34,cr(),6)))}
+ {/* cuentakilómetros en la cara de arriba, mirando al piloto */const g=new T.Group;g.position.set(hx-22,hy+56,0);g.rotation.z=.42;FA.add(g);const p=(m,f)=>{f&&f(m);m.userData.original=m.material.color.clone();m.userData.metal=m.material.metalness;m.userData.part=FA;g.add(m);return m}
+  p(new T.Mesh(new T.CylinderGeometry(30,31,10,48),bk(.4)));p(new T.Mesh(new T.TorusGeometry(29,2.4,12,48),cr()),m=>{m.rotation.x=pi/2;m.position.y=5});const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#101215';x.fillRect(0,0,256,256);x.strokeStyle='#f0efe9';x.fillStyle='#f0efe9';x.textAlign='center';x.textBaseline='middle';x.font='700 24px Arial';for(let i=0;i<=24;i++){const a=(135+i*270/24)*pi/180,r=i%4?104:96;x.lineWidth=i%4?3:5;x.beginPath();x.moveTo(128+Math.cos(a)*r,128+Math.sin(a)*r);x.lineTo(128+Math.cos(a)*116,128+Math.sin(a)*116);x.stroke();if(i%4===0)x.fillText(i*2.5,128+Math.cos(a)*76,128+Math.sin(a)*76)}x.font='700 18px Arial';x.fillText('km/h',128,168);x.strokeStyle='#d5301c';x.lineWidth=6;x.beginPath();x.moveTo(128,128);const a0=135*pi/180;x.lineTo(128+Math.cos(a0)*84,128+Math.sin(a0)*84);x.stroke()
+  const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;p(new T.Mesh(new T.CircleGeometry(28,48),new T.MeshStandardMaterial({color:0xffffff,map:tx,roughness:.5})),m=>{m.rotation.x=-pi/2;m.rotation.z=-pi/2;m.position.y=5.4})}
+ for(const s of [-1,1]){const a=[hx-56,hy-7,s*200],b=[hx-92,hy-16,s*314],d=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize(),L=122;
+  put(DI,barra49(a,b,11,cr()));const G=[];for(let i=0;i<=44;i++){const y=i/44*L,q=i<2?19:i>42?15:17.4+(i%2?0:-1.9);G.push(new T.Vector2(q,y))}G.unshift(new T.Vector2(0,0));G.push(new T.Vector2(0,L));const gm=new T.Mesh(new T.LatheGeometry(G,30),bk(.85));gm.position.set(...a);gm.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d);put(DI,gm)
+  const k=placa49(poli49([[-16,-20,8],[20,-20,8],[24,12,8],[-16,16,8]],8),30,bk(.45),3);k.position.set(hx-54,hy-10,s*196);put(DI,k)
+  put(DI,tubo49([[hx-32,hy-14,s*196],[hx-24,hy-18,s*222],[hx-34,hy-22,s*262],[hx-58,hy-26,s*312]],4.6,al(),60));const e=new T.Mesh(new T.SphereGeometry(7,18,14),al());e.position.set(hx-59,hy-26,s*314);put(DI,e)
+  /* cable del freno: sale de la maneta y entra en la cubierta */
+  put(CA,tubo49([[hx-34,hy-16,s*188],[hx-6,hy-20,s*160],[hx+10,hy-34,s*96],[hx+20,hy-66,s*44],[498,540,s*34]],3,bk(.6),60))}
+ put(CA,tubo49([at(.9,38,20),at(.7,50,30),at(.5,54,34),at(.3,58,30),[FX-34,FY+60,62],[FX-16,FY+30,56]],3,bk(.6),80))
+ /* espejo cromado redondo a la izquierda */
+ {const s=-1,x=hx-60,y=hy+4;put(ES,tubo49([[x,y,s*208],[x+2,y+52,s*214],[x+4,y+96,s*232]],4.4,cr(),50));const m=new T.Mesh(new T.LatheGeometry([[0,-15],[22,-13],[40,-6],[46,0],[46,4],[43,5]].map(a=>new T.Vector2(...a)),48),cr());m.rotation.z=pi/2;m.rotation.z=-pi/2;m.scale.y=1;m.position.set(x+8,y+124,s*246);m.rotation.z=-pi/2;m.rotation.y=0;m.scale.set(1,-1,1);put(ES,m);const v=new T.Mesh(new T.CircleGeometry(43,44),std49(0xdfe8ee,1,.03));v.rotation.y=-pi/2;v.position.set(x+4,y+124,s*246);put(ES,v)}
+ /* ---- piloto y matrícula ---- */
+ {const a=150*pi/180,X=-408+338*Math.cos(a),Y=-7+338*Math.sin(a);const h=placa49(poli49([[-34,-20,8],[26,-32,6],[26,26,10],[-20,30,14]],8),84,SCx?bk(.5):pt(),4);h.position.set(X-8,Y+6,0);put(PI,h)
+  const lr=placa49(poli49([[-16,-24,6],[10,-28,6],[10,24,10],[-6,26,12]],8),78,new T.MeshPhysicalMaterial({color:0xb3121a,roughness:.16,clearcoat:1,emissive:0x3a0004,emissiveIntensity:.6}),4);lr.position.set(X-34,Y+6,0);lr.userData.emi49=0x3a0004;put(PI,lr)
+  const pg=new T.Group;pg.position.set(X-46,Y-108,0);pg.rotation.z=.2;PI.add(pg);const c=document.createElement('canvas');c.width=300;c.height=504;const g=c.getContext('2d');g.fillStyle='#f5c400';g.fillRect(0,0,300,504);g.strokeStyle='#111';g.lineWidth=8;g.strokeRect(8,8,284,488);g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';g.font='700 130px Arial';['C','1234','BBB'].forEach((t,i)=>{g.save();g.translate(150,100+i*152);g.scale(Math.min(1,250/g.measureText(t).width),1);g.fillText(t,0,0);g.restore()})
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const w=new T.Mesh(new T.PlaneGeometry(100,168),new T.MeshStandardMaterial({color:0xffffff,map:t,roughness:.5,side:T.DoubleSide}));w.rotation.y=-pi/2;w.position.x=-3;const bkp=new T.Mesh(new T.BoxGeometry(4,172,104),bk());for(const m of [w,bkp]){m.userData.original=m.material.color.clone();m.userData.metal=0;m.userData.part=PI;pg.add(m)}
+  put(PI,barra49([X+2,Y-20,0],[X-42,Y-46,0],6,bk()))}
+ /* ---- amortiguador trasero a la derecha, con fundas ---- */
+ {const a=[-372,40,114],b=[-282,322,114],m=(t)=>a.map((v,i)=>v+(b[i]-v)*t);put(AM,barra49(m(0),m(.55),15,SCx?bk(.4):gr(),32));put(AM,barra49(m(.42),m(1),20,SCx?gr():cr(),36));put(AM,barra49(m(.4),m(.44),22,cr(),36));for(const p of [a,b]){const e=new T.Mesh(new T.CylinderGeometry(19,19,30,36),SCx?bk(.4):gr());e.rotation.x=pi/2;e.position.set(...p);put(AM,e);const n=new T.Mesh(new T.CylinderGeometry(11,11,9,6),cr());n.rotation.x=pi/2;n.position.set(p[0],p[1],p[2]+19);put(AM,n);const w=new T.Mesh(new T.CylinderGeometry(15,15,2.4,30),cr());w.rotation.x=pi/2;w.position.set(p[0],p[1],p[2]+15);put(AM,w)}
+  put(AM,barra49([-282,322,56],[-282,322,116],9,al()));put(AM,barra49([-372,40,84],[-372,40,116],9,al()))}
+ /* ---- tapa de la transmisión ---- */
+ {const cm=()=>SCx?bk(.42):gr(),zc=112,add=(m,x,y,z)=>{addW49(TP,m,x,y,z)}
+  const cont=SCx?[[-418,46,16],[-372,74,30],[-300,80,30],[-60,74,24],[60,66,30],[96,30,30],[92,-30,34],[40,-66,26],[-60,-72,20],[-250,-78,18],[-280,-92,8],[-350,-92,14],[-396,-64,26],[-424,-10,24]]:[[-414,44,34],[-366,78,40],[-290,76,40],[-236,58,20],[-90,58,20],[-46,72,40],[36,70,44],[76,30,40],[74,-34,44],[24,-72,40],[-50,-70,40],[-92,-58,20],[-236,-60,20],[-290,-78,40],[-366,-78,40],[-412,-44,34]]
+  add(placa49(poli49(cont,16),44,cm(),7),0,0,zc)
+  const lob=(x,r)=>{const m=new T.Mesh(new T.LatheGeometry([[0,16],[r*.8,16],[r*.93,13],[r*.99,7],[r,0]].map(a=>new T.Vector2(...a)),64),cm());m.rotation.x=pi/2;add(m,x,0,zc+20)}
+  if(!SCx){lob(-322,72);lob(0,64);for(const x of [-322,0])for(let i=-2;i<=2;i++)for(const s of [-1,1]){const b=new T.Mesh(new T.BoxGeometry(26,5,3),bk(.7));add(b,x+s*17,i*10,zc+35.6)}}
+  else for(const x of [-352,-300])for(let i=-1;i<=1;i++){const b=new T.Mesh(new T.BoxGeometry(24-Math.abs(i)*6,4.5,3),gr());add(b,x,-38+i*8,zc+21.6)}
+  for(const [x,y] of (SCx?[[-240,4],[-90,4],[-380,40]]:[[-200,36],[-120,-36],[-200,-36],[-120,36]])){const b=new T.Mesh(new T.CylinderGeometry(6.5,6.5,5,24),al());b.rotation.x=pi/2;add(b,x,y,zc+24);const l=new T.Mesh(new T.BoxGeometry(10,1.7,1.2),bk());l.rotation.z=.7;add(l,x,y,zc+26.7)}}
+ /* ---- escape cromado, largo y ahusado, por debajo de la tapa ---- */
+ {const w=(m,z)=>addW49(EX,m,0,0,z);const c=()=>cr();const cigar=(y0,r,z)=>{w(barrido49([[-560,y0-6,r*.55,r*.55],[-540,y0-5,r*.8,r*.8],[-420,y0-3,r,r],[-240,y0,r*.98,r*.98],[-120,y0+3,r*.7,r*.7],[-40,y0+6,14,14]],c(),1,36,8),z);const e=new T.Mesh(new T.CylinderGeometry(r*.42,r*.42,20,28),bk(.7));e.rotation.z=pi/2;addW49(EX,e,-566,y0-6,z)}
+  cigar(-128,SCx?25:27,74)
+  addW49(EX,tubo49([[-60,-122,0],[20,-120,-4],[80,-108,-20],[112,-78,-74],[108,-52,-128],[92,-34,-146]],13.5,c(),90),0,0,74)
+  for(const x of [-300,-470]){const b=new T.Mesh(new T.TorusGeometry(SCx?25.5:27.5,2.6,10,40),al());b.rotation.y=pi/2;addW49(EX,b,x,-130,74)}
+  addW49(EX,barra49([-300,-106,74],[-296,-66,52],5,bk()),0,0,0)}
+ refresh()})
+
+/*U1*//*A0*//* ==================== ALX, XE, NL, NLX, F9 y F18: vinilos, faldones, escape, tapa y faro de cada modelo según fotos reales, manual F9 y catálogo F18 (T.28, T.36, T.37) ==================== */
+function vestir49(K){const P=PART49,AS=P(/^Asiento/),GD=P(/^Guardabarros delantero/),GT=P(/^Guardabarros trasero/),PO=P(/^Portaequipajes/),AT=P(/^Alta tensión/),FX=new T.Box3().setFromObject(P(/^Rueda delantera/)).getCenter(new T.Vector3()).x,pt=()=>std49(BCOL49(),.08,.4),bk=(r=.6)=>std49(0x15171a,.05,r)
+ AT&&AT.traverse(m=>{if(m.isMesh&&(m.userData.original||m.material.color).getHex()===0xc53422){m.material=m.material.clone();m.material.color.setHex(0x1b1d20);m.userData.original=m.material.color.clone()}})
+ for(const [q,a] of [[GD,[FX,-7,312,52,178,46,58]],[GT,[-408,-7,316,24,164,50,54]]]){q.traverse(m=>{if(m.isMesh&&m.geometry.type!=='PlaneGeometry'){const b=new T.Box3().setFromObject(m),s=b.getSize(new T.Vector3());if(s.x>200)m.visible=false}});own49(q,aleta49(...a,pt(),4));own49(q,aleta49(a[0],a[1],a[2]+1.5,a[4]-3,a[4]+13,a[5]-3,42,bk(.8)))
+  if(K==='al'&&q===GD)for(const s of [-1,1]){const p=[];for(let i=0;i<=50;i++){const t=(a[3]+1+(a[4]-a[3]-5)*i/50)*pi/180,r=a[2]-a[6]+3;p.push([a[0]+r*Math.cos(t),a[1]+r*Math.sin(t),s*(a[5]+.6)])}own49(q,tubo49(p,2.2,std49(0xd3202a,.05,.4),90))}}
+ for(const s of [-1,1])own49(GD,barra49([FX-206,64,s*44],[FX-14,14,s*66],4.5,bk(.5)))
+ if(K==='al')return
+ AS.traverse(m=>{if(m.isMesh&&!m.userData.vinilo49)m.visible=false});const X=-640,lado=AS.children.filter(m=>m.userData.vinilo49);lado.forEach(m=>{m.position.z=Math.sign(m.position.z)*113.2})
+ const v=()=>std49(0x17191c,0,.5);own49(AS,loft49([[X,440,486,62],[X+12,414,528,92],[X+50,402,548,108],[X+130,400,550,113],[X+230,402,536,112],[X+310,404,516,109],[X+400,406,514,108],[X+500,408,522,104],[X+570,410,520,94],[X+604,416,506,78],[X+614,432,486,58]],v(),0,.42,60))
+ const cl=K==='alx'||K==='nl'||K==='nlx'?std49(0xe9e6da,.05,.4):bk(.9);for(const s of [-1,1])own49(AS,tubo49([[X+8,440,s*82],[X+50,424,s*108.5],[X+130,420,s*113.4],[X+310,420,s*109.4],[X+500,424,s*104.6],[X+590,436,s*84]],cl.color.getHex()===0xe9e6da?2.4:1.5,cl,90))
+ for(const z of [-4,4])for(const x of [X+318])own49(AS,tubo49([[x,408,-109],[x,500,-108],[x,515,-70],[x,515.5,0],[x,515,70],[x,500,108],[x,408,109]].map(p=>[p[0]+z*.6,p[1],p[2]]),1.2,bk(.9),60))
+ /* asa trasera del portabultos */
+ const g=['f9','f18'].includes(K)?std49(0x8f959b,.4,.4):bk(.4);own49(PO,tubo49([[-560,398,74],[-690,402,80],[-744,420,72],[-770,462,58],[-776,470,30],[-777,471,0],[-776,470,-30],[-770,462,-58],[-744,420,-72],[-690,402,-80],[-560,398,-74]],9,g,130))}
+if(['alx','xe','nl','nlx','f9','f18'].includes(modelKey))paso49('familiaAL',()=>{
+ const K=modelKey,P=PART49,TL=P(/^Tapas laterales/),CU=P(/^Cubierta central/),FL=P(/^Faldón/),AS=P(/^Asiento/),TP=P(/^Tapa protectora de correa/),EX=P(/^Escape/),CV=P(/^Carcasa del manillar/),AM=P(/^Amortiguador trasero/)
+ const hex=m=>(m.userData.original||m.material.color).getHex(),off=(q,f)=>q&&q.children.forEach((m,i)=>{if(f(m,i))m.visible=false}),tinta=(q,f,c,met=.05)=>q&&q.traverse(m=>{if(m.isMesh&&m.visible&&f(m)){m.material=m.material.clone();m.material.color.setHex(c);m.userData.original=m.material.color.clone();m.material.metalness=m.userData.metal=met}})
+ const luz=h=>lum49(new T.Color(h))
+ if(K!=='alx'){off(TL,m=>m.isMesh&&(hex(m)===0xd3202a||hex(m)===0xf2f2f2||m.geometry.type==='PlaneGeometry'));off(CU,m=>m.isMesh&&m.geometry.type==='PlaneGeometry')}
+ if(FL&&['xe','f9','f18'].includes(K))off(FL,()=>true) /* ninguna de las fotos reales lleva ese faldón curvo sobre la rueda */
+ if(['xe','f9','f18','nlx'].includes(K))off(AS,m=>m.geometry?.type==='PlaneGeometry')
+ const Bk='#111316',W='#f4f4f1',it='italic 900 $px "Arial Black",Arial,sans-serif',zt=106.4,zc=110.8
+ const rayo=(g,w,h,pts,c)=>{g.fillStyle=c;g.beginPath();pts.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x*w,y*h));g.closePath();g.fill()}
+ if(K==='alx')off(TL,m=>m.geometry?.type==='PlaneGeometry'),vinilo49(TL,letra49('ALX','700 $px Georgia,"Times New Roman",serif',W,{k:.86}),-172,282,zt,66,26)
+ if(K==='nl'){vinilo49(TL,(g,w,h)=>{rayo(g,w,h,[[0,.98],[.30,.1],[1,.1],[.72,.36],[.86,.4],[.36,.72],[.5,.76]],'#d21f26');letra49('NL',it,W,{k:.42,w:.40,x:.60,y:.36,borde:Bk})(g,w,h)},-190,300,zt,170,84)
+  vinilo49(CU,(g,w,h)=>{rayo(g,w,h,[[0,.86],[.16,.05],[.24,.44],[1,.62],[.2,.72]],'#d21f26');letra49('vespino',it,W,{k:.5,w:.56,x:.46,y:.44,borde:Bk})(g,w,h)},214,38,zc,210,56)}
+ if(K==='nlx'){const chorro=(g,w,h)=>{g.fillStyle='#e2388c';for(let i=0;i<9;i++){const y=h*(.1+i*.09),l=w*(.35+.5*Math.abs(Math.sin(i*2.1)));g.beginPath();g.moveTo(w*.98-i*w*.02,y);g.lineTo(w*.98-i*w*.02-l,y+h*.05);g.lineTo(w*.98-i*w*.02-l*.7,y+h*.09);g.lineTo(w*.98-i*w*.02,y+h*.085);g.fill()}}
+  vinilo49(TL,(g,w,h)=>{chorro(g,w,h);letra49('vespino',it,'#1e9e62',{k:.26,w:.86,x:.46,y:.22,borde:W})(g,w,h)},-176,300,zt,140,92)
+  vinilo49(CU,(g,w,h)=>{g.save();g.scale(.5,1);chorro(g,w,h);g.restore();letra49('NLX',it,'#1e9e62',{k:.52,w:.5,x:.72,y:.56,borde:W})(g,w,h)},228,42,zc,176,62)}
+ if(K==='xe'){vinilo49(TL,(g,w,h)=>{g.strokeStyle='#6d5fd0';g.lineWidth=h*.07;g.beginPath();g.moveTo(w*.02,h*.96);g.lineTo(w*.2,h*.12);g.lineTo(w*.98,h*.12);g.stroke();g.strokeStyle='#15171a';g.lineWidth=h*.05;g.beginPath();g.moveTo(w*.06,h*.98);g.lineTo(w*.235,h*.23);g.lineTo(w*.98,h*.23);g.stroke();letra49('ELESTART',it,W,{k:.3,w:.64,x:.62,y:.46,borde:Bk})(g,w,h)},-196,306,zt,200,78)
+  vinilo49(CU,letra49('VESPINO',it,W,{k:.8,borde:Bk}),272,80,zc,96,17)
+  vinilo49(AS,(g,w,h)=>{g.font=`italic 900 ${h*.9}px "Arial Black",Arial`;g.lineWidth=h*.07;g.strokeStyle='#e8e8e4';g.textBaseline='middle';g.strokeText('XE',w*.1,h*.56)},-440,470,136.5,140,54)
+  const bn=placa49(poli49([[24,100],[92,100],[112,-26],[44,-30]],4),3,std49(0x15171a,.05,.6),.8);for(const s of [-1,1]){const b=bn.clone();b.material=bn.material.clone();b.position.z=s*zc;own49(CU,b)}}
+ if(K==='f9'){vinilo49(CU,(g,w,h)=>{g.save();g.transform(1,0,-.18,1,h*.1,0);letra49('F9','italic 900 $px "Arial Black",Arial','#8f959b',{k:1,w:.5,x:.66,y:.56,borde:'#121416'})(g,w,h);g.restore();g.fillStyle='#121416';for(let i=0;i<3;i++)g.fillRect(w*.03+i*w*.02,h*(.3+i*.16),w*.34-i*w*.03,h*.09)},206,36,zc,190,64)
+  vinilo49(TL,(g,w,h)=>{g.fillStyle='#b9bec3';for(let i=0;i<8;i++)for(let j=0;j<2;j++)if((i+j)%2)g.fillRect(i*w/8,h*.06+j*h*.2,w/8,h*.2);letra49('vespino',it,'#15171a',{k:.44,w:.8,x:.55,y:.72})(g,w,h)},-186,292,zt,120,54)
+  vinilo49(AS,letra49('PIAGGIO','700 $px Georgia,"Times New Roman",serif',W,{k:.84}),-556,462,133.5,110,21)}
+ if(K==='f18'){vinilo49(TL,(g,w,h)=>{rayo(g,w,h,[[.02,.06],[.72,.06],[.98,.94],[.66,.97],[.5,.5],[.24,.26]],'#b9bdc1');g.save();g.translate(w*.63,h*.48);g.rotate(1.12);g.font=`italic 900 ${h*.34}px "Arial Black",Arial`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#15171a';g.fillText('F.18',0,0);g.restore()},-176,276,zt,170,150)
+  vinilo49(CU,(g,w,h)=>{rayo(g,w,h,[[0,.2],[.5,.32],[.62,.5],[.34,.62]],'#b9bdc1');letra49('VESPINO','italic 900 $px Arial',W,{k:.24,w:.36,x:.44,y:.14})(g,w,h);letra49('F18','italic 900 $px "Arial Black",Arial','#f0e01c',{k:.78,w:.5,x:.73,y:.6})(g,w,h)},206,44,zc,220,66)}
+ /* tapa de la correa gris y escape negro donde las fotos lo enseñan así */
+ if(['f9','f18'].includes(K))tinta(TP,m=>luz(hex(m))<.06&&m.userData.metal<.6,0x9aa0a5,.35)
+ if(['nlx','f9','f18'].includes(K))tinta(EX,()=>true,0x17191b,.35)
+ if(K==='f9'){for(let i=-1;i<=1;i++){const b=new T.Mesh(new T.CapsuleGeometry(3.2,34,6,12),std49(0x15171a,.1,.7));b.rotation.z=-.7;addW49(TP,b,-318+i*20,4,101)}
+  /* protector gris del silencioso con dos ventanas */const g=placa49((()=>{const s=poli49([[-300,-40],[-120,-40],[-104,-20],[-120,40],[-300,40]],14);for(const x of [-240,-172])s.holes.push(poli49([[x-24,-16],[x+24,-16],[x+24,16],[x-24,16]],10));return s})(),5,std49(0x9aa0a5,.35,.4),1.5);addW49(EX,g,0,-128,40)
+  /* amortiguador de muelle a la vista */off(AM,()=>true);const a=[-362,47,114],b=[-279,372,114],at=t=>a.map((v,i)=>v+(b[i]-v)*t),d=new T.Vector3(b[0]-a[0],b[1]-a[1],0).normalize(),n=new T.Vector3(-d.y,d.x,0)
+  own49(AM,barra49(at(0),at(.5),12,std49(0x17191b,.2,.5)));own49(AM,barra49(at(.3),at(1),8,std49(0xdfe3e6,1,.1)));const pts=[];for(let i=0;i<=260;i++){const t=.12+.8*i/260,w=i/260*tw*11,p=at(t);pts.push(new T.Vector3(p[0]+n.x*Math.cos(w)*22,p[1]+n.y*Math.cos(w)*22,p[2]+Math.sin(w)*22))}own49(AM,new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),420,3.6,9),std49(0x1a1c1f,.3,.35)))
+  for(const t of [.11,.93])own49(AM,barra49(at(t-.012),at(t+.012),25,std49(0x17191b,.3,.4),36));for(const p of [a,b]){const e=new T.Mesh(new T.CylinderGeometry(17,17,34,32),std49(0x9aa0a5,.5,.4));e.rotation.x=pi/2;e.position.set(...p);own49(AM,e);const t=new T.Mesh(new T.CylinderGeometry(10,10,9,6),std49(0xdfe3e6,1,.15));t.rotation.x=pi/2;t.position.set(p[0],p[1],p[2]+21);own49(AM,t)}}
+ /* F9: cubremanillar ancho con óptica trapezoidal entre los dos intermitentes */
+ if(K==='f9'&&CV){scene.updateMatrixWorld(true);const h=CV.children.slice();h.forEach((m,i)=>{if(i!==23)m.visible=false});const fr=P(/^Faro redondo/);fr&&fr.traverse(m=>{if(m.isMesh)m.visible=false});const cx=548+dCab49.x,cy=644+dCab49.y
+  own49(CV,ancho49([[0,cx+6,62,cy,46],[60,cx+5,60,cy,46],[104,cx-2,52,cy+1,41],[136,cx-14,36,cy+3,31],[168,cx-28,22,cy+4,21],[196,cx-34,17,cy+2,17]],std49(BCOL49(),.08,.4),.5));faroRect49(CV,cx+66,cy+2,0,128,64,{r:14,aro:0x17191b})
+  for(const s of [-1,1]){const am=new T.MeshPhysicalMaterial({color:0xf08a12,roughness:.2,clearcoat:1,emissive:0x4a2200,emissiveIntensity:1}),m=placa49(poli49([[-22,-24],[22,-22],[22,20],[-22,24]],10),12,am,4);m.rotation.y=pi/2-s*.62;m.position.set(cx+47,cy+2,s*99);m.userData.emi49=0x4a2200;own49(CV,m)}
+  off(P(/^Velocímetro/),()=>true);const t=new T.Mesh(new T.CylinderGeometry(31,34,8,48),std49(0x131518,.05,.4));t.scale.z=1.6;t.position.set(cx-12,cy+46,0);t.rotation.z=.12;own49(CV,t);const u=new T.Mesh(new T.CylinderGeometry(27,27,2,48),new T.MeshPhysicalMaterial({color:0x22292d,roughness:.05,clearcoat:1}));u.scale.z=1.6;u.position.set(cx-12.5,cy+50.6,0);u.rotation.z=.12;own49(CV,u)}
+ /* F18: cubremanillar redondeado con faro ovalado e intermitentes de media luna por debajo (catálogo F18, T.28, T.36 y T.37) */
+ if(K==='f18'&&CV){const ch=CV.children.slice();ch.forEach((m,i)=>{if(i!==23)m.visible=false});scene.updateMatrixWorld(true)
+  const cx=548+dCab49.x,cy=644+dCab49.y,pt=()=>std49(BCOL49(),.08,.4)
+  own49(CV,ancho49([[0,cx,62,cy,43],[46,cx-1,60,cy,42],[80,cx-8,48,cy+1,36],[112,cx-22,32,cy+3,26],[150,cx-34,21,cy+3,19],[190,cx-42,16,cy,16]],pt(),.72))
+  const f=faroRedondo49(CV,cx+58,cy-1,0,56,0x17191b,.4);f.scale.set(.66,1,1.42);f.rotation.z=-pi/2-.12
+  for(const s of [-1,1]){const am=new T.MeshPhysicalMaterial({color:0xf08a12,roughness:.2,clearcoat:1,emissive:0x4a2200,emissiveIntensity:1}),m=barrido49([[-38,6,3,7],[-24,-4,9,15],[0,-9,12,18],[24,-4,9,14],[36,6,3,6]],am,.9,24,8);m.rotation.y=-pi/2+s*-.5;m.position.set(cx+34,cy-34,s*74);m.userData.emi49=0x4a2200;own49(CV,m)}
+  const g=new T.Group;g.position.set(cx-14,cy+42,0);g.rotation.z=.12;CV.add(g);const p=(m,f)=>{f&&f(m);m.userData.original=m.material.color.clone();m.userData.metal=m.material.metalness;m.userData.part=CV;g.add(m)};p(new T.Mesh(new T.CylinderGeometry(33,36,8,48),std49(0x131518,.05,.4)),m=>m.scale.z=1.6);p(new T.Mesh(new T.CylinderGeometry(29,29,2,48),new T.MeshPhysicalMaterial({color:0x22292d,roughness:.05,clearcoat:1})),m=>{m.scale.z=1.6;m.position.y=4.6})
+  off(P(/^Velocímetro/),()=>true)}
+ /* sillín de dos plazas con el escalón de las fotos, y guardabarros con falda y su faldilla de goma */
+ vestir49(K)
+ refresh()})
+if(modelKey==='al')paso49('aletasAL',()=>{vestir49('al');refresh()})
+/* ---- pared de la tapa de transmisión: la cierra hasta el cárter, así la polea delantera no asoma ---- */
+paso49('paredTapa',()=>{const q=PART49(/^Tapa protectora de correa/),a=PART49(/^Semipolea delantera/),b=PART49(/^Polea móvil trasera/);if(!q||!a||!b)return
+ scene.updateMatrixWorld(true);const box=x=>{const k=new T.Box3;x.traverse(m=>{if(m.isMesh&&m.visible)k.expandByObject(m)});return k},A=box(a),B=box(b),C=box(q),ca=A.getCenter(new T.Vector3()),cb=B.getCenter(new T.Vector3()),r1=(A.max.y-A.min.y)/2+5,r2=(B.max.y-B.min.y)/2+3
+ let col=null,met=.05;q.traverse(m=>{if(!col&&m.isMesh&&m.visible&&m.geometry.attributes.position.count>300){col=m.userData.original.clone();met=m.userData.metal}})
+ const z0=Math.min(A.min.z,B.min.z)+6,z1=(C.min.z+C.max.z)/2-4,d=ca.distanceTo(new T.Vector3(cb.x,cb.y,ca.z)),an=Math.atan2(ca.y-cb.y,ca.x-cb.x),H=k=>{const R2=r2+k,R1=r1+k,t=Math.acos((R2-R1)/d),S=new T.Shape;S.absarc(0,0,R2,t,tw-t,false);S.absarc(d,0,R1,-t,t,false);S.closePath();return S}
+ if(z1-z0<20)return;const S=H(0);S.holes.push(H(-3.2));const m=new T.Mesh(new T.ExtrudeGeometry(S,{depth:z1-z0,bevelEnabled:false,curveSegments:40}),std49(0xffffff,met,.5));m.material.color.copy(col);m.rotation.z=an;addW49(q,m,cb.x,cb.y,z0)})
+
+/*A1*//*D0*//* ==================== Variant, Velofax, Cady, Antorcha y FDS: carrocería rehecha midiendo las fotos y el dibujo lateral del manual Velofax (escala: distancia entre ejes) ==================== */
+/* espeja un conjunto respecto al plano central de la moto (motores cuya correa va en el lado izquierdo) */
+function espejo49(q,k){const d=q.userData;d.pos=[d.pos[0],d.pos[1],k-d.pos[2]];if(d.delta)d.delta=[d.delta[0],d.delta[1],-d.delta[2]];q.scale.z*=-1}
+function quita49(re){for(const q of PARTS_49(re)){q.parent&&q.parent.remove(q);parts.splice(parts.indexOf(q),1)}}
+const casco49=(ax,ay,r1,bx,by,r2)=>{const d=Math.hypot(ax-bx,ay-by),an=Math.atan2(ay-by,ax-bx),t=Math.acos((r2-r1)/d),S=new T.Shape,n=40;for(let i=0;i<=n;i++){const a=an+t+(tw-2*t)*i/n;S[i?'lineTo':'moveTo'](bx+r2*Math.cos(a),by+r2*Math.sin(a))}for(let i=0;i<=n;i++){const a=an-t+2*t*i/n;S.lineTo(ax+r1*Math.cos(a),ay+r1*Math.sin(a))}S.closePath();return S}
+if(['variant','velo','cady','ant','fds'].includes(modelKey))paso49('carroceria49',()=>{
+ const K=modelKey,CZ=K==='velo'||K==='cady'?-111:0,P=PART49,ini=new Map(parts.map(q=>[q,q.children.length])),bc=K==='ant'?0xa9141c:K==='variant'?0x12333f:BCOL49()
+ const lim=re=>{const q=P(re);q&&q.traverse(m=>{if(m.isMesh)m.visible=false});return q},put=(q,m)=>own49(q,m)
+ const pt=(c=bc,r=.4)=>std49(c,.08,r),cr=()=>std49(0xe4e8eb,1,.1),bk=(r=.55)=>std49(0x15171a,.05,r),al=()=>std49(0xb9bfc4,.85,.32),vin=c=>std49(c??0x17191c,0,.5)
+ const ambar=()=>new T.MeshPhysicalMaterial({color:0xf08a12,roughness:.2,clearcoat:1,emissive:0x4a2200,emissiveIntensity:1})
+ const eje=(x,y,z,r,l,m,n=36)=>{const c=new T.Mesh(new T.CylinderGeometry(r,r,l,n),m);c.rotation.x=pi/2;c.position.set(x,y,z);return c}
+ const inter=(q,x,y,z,s,r=19)=>{const b=new T.Mesh(new T.SphereGeometry(r,28,18),ambar());b.scale.z=.8;b.position.set(x,y,s*z);b.userData.emi49=0x4a2200;put(q,b);put(q,eje(x-3,y,s*(z-r*.7),r*.86,r*.9,bk(.5)));put(q,eje(x-4,y,s*(z-r*1.7),6,r*1.8,bk(.6),16))}
+ const tinta=(re,f,c,met=.05)=>PARTS_49(re).forEach(q=>q.traverse(m=>{if(m.isMesh&&m.visible&&f(m)){m.material=m.material.clone();m.material.color.setHex(c);m.userData.original=m.material.color.clone();m.material.metalness=m.userData.metal=met}}))
+ const hex=m=>(m.userData.original||m.material.color).getHex(),W='#f4f4f1',it='italic 900 $px "Arial Black",Arial,sans-serif'
+ const SI=/^(Asiento)/,CU=/^Cubierta central/,TL=/^Tapas laterales/,GD=/^Guardabarros delantero/,GT=/^Guardabarros trasero/,FA=/^Faro y carcasa/,PO=/^Porta(equipajes|bultos)/,EX=/^Escape/,DI=/^Dirección y manillar/,ES=/^Espejo/,PI=/^Piloto/
+ const silencio=(q,a,b,r,m)=>{const d=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize(),p=(k)=>a.map((v,i)=>v+(b[i]-v)*k);put(q,barra49(p(0),p(1),r,m,44));for(const [k,rr] of [[0,r*1.05],[1,r*1.05],[.06,r*1.03],[.94,r*1.03]])put(q,barra49(p(k-.008),p(k+.008),rr,m.clone(),44))}
+
+ if(K==='velo'){
+  const cu=lim(CU),tl=lim(TL),as=lim(SI),gd=lim(GD),gt=lim(GT),fa=lim(FA),am=lim(/^Amortiguador trasero/)
+  /* cola, columna bajo el sillín y viga delantera: una sola carrocería */
+  put(tl,barrido49([[-690,514,9,56],[-640,511,13,84],[-560,498,22,104],[-470,476,38,110],[-360,436,52,107],[-244,382,62,99],[-130,318,66,86],[-30,254,58,72],[50,214,36,62]],pt(),.62))
+  put(tl,barrido49([[-70,446,88,80],[-86,390,78,76],[-88,330,70,70],[-62,276,66,66],[0,232,48,63],[70,208,30,60]],pt(),.62))
+  put(tl,loft49([[-268,384,436,84],[-200,350,448,88],[-120,300,456,84],[-60,262,458,76],[-10,250,440,60]],pt(),0,.34,44))
+  put(tl,barrido49([[-560,522,3,86],[-470,512,3,98],[-360,476,3,96]],bk(.6),.6))
+  put(cu,barrido49([[-60,206,30,64],[60,206,30,62],[170,200,28,57],[262,226,34,52],[338,308,38,47],[404,408,40,42],[462,500,42,38],[486,540,34,32]],pt(),.6))
+  /* pisaderas de goma y quilla */
+  put(cu,loft49([[-160,162,184,58],[-150,156,190,84],[0,152,188,90],[180,154,188,88],[300,166,196,74],[338,180,204,54]],bk(.75),0,.4,48))
+  put(cu,loft49([[-156,140,160,62],[-80,96,162,84],[60,62,160,90],[190,64,160,86],[262,96,166,72],[326,158,184,46]],pt(),0,.42,52))
+  for(const s of [-1,1])for(let i=0;i<4;i++)put(cu,barra49([-140,160+i*7.4,s*(91.4-i*.6)],[190,161+i*7.4,s*(90.2-i*.6)],1.5,bk(.9),8))
+  /* escudo: caja de dirección y morro */
+  put(cu,barrido49([[388,628,34,34],[414,582,56,50],[448,512,68,57],[482,440,62,52],[500,398,34,34]],pt(),.62))
+  for(let i=0;i<4;i++)put(cu,barra49([537-i*4,452+i*10,-20],[537-i*4,452+i*10,20],1.8,bk(.8),10))
+  {const e=new T.Mesh(new T.CylinderGeometry(9,9,3,6),std49(0x2b63b5,.4,.3));e.rotation.z=pi/2+.42;e.position.set(500,552,0);put(cu,e)}
+  put(as,loft49([[-496,470,520,64],[-484,462,560,92],[-456,456,588,106],[-380,448,592,114],[-290,440,566,116],[-180,436,548,116],[-80,440,544,112],[20,446,552,102],[70,456,550,86],[96,478,526,64]],vin(),0,.46,56))
+  for(const s of [-1,1])put(as,tubo49([[-478,470,s*88],[-380,454,s*113],[-180,442,s*115],[20,452,s*101],[84,470,s*72]],1.6,bk(.9)))
+  put(gd,aleta49(732,-3,316,54,186,48,58,pt(),8));put(gt,aleta49(-408,-7,328,42,166,54,58,pt()));put(gt,aleta49(-408,-7,330,164,180,50,42,bk(.8)))
+  /* cubremanillar con óptica redondeada */
+  put(fa,ancho49([[0,446,62,704,50],[46,444,60,705,48],[82,436,48,709,40],[116,426,32,714,28],[160,418,22,720,19],[204,414,17,722,16]],pt(),.66))
+  put(fa,barrido49([[372,582,30,34],[392,630,36,40],[412,676,40,48]],pt(),.6))
+  {const f=faroRedondo49(fa,503,692,0,54,0x17191b,.45);f.scale.set(1,1,1.16);f.rotation.z=-pi/2-.16}
+  for(const s of [-1,1]){const m=barrido49([[-26,2,3,8],[-14,0,12,16],[10,-2,13,17],[26,2,5,9]],ambar(),.8,24,8);m.rotation.y=-pi/2-s*.6;m.position.set(472,650,s*78);m.userData.emi49=0x4a2200;put(fa,m)}
+  {const g=new T.Group;put(fa,(()=>{const m=new T.Mesh(new T.CylinderGeometry(30,33,8,48),bk(.4));m.scale.z=1.5;m.position.set(424,751,0);m.rotation.z=.12;return m})());put(fa,(()=>{const m=new T.Mesh(new T.CylinderGeometry(26,26,2,48),new T.MeshPhysicalMaterial({color:0x22292d,roughness:.05,clearcoat:1}));m.scale.z=1.5;m.position.set(424,756,0);m.rotation.z=.12;return m})())}
+  /* amortiguador trasero carenado con fuelle telescópico */
+  for(const s of am.children[0]?.position.z<0?[-1]:[1]){const z=85;put(am,barra49([-340,420,z],[-374,190,z],22,bk(.4),36));put(am,barra49([-373,196,z],[-396,40,z],14,bk(.45),32));put(am,eje(-340,424,z,16,34,al()));put(am,eje(-397,34,z,16,34,al()));put(am,eje(-340,424,z+20,10,8,cr(),6));put(am,eje(-397,34,z+20,10,8,cr(),6))}
+  const pi_=P(PI);pi_&&shift49(pi_,96,96);{const q=P(DI);q&&shift49(q,-64,6)}
+  tinta(EX,m=>true,0x17191b,.35);const ex=P(EX)
+  {const s=poli49([[-500,-86],[-150,-86],[-128,-112],[-150,-154],[-500,-140]],14);for(const x of [-420,-318])s.holes.push(poli49([[x-22,-134],[x+22,-134],[x+26,-106],[x-18,-106]],9));const m=placa49(s,5,std49(0x9aa0a5,.35,.4),1.5);m.position.z=126;put(ex,m)}
+  vinilo49(tl,(g,w,h)=>{g.fillStyle='#e9d9a0';g.beginPath();g.ellipse(w/2,h/2,w*.5,h*.46,0,0,7);g.fill();g.fillStyle='#a01418';g.beginPath();g.ellipse(w/2,h/2,w*.47,h*.38,0,0,7);g.fill();letra49('VELOFAX','italic 900 $px "Arial Black",Arial','#e9d9a0',{k:.46,w:.8})(g,w,h)},-108,392,89,92,34,.1)
+  vinilo49(tl,letra49('vespino',it,W,{k:.8}),-330,424,109,110,24,-.38)
+ }
+
+ if(K==='variant'){
+  const cu=lim(CU),tl=lim(TL),as=lim(SI),gd=lim(GD),gt=lim(GT),fa=lim(FA),po=lim(PO),ho=lim(/^Horquilla/),ex=lim(EX)
+  /* la correa y el embrague de la Variant van a la izquierda; la cadena, a la derecha */
+  const i0=parts.findIndex(q=>/^Culata/.test(q.userData.n));for(const q of parts)if(q!==ex)if(q.userData.g<9||/trasero|trasera|^Piñón|^Corona|^Cadena|^Cubierta del ventilador|^Alta tensión|^Racor|^Soporte de la transm|^Tapa protectora/.test(q.userData.n)&&!/^(Rueda|Guardab|Amortig|Portae|Escape)/.test(q.userData.n)&&q!==ex)espejo49(q,0)
+  put(tl,barrido49([[-330,408,66,66],[-240,392,72,74],[-150,342,70,76],[-90,286,50,70],[-10,254,36,64],[80,254,36,58],[158,300,42,52],[216,400,46,45],[262,520,44,40],[300,640,34,34]],pt(),.6))
+  for(const s of [-1,1]){const m=placa49(poli49([[-430,392,20],[-150,404,20],[-86,300,30],[-60,190,20],[-330,132,24],[-372,250,40],[-440,330,24]],20),14,pt(),6);m.position.z=s*76;put(tl,m)}
+  put(tl,loft49([[-440,350,410,60],[-300,240,408,76],[-150,190,400,77],[-70,180,300,70]],pt(),0,.4,40))
+  /* bajos y escudo negros con nervios */
+  for(const s of [-1,1]){const m=placa49(poli49([[-418,146,14],[-20,176,30],[80,196,30],[226,366,16],[214,158,20],[176,112,22],[-340,88,20]],16),16,bk(.72),6);m.position.z=s*80;put(cu,m);for(let i=0;i<7;i++)put(cu,barra49([96+i*17,176+i*24,s*89],[196,150+i*28,s*89],2.4,bk(.8),10));for(let i=0;i<3;i++)put(cu,barra49([-380,132-i*12,s*89],[60,160-i*14,s*89],1.8,bk(.85),10))}
+  put(cu,loft49([[60,120,190,86],[140,118,270,86],[214,150,356,80],[236,190,340,66]],bk(.7),0,.36,40))
+  put(as,loft49([[-712,400,440,66],[-700,384,490,96],[-660,376,520,110],[-570,374,530,116],[-470,380,526,117],[-370,392,512,115],[-270,410,512,112],[-170,424,518,104],[-116,428,512,90],[-92,440,490,70]],vin(),0,.46,56))
+  for(const s of [-1,1])put(as,tubo49([[-690,398,s*96],[-570,388,s*116],[-370,404,s*115],[-170,434,s*104],[-104,446,s*76]],1.6,bk(.9)))
+  put(gt,barrido49([[-808,170,5,66],[-776,262,9,74],[-728,330,16,80],[-640,352,26,84],[-520,350,34,84],[-420,350,30,74]],pt(),.5));put(gt,aleta49(-585,0,300,36,150,50,44,pt()))
+  put(gd,aleta49(515,0,300,42,176,50,60,pt(),8))
+  /* horquilla dorada con doble tija */
+  const at=(t,z)=>[515+(292-515)*t,0+650*t,z];for(const s of [-1,1]){const z=s*72;put(ho,barra49(at(1.0,z),at(.44,z),18,std49(0xc9a24a,.8,.28),40));put(ho,barra49(at(.45,z),at(.03,z),21,al(),40));put(ho,barra49(at(.455,z),at(.43,z),23.5,bk(.6),36));put(ho,eje(515,0,z,22,28,al()));put(ho,eje(515,0,z+s*18,13,9,cr(),6))}
+  for(const [t,l] of [[.99,30],[.62,34]]){const m=placa49((()=>{const S=new T.Shape;S.absarc(0,72,29,-.1,pi+.1);S.lineTo(-27,-72);S.absarc(0,-72,29,pi-.1,tw+.1);S.closePath();return S})(),l,bk(.45),5);const g=m.geometry;g.rotateX(pi/2);const p=at(t,0);m.rotation.z=.33;m.position.set(p[0]-6,p[1],0);put(ho,m)}
+  put(ho,barra49([at(1,0)[0]-14,at(1,0)[1],0],[at(.6,0)[0]-14,at(.6,0)[1],0],30,pt(),40))
+  /* cúpula, óptica y visera */
+  put(fa,ancho49([[0,318,80,746,62],[48,316,76,746,58],[86,306,56,744,46],[126,292,36,742,30],[176,284,20,742,18]],pt(),.62))
+  faroRect49(fa,406,740,0,124,116,{r:34,aro:0x17191b})
+  put(fa,barrido49([[352,800,5,60],[330,836,5,54],[312,862,4,42]],new T.MeshPhysicalMaterial({color:0x5a3218,roughness:.08,clearcoat:1,transparent:false}),.4))
+  put(fa,barrido49([[262,690,40,34],[284,650,40,32],[306,620,30,28]],bk(.6),.5));for(const s of [-1,1])inter(fa,372,664,74,s,20)
+  for(const re of [DI,ES]){const q=P(re);q&&shift49(q,4,re===DI?72:70)}
+  put(po,placa49(poli49([[-820,404,8],[-660,420,10],[-660,408,6],[-820,390,6]],6),130,bk(.6),3));for(const s of [-1,1])put(po,tubo49([[-650,400,s*70],[-760,404,s*72],[-836,412,s*52],[-846,416,0]],8,bk(.45)))
+  const p_=P(PI);p_&&shift49(p_,26,46)
+  /* tubarro de expansión por el lado derecho, subiendo hacia atrás */
+  const ng=()=>std49(0x17191b,.4,.35);put(ex,tubo49([[140,20,20],[176,-20,40],[150,-92,60],[60,-118,72],[-90,-112,84],[-210,-84,96]],15,ng(),110))
+  put(ex,barrido49([[-190,-92,15,15],[-270,-62,28,28],[-350,-28,36,36],[-420,2,37,37]],ng(),1));for(const m of ex.children.slice(-1))m.position.z=100
+  silencio(ex,[-400,-6,102],[-742,140,112],39,ng());put(ex,barra49([-742,140,112],[-772,153,113],12,std49(0x2a2c2f,.6,.4)))
+  {const m=placa49(poli49([[-470,60],[-440,52],[-700,166],[-712,140]],10),4,al(),1);m.position.z=144;put(ex,m)}
+  tinta(/^Tapa protectora de correa/,()=>true,0x17191b)
+  vinilo49(tl,(g,w,h)=>{letra49('Start','italic 900 $px "Arial Black",Arial','#e9c766',{k:.8,borde:'#15171a'})(g,w,h)},-300,330,83.6,104,38,-.05);vinilo49(tl,letra49('DERBI','italic 900 $px "Arial Black",Arial','#e9e4d2',{k:.8}),208,390,47,96,22,1.16);vinilo49(cu,letra49('VARIANT',it,'#c9ced2',{k:.8}),-210,122,89,120,16,.07)
+ }
+
+ if(K==='cady'){
+  const tl=lim(TL),as=lim(SI),gd=lim(GD),gt=lim(GT),fa=lim(FA),ex=lim(EX),tp=lim(/^Tapa protectora de correa/)
+  const v=P(/^Tuerca del variador/);if(v&&Math.abs(v.userData.pos[0])<100)shift49(v,250,-30)
+  /* transmisión de Mobylette: polea conducida en el eje de pedales y cadena final a la rueda; sin reductora de engranajes */
+  quita49(/^(Eje secundario|Engranaje de salida|Eje portarrueda|Tapa de la reductora|Soporte de la transmisión|Protector lateral|Selector moto)/)
+  for(const re of [/^Muelle de contraste/,/^Platillo y anillo/,/^Polea móvil trasera/,/^Casquillo guía y plato/,/^Masas de embrague/,/^Muelles de las masas/,/^Campana de embrague/,/^Tuerca de embrague/,/^Eje portapolea/]){const q=P(re);q&&shift49(q,354,0)}
+  for(const re of [/^Eje y engranaje de pedales/,/^Pedivelas/]){const q=P(re);q&&shift49(q,137,0)}
+  const co=lim(/^Correa trapezoidal/),ch=lim(/^Cadena de pedaleo/)
+  {const S=casco49(250,-30,48,32,0,58);S.holes.push(casco49(250,-30,38,32,0,48));const m=placa49(S,15,bk(.85),2);m.position.z=122;put(co,m)}
+  ch.userData.n='Cadena de transmisión';{const A=[32,0,38],B=[-408,-7,64],C=casco49(...A,...B).getSpacedPoints(190),st=()=>std49(0x8d949a,.9,.35),n=C.length-1;const pin=new T.InstancedMesh(new T.CylinderGeometry(3.4,3.4,11,12),st(),n),pl=new T.InstancedMesh(new T.BoxGeometry(12,7.5,1.5),st(),n*2),o=new T.Object3D;for(let i=0;i<n;i++){const p=C[i],q=C[i+1];o.position.set(p.x,p.y,-102);o.rotation.set(pi/2,0,0);o.updateMatrix();pin.setMatrixAt(i,o.matrix);const a=Math.atan2(q.y-p.y,q.x-p.x);for(const s of [0,1]){o.rotation.set(0,0,a);o.position.set((p.x+q.x)/2,(p.y+q.y)/2,-102+(s?1:-1)*(i%2?4.6:6.2));o.updateMatrix();pl.setMatrixAt(i*2+s,o.matrix)}}put(ch,pin);put(ch,pl)
+   for(const [x,y,r,c] of [[...A,0x8d949a],[...B,0x8c2a20]]){const S=new T.Shape,z=Math.round(tw*r/12.7);for(let i=0;i<z*4;i++){const a=i/z/4*tw,k=r+(i%4<2?3.5:-3);S[i?'lineTo':'moveTo'](x+k*Math.cos(a),y+k*Math.sin(a))}S.closePath();for(let i=0;i<5;i++){const a=i/5*tw,h=new T.Path;h.absarc(x+r*.62*Math.cos(a),y+r*.62*Math.sin(a),r*.17,0,tw,true);S.holes.push(h)}const m=placa49(S,4,std49(c,c===0x8c2a20?.1:.85,.4),.6);m.position.z=-102;put(ch,m)}}
+  put(tp,(()=>{const m=placa49(casco49(250,-30,76,32,0,80),9,bk(.5),3);m.position.z=204;return m})());{const S=casco49(250,-30,76,32,0,80);S.holes.push(casco49(250,-30,73,32,0,77));const m=placa49(S,112,bk(.5),0);m.position.z=146;put(tp,m)}
+  for(let i=-3;i<=3;i++)put(tp,barra49([32-36,i*11,209],[32+36,i*11,209],2,bk(.8),10))
+  for(const q of parts){const n=q.userData.n;if(q.userData.g<9||q===co||q===tp||/^(Muelle de contraste|Platillo|Polea móvil|Casquillo guía|Masas de emb|Muelles de las|Campana de emb|Tuerca de emb|Eje portapolea)/.test(n)&&q.userData.g<9)espejo49(q,-86);else if(/^Cubierta del ventilador|^Alta tensión|^Racor/.test(n)||/^(Tambor|Plato|Pivote|Zapata|Leva|Palanca|Muelle de retorno).*trasero/.test(n)||q===ch)espejo49(q,-222)}
+  /* bastidor de chapa: viga descendente y larguero */
+  const fr=()=>pt(0x121417,.35);put(tl,barrido49([[506,470,58,26],[480,450,64,30],[380,366,64,31],[280,284,60,32],[200,226,56,33],[120,180,44,33],[20,158,34,33],[-120,152,30,33],[-250,150,28,33]],fr(),.36))
+  put(tl,barra49([486,540,0],[546,392,0],27,fr(),40))
+  put(tl,(()=>{const m=placa49(poli49([[-345,384,10],[-112,384,12],[-30,164,14],[-240,146,16],[-272,262,40]],12),118,fr(),12);return m})())
+  for(const s of [-1,1]){const m=placa49(poli49([[-104,372,8],[-92,372,8],[-14,168,8],[-28,168,8]],4),6,bk(.6),2);m.position.z=s*60;put(tl,m)}
+  put(tl,loft49([[-278,74,136,38],[-268,70,138,43],[210,66,138,43],[236,78,132,38]],fr(),0,.2,40));put(tl,placa49(poli49([[150,90],[330,120],[300,60],[250,30],[160,40]],16),40,fr(),6))
+  const franjas=(txt,k0)=>(g,w,h)=>{g.strokeStyle='#d8d8d2';g.lineWidth=h*.05;g.strokeRect(h*.05,h*.08,w-h*.1,h*.84);[['#c22a1e',.15],['#d98c4a',.23],['#d9b832',.29]].forEach(([c,x],i)=>{g.fillStyle=c;g.fillRect(w*(k0+x),h*.1,w*(i===2?.03:.065),h*.8)});letra49(txt,'900 $px "Arial Black",Arial',W,{k:.62,w:.24,x:.52})(g,w,h)}
+  vinilo49(tl,franjas('CADY',0),-22,103,43.9,480,46);vinilo49(tl,(g,w,h)=>{g.strokeStyle='#d8d8d2';g.lineWidth=h*.03;g.beginPath();g.moveTo(w*.02,h*.9);g.lineTo(w*.14,h*.1);g.lineTo(w*.94,h*.14);g.lineTo(w*.98,h*.6);g.lineTo(w*.9,h*.9);g.closePath();g.stroke();[['#d9b832',.3,.04],['#d98c4a',.37,.09],['#c22a1e',.49,.11]].forEach(([c,x,a])=>{g.fillStyle=c;g.fillRect(w*x,h*.12,w*a,h*.76)});letra49('MOBYLETTE','900 $px Arial',W,{k:.3,w:.44,x:.68,y:.52})(g,w,h)},372,360,32.6,270,74,.69,[1])
+  vinilo49(tl,(g,w,h)=>{g.strokeStyle='#d8d8d2';g.lineWidth=h*.03;g.strokeRect(w*.03,h*.12,w*.93,h*.76);[['#d9b832',.64,.04],['#d98c4a',.52,.09],['#c22a1e',.38,.11]].forEach(([c,x,a])=>{g.fillStyle=c;g.fillRect(w*x,h*.12,w*a,h*.76)});letra49('MOBYLETTE','900 $px Arial',W,{k:.3,w:.44,x:.32,y:.52})(g,w,h)},372,360,32.6,270,74,.69,[-1]);tl.children.slice(-1).forEach(m=>{m.rotation.z=.69})
+  vinilo49(tl,(g,w,h)=>{letra49('E-14','700 $px Arial',W,{k:.6,y:.36})(g,w,h);g.fillStyle='#c22a1e';g.fillRect(w*.1,h*.78,w*.8,h*.1)},-120,268,60.6,46,26)
+  put(as,loft49([[-568,372,392,60],[-556,372,430,84],[-520,374,500,98],[-486,378,534,102],[-440,380,530,105],[-340,384,512,106],[-220,392,502,104],[-100,402,499,99],[0,418,503,90],[24,446,506,84],[34,478,502,70]],vin(),0,.3,56));const yy=x=>x<-100?502-(x+220)*.025:499+(x+100)*.04;for(let i=0;i<22;i++){const x=-290+i*13.5;put(as,tubo49([[x,412,-104.5+i*.8],[x,484-i*.4,-104.5+i*.8],[x,yy(x)-6,-86+i*.6],[x,yy(x),-50],[x,yy(x),50],[x,yy(x)-6,86-i*.6],[x,484-i*.4,104.5-i*.8],[x,412,104.5-i*.8]],1.3,bk(.9),30))}
+  vinilo49(as,(g,w,h)=>{g.font=`900 ${h*.86}px "Arial Black",Arial`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=h*.06;g.strokeStyle='#d8dadc';g.strokeText('CADY',w/2,h*.54,w*.94)},-440,446,106.6,104,36)
+  put(gt,aleta49(-408,-7,318,44,153,48,72,fr(),0));put(gd,aleta49(742,-7,310,66,208,46,62,fr(),6));for(const s of [-1,1])put(gd,barra49([742,-7,s*62],[742-262,-70,s*44],3.4,bk(.4)))
+  put(fa,barra49([520,556,0],[596,572,0],11,bk(.4)));put(fa,placa49(poli49([[588,502,14],[628,496,10],[636,502,8],[636,640,8],[628,646,10],[588,640,14]],10),138,bk(.45),12));faroRect49(fa,640,571,0,118,118,{r:26,aro:0x17191b});for(const s of [-1,1])put(fa,placa49(poli49([[506,590],[560,596],[566,560],[512,540]],10),6,bk(.45),1.5)),fa.children[fa.children.length-1].position.z=s*46
+  for(const re of [DI,ES]){const q=P(re);q&&shift49(q,-52,14)}
+  const ng=()=>std49(0x17191b,.4,.4);put(ex,tubo49([[316,44,34],[360,28,56],[374,-30,62],[362,-96,62],[318,-124,60],[250,-126,56],[180,-122,52]],19,ng(),110));silencio(ex,[196,-122,53],[84,-116,46],27,ng());put(ex,barra49([150,-119.6,50],[134,-118.8,49],29,cr(),40));put(ex,barra49([84,-116,46],[66,-115,45],8,ng()))
+  tinta(DI,()=>true,0x1b1d20,.3);tinta(/^(Cilindro|Culata|Cubierta del ventilador|Horquilla)/,m=>lum49(new T.Color(hex(m)))>.02&&!/^Horq/.test(m.userData.part?.userData.n||'')||/^Horq/.test(m.userData.part?.userData.n||'')&&m.position.y>60,0x1b1d20,.3)
+ }
+
+ if(K==='ant'){
+  const B=lim(/^Bastidor/),de=lim(/^Depósito/),tl=lim(TL),as=lim(SI),gd=lim(GD),gt=lim(GT),fa=lim(FA),pi_=P(PI)
+  const roj=()=>pt(bc);put(B,barrido49([[372,498,48,34],[300,452,60,38],[200,392,66,42],[80,326,66,44],[-60,258,66,47],[-200,196,70,50],[-268,130,60,48],[-286,60,46,44],[-280,20,30,40]],roj(),.55));put(B,barrido49([[-190,236,54,50],[-300,318,54,54],[-430,366,44,56],[-560,378,30,56]],roj(),.55));put(B,barra49([352,560,0],[406,424,0],30,roj(),40))
+  for(const s of [-1,1]){const m=placa49(poli49([[-170,232,14],[-70,286,14],[-30,190,20],[-70,100,14],[-128,86,14],[-190,150,14]],14),8,roj(),2.5);m.position.z=s*44;put(B,m);put(B,placa49(poli49([[-440,420],[-480,440],[-500,420],[-470,372]],8),8,roj(),2)),B.children[B.children.length-1].position.z=s*92}
+  put(tl,loft49([[-336,300,360,50],[-322,290,376,64],[-250,286,388,68],[-180,300,384,62],[-164,320,362,48]],roj(),0,.34,40));for(const s of [-1,1]){const m=placa49(poli49([[-310,318],[-180,330],[-176,352],[-306,346]],8),3,std49(0xe8dfc6,.05,.4),1);m.position.z=s*68.6;put(tl,m);put(tl,eje(-250,366,s*68,13,12,bk(.45)))}
+  vinilo49(tl,letra49('Antorcha','italic 700 $px Georgia,serif','#8e1216',{k:.86,w:.86}),-246,337,70.6,108,18,.06)
+  put(de,loft49([[-170,424,452,28],[-160,402,484,60],[-130,380,520,88],[-60,370,562,108],[30,368,592,117],[110,370,599,118],[200,384,584,112],[270,402,552,98],[320,424,508,78],[346,446,484,48]],roj(),0,.5,64))
+  put(de,loft49([[-152,420,440,70],[-120,410,470,97],[-60,406,488,113],[30,408,496,121],[110,414,500,121.6],[190,424,500,116],[250,440,494,105],[296,456,484,86]],std49(0xeadfc4,.05,.4),0,.16,40))
+  for(const s of [-1,1]){const e=eje(214,462,s*113,22,4,std49(0xc9a24a,.8,.3));put(de,e);put(de,eje(214,462,s*115.4,14,3,std49(0xeadfc4,.05,.4)))}
+  vinilo49(de,letra49('DERBI','italic 900 $px "Arial Black",Arial','#8e1216',{k:.84}),40,454,122.6,150,34,.02)
+  put(de,(()=>{const c=new T.Mesh(new T.CylinderGeometry(24,26,16,40),cr());c.position.set(100,606,0);return c})());put(de,(()=>{const c=new T.Mesh(new T.CylinderGeometry(20,24,6,40),cr());c.position.set(100,616,0);return c})());for(const s of [-1,1])put(de,tubo49([[-120,392,s*92],[0,378,s*116],[120,380,s*117],[260,408,s*100]],2.4,cr()))
+  put(as,loft49([[-772,428,462,56],[-756,396,492,90],[-700,386,508,104],[-600,386,512,110],[-450,392,504,110],[-320,404,500,106],[-230,416,496,96],[-206,436,478,74]],vin(),0,.42,56));for(const s of [-1,1])put(as,tubo49([[-756,400,s*86],[-600,390,s*110],[-450,396,s*110],[-320,408,s*106],[-220,422,s*88]],3,cr()))
+  for(const s of [-1,1]){put(as,tubo49([[-300,392,s*104],[-480,378,s*114],[-680,376,s*114],[-780,390,s*102],[-812,430,s*88],[-820,470,s*62],[-822,478,0]],6.5,cr(),100));put(as,tubo49([[-680,378,s*114],[-790,356,s*108],[-822,380,s*92],[-826,420,s*84]],5,cr(),60))}
+  put(gt,aleta49(-585,0,334,24,172,56,84,roj()));put(gd,aleta49(590,0,326,74,198,50,76,roj(),6));for(const s of [-1,1]){put(gd,barra49([590,0,s*66],[338,46,s*48],5,roj()));put(gd,barra49([590,0,s*66],[322,-60,s*48],5,roj()))}
+  put(fa,barrido49([[300,548,34,40],[336,556,54,62],[390,570,74,78],[438,582,83,84],[452,585,84,85]],roj(),.95));{const f=faroRedondo49(fa,456,585,0,82);f.rotation.z=-pi/2-.1}
+  put(fa,eje(0,0,0,1,1,bk()));fa.children[fa.children.length-1].visible=false;{const h=new T.Mesh(new T.CylinderGeometry(30,26,26,40),cr());h.rotation.z=pi/2+.2;h.position.set(442,462,0);put(fa,h);const h2=new T.Mesh(new T.CylinderGeometry(24,24,3,40),bk(.5));h2.rotation.z=pi/2+.2;h2.position.set(455.5,459,0);put(fa,h2)}
+  for(const re of [DI,ES]){const q=P(re);q&&shift49(q,-10,60)}
+  {const h=lim(/^Alta tensión/);put(h,barra49([64,166,0],[72,190,0],9,bk(.6)));put(h,barra49([70,188,0],[54,196,-4],6,bk(.6)));put(h,tubo49([[54,196,-4],[20,204,-16],[-30,196,-34],[-52,160,-44],[-54,128,-46]],3.4,bk(.7),60));const m=placa49(poli49([[-84,128],[-24,128],[-24,86],[-84,86]],6),34,bk(.55),4);m.position.z=-54;put(h,m)}
+  tinta(/^Horquilla/,m=>hex(m)===bc,0x15171a);tinta(/^Basculante/,()=>true,bc);pi_&&shift49(pi_,-66,-18)
+  put(gt,(()=>{const m=placa49(poli49([[-640,84,16],[-560,104,20],[-330,92,14],[-190,56,12],[-196,38,8],[-340,66,14],[-560,80,20],[-640,66,10]],10),14,roj(),4);m.position.z=-92;return m})())
+ }
+
+ if(K==='fds'){
+  const de=lim(/^Depósito/),tl=lim(TL),as=lim(SI),gd=lim(GD),gt=lim(GT),fa=lim(FA),po=lim(PO),caja=lim(/^Caja de filtro/)
+  const az=()=>pt(0x20253c,.42),na=()=>pt(0xe2491f),gris=()=>pt(0xb7bdc4),rs=()=>std49(0xb8392c,0,.55)
+  put(as,loft49([[-704,556,640,54],[-694,540,660,86],[-650,528,656,104],[-560,512,634,110],[-470,500,606,109],[-448,498,596,107],[-380,490,574,102],[-300,484,562,95],[-200,484,570,86],[-120,494,606,76],[-60,540,646,66],[-14,590,676,56],[8,630,684,40]],rs(),0,.44,60));for(const s of [-1,1])put(as,tubo49([[-690,548,s*88],[-560,520,s*109.5],[-448,506,s*106.5],[-300,492,s*94.5],[-200,492,s*85.5]],1.8,bk(.9)))
+  put(as,barrido49([[-452,500,2.6,109],[-452,598,2.6,108]],bk(.9),.4));vinilo49(as,letra49('FDS',it,'#d9dcdf',{k:.9}),-584,572,110.6,150,58,-.13)
+  put(de,loft49([[-196,474,520,60],[-160,458,560,84],[-90,440,612,100],[-10,430,672,112],[70,428,726,122],[140,436,752,126],[210,460,748,120],[270,500,718,104],[316,552,668,78],[336,590,630,50]],az(),0,.5,60))
+  put(de,loft49([[-172,470,518,80],[-120,482,548,97],[-60,500,590,107.5],[0,528,634,115],[50,562,662,121],[96,604,680,124.4],[120,640,684,124.6]],na(),0,.15,40));put(de,loft49([[-120,462,482,98],[-60,474,500,108.2],[0,492,528,115.8],[60,520,578,122.4],[120,560,650,126.2],[180,612,676,125],[224,650,684,119]],gris(),0,.12,40))
+  put(de,(()=>{const c=new T.Mesh(new T.CylinderGeometry(30,32,18,40),bk(.5));c.position.set(140,760,0);c.rotation.z=-.05;return c})());for(let i=0;i<10;i++){const a=i/10*tw,b=new T.Mesh(new T.BoxGeometry(6,16,6),bk(.6));b.position.set(140+31*Math.cos(a),761,31*Math.sin(a));put(de,b)}
+  for(const s of [-1,1]){const v=placa49(poli49([[70,592,30],[190,650,24],[322,640,24],[338,590,20],[296,380,40],[232,152,20],[206,170,12],[196,340,40],[108,430,40]],24),12,az(),4);v.position.z=s*124;put(de,v);for(let i=0;i<4;i++){const r=placa49(poli49([[214+i*6,424-i*46],[268-i*8,440-i*46],[266-i*8,424-i*46],[214+i*6,408-i*46]],5),4,bk(.7),1);r.position.z=s*130;put(de,r)}
+   const o=placa49(poli49([[-646,470,14],[-250,462,30],[-346,420,20],[-498,352,16],[-640,344,14]],14),8,na(),3);o.position.z=s*113;put(tl,o);const g=placa49(poli49([[-452,468,6],[-404,467,6],[-520,350,6],[-562,348,6]],5),4,gris(),1);g.position.z=s*117.6;put(tl,g);const c=placa49(poli49([[-622,418],[-560,418],[-560,386],[-622,386]],6),8,ambar(),2);c.position.z=s*119;c.userData.emi49=0x4a2200;put(tl,c)}
+  vinilo49(de,letra49('DERBI','italic 900 $px "Arial Black",Arial',W,{k:.84,borde:'#20253c'}),150,706,124,130,31,.06);vinilo49(de,letra49('Cincuenta','italic 700 $px Georgia,serif','#20253c',{k:.8}),96,574,127.6,90,15,.6);vinilo49(tl,letra49('Cincuenta','italic 700 $px Georgia,serif','#20253c',{k:.8}),-486,412,120.2,88,15,.8)
+  put(tl,loft49([[-664,390,486,66],[-650,350,494,94],[-520,342,496,109],[-350,352,488,109],[-200,392,484,100],[-90,440,492,84],[-60,452,484,60]],az(),0,.3,48))
+  put(caja,placa49(poli49([[-330,360,20],[-130,420,20],[-120,300,20],[-190,270,16],[-300,280,20]],16),120,bk(.7),10))
+  put(gt,barrido49([[-1000,292,4,52],[-950,392,8,74],[-880,462,11,92],[-780,496,14,100],[-660,500,16,102],[-540,480,14,96]],az(),.5));put(gd,barrido49([[914,436,3,40],[860,484,6,56],[780,530,8,64],[690,558,9,68],[590,562,10,69],[500,548,9,66],[420,524,7,56]],az(),.45));{const m=barrido49([[900,452,5,12],[780,542,5,14],[640,572,5,14],[500,560,5,12]],az(),.7);put(gd,m)}
+  put(fa,barrido49([[306,878,6,46],[336,850,16,72],[380,812,28,92],[424,768,36,98],[450,724,36,92],[446,672,28,74],[424,636,16,56]],na(),.5));put(fa,barrido49([[330,866,5,24],[372,832,16,30],[414,794,24,34]],gris(),.5));put(fa,barrido49([[330,800,30,66],[380,752,40,86],[418,706,40,84],[420,650,28,66]],az(),.5));faroRect49(fa,488,714,0,136,96,{r:20,aro:0x17191b});for(const s of [-1,1]){put(fa,placa49(poli49([[430,744],[478,744],[478,700],[430,700]],8),30,ambar(),5));const m=fa.children[fa.children.length-1];m.position.z=s*128;m.userData.emi49=0x4a2200;put(fa,barra49([446,722,s*84],[446,722,s*118],7,bk(.5)))}
+  for(const s of [-1,1]){put(po,tubo49([[-452,488,s*112],[-560,516,s*120],[-660,536,s*120],[-716,560,s*112],[-734,620,s*100],[-740,668,s*78],[-742,676,0]],8,std49(0xc9ced2,.7,.35),110));put(po,tubo49([[-700,560,s*84],[-790,612,s*82],[-846,650,s*72],[-858,660,s*40],[-858,660,0]],8,bk(.5),80))}for(let i=0;i<4;i++)put(po,barra49([-730-i*34,580+i*21,-80],[-730-i*34,580+i*21,80],5,bk(.5)))
+  const p_=P(PI);p_&&shift49(p_,-22,40)
+ }
+ /* de coordenadas de moto (plano central z=0) a las de cada pieza */
+ for(const [q,n] of ini){if(!parts.includes(q))continue;const D=q.userData,d=[D.pos[0],D.pos[1],D.pos[2]-(D.g<9&&(K==='velo'||K==='cady')?68:0)],esp=q.scale.z<0;q.children.slice(n).forEach(m=>{m.position.x-=d[0];m.position.y-=d[1];if(esp){m.position.z+=d[2]-CZ;}else m.position.z+=CZ-d[2]})}
+ tinta(/^Alta tensión/,m=>hex(m)===0xc53422,0x1b1d20)
+ pos();refresh()})
+/*D1*/paso49('faro',()=>{scene.updateMatrixWorld(true)
+ const Q=PART49(/^Faro redondo/),F=PART49(/^Faro y carcasa/),dz=q=>q.getWorldPosition(new T.Vector3())
+ if(Q&&Q.children.some(m=>m.visible)){const v=Q.children.filter(m=>m.visible);const b=caja49(v),c=b.getCenter(new T.Vector3()),R=(b.max.y-b.min.y)/2,o=dz(Q);v.forEach(m=>m.visible=false);faroRedondo49(Q,b.max.x-8-o.x,c.y-o.y,c.z-o.z,R*.96,0xe2e6e9,.2);return}
+ if(!F)return
+ const ms=[];F.traverse(m=>{if(m.isMesh&&m.visible)ms.push(m)})
+ const o=dz(F),gl=ms.filter(m=>[0xdbe7ed,0xe3eced].includes((m.userData.original||m.material.color).getHex()));if(!gl.length)return
+ const b=caja49(gl),c=b.getCenter(new T.Vector3()),w=b.max.z-b.min.z,h=b.max.y-b.min.y,round=gl[0].geometry.type==='CylinderGeometry'
+ gl.forEach(m=>m.visible=false)
+ /* rayas dibujadas delante del cristal y marco antiguo */
+ for(const m of ms){if(gl.includes(m))continue;const k=new T.Box3().setFromObject(m),s=k.getSize(new T.Vector3());if(k.min.x>b.min.x-3&&s.x<8&&(s.y<4||s.z<4))m.visible=false;if(round&&m.geometry.type==='LatheGeometry'&&Math.abs(s.y-138)<6)m.visible=false}
+ if(round){const sh=ms.find(m=>m.geometry.type==='CylinderGeometry'&&Math.abs(m.geometry.parameters.radiusTop-67)<3&&m.visible);if(sh){const k=new T.Box3().setFromObject(sh),L=k.max.x-k.min.x;sh.visible=false;pon49(F,new T.LatheGeometry([[0,-L],[20,-L],[44,-L*.93],[58,-L*.74],[66,-L*.4],[68,0],[64,0]].map(a=>new T.Vector2(...a)),64),sh.material.clone(),k.max.x+10-o.x,c.y-o.y,c.z-o.z,m=>m.rotation.z=-pi/2)}faroRedondo49(F,b.max.x-2-o.x,c.y-o.y,c.z-o.z,66)}else faroRect49(F,b.max.x+1-o.x,c.y-o.y,c.z-o.z,w,h)})
+paso49('espejo',()=>{const q=PART49(/^Espejo/);if(q&&window.dCab49){shift49(q,dCab49.x,dCab49.y);pos()}})
+/* tijas y travesaños de la horquilla con los extremos redondeados, como la fundición real */
+paso49('tijas',()=>{for(const q of PARTS_49(/^Horquilla|^Bastidor|^Dirección y manillar/)){scene.updateMatrixWorld(true);q.traverse(m=>{if(!m.isMesh||m.geometry.type!=='CylinderGeometry')return;const p=m.geometry.parameters,ax=new T.Vector3(0,1,0).transformDirection(m.matrixWorld);if(Math.abs(ax.z)<.98||p.radiusTop!==p.radiusBottom||p.radiusTop<9||p.radiusTop>34||p.height<110||p.height>230)return
+ const b=new T.Box3().setFromObject(m).getCenter(new T.Vector3()),c=new T.Vector3().applyMatrix4(m.matrixWorld);if(b.distanceTo(c)>2)return
+ const r=p.radiusTop,n=10,h=p.height/2,P=[[0,-h-r*.18]];for(let i=1;i<=n;i++){const a=i/n*pi/2;P.push([r*Math.sin(a),-h+r*.35-r*.53*Math.cos(a)])}for(let i=0;i<=n;i++){const a=i/n*pi/2;P.push([r*Math.cos(a),h-r*.35+r*.53*Math.sin(a)])}m.geometry=new T.LatheGeometry(P.map(a=>new T.Vector2(Math.max(0,a[0]),a[1])),36)})}})
+/* Derbi con cambio: la primaria va dentro de una tapa cerrada; antes se veían los engranajes al aire */
+paso49('tapaDerbi',()=>{const q=PART49(/^Tapa lateral de embrague/);if(!q)return
+ const old=q.children.slice(),keep=old.filter(m=>{const b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3()).sub(q.getWorldPosition(new T.Vector3())),s=b.getSize(new T.Vector3());return Math.hypot(c.x,c.y)<6&&s.x<140||s.x>60&&s.y<6})
+ const base=old.find(m=>m.geometry.type==='ExtrudeGeometry'),col=base?(base.userData.original||base.material.color).getHex():0x818991,met=base?base.userData.metal:.6
+ old.forEach(m=>{if(!keep.includes(m))m.visible=false})
+ /* contorno: envolvente de la corona del embrague (r 88) y del piñón del cigüeñal (r 54) */
+ const hull=(r1,r2,k=48)=>{const d=100,a=Math.acos((r1-r2)/d),S=new T.Shape;S.absarc(0,0,r1,a,tw-a,false);S.absarc(d,0,r2,-a,a,false);S.closePath();return S}
+ const mat=()=>std49(col,met,.42)
+ const lid=pon49(q,new T.ExtrudeGeometry(hull(86,52),{depth:7,bevelEnabled:true,bevelSize:3,bevelThickness:3,bevelSegments:4,curveSegments:40}),mat(),0,0,-4)
+ const W=hull(89,55);W.holes.push(hull(83.5,49.5));pon49(q,new T.ExtrudeGeometry(W,{depth:86,bevelEnabled:false,curveSegments:40}),mat(),0,0,-90)
+ const R=hull(91,57);R.holes.push(hull(83.5,49.5));pon49(q,new T.ExtrudeGeometry(R,{depth:5,bevelEnabled:true,bevelSize:1,bevelThickness:1,curveSegments:40}),mat(),0,0,-10)
+ /* relieve del piñón y tornillos allen alrededor */
+ pon49(q,new T.LatheGeometry([[0,9],[30,9],[34,7],[36,3]].map(a=>new T.Vector2(...a)),48),mat(),100,0,0,m=>m.rotation.x=pi/2)
+ const al=Math.acos(.34),pts=[al+.12,al+.75,pi,-al-.75,-al-.12].map(a=>[79*Math.cos(a),79*Math.sin(a)]).concat([-.95,0,.95].map(a=>[100+45*Math.cos(a),45*Math.sin(a)]))
+ for(const [x,y] of pts){pon49(q,new T.CylinderGeometry(6.2,6.2,6,24),std49(0xc6cbd0,1,.25),x,y,7,m=>m.rotation.x=pi/2);pon49(q,new T.CylinderGeometry(3.1,3.1,.8,6),std49(0x15171a,.3,.6),x,y,10.1,m=>m.rotation.x=pi/2)}
+ const j=PART49(/^Junta de tapa lateral/);if(j){j.children.forEach(m=>m.visible=false);const J=hull(90,56);J.holes.push(hull(83.5,49.5));pon49(j,new T.ExtrudeGeometry(J,{depth:1,bevelEnabled:false,curveSegments:40}),std49(0x436a5e,0,.8),0,0,-83)}})
+/* la tornillería de carenados y tapas se ve siempre, no solo en el desmontaje guiado */
+paso49('tornillos',()=>{addFast49()})
+
+try{estudio49();luces49();materiales49()}catch(e){console.warn('gfx49 '+e.message)}
+/* la pieza marcada solo se tiñe si la has elegido tú; al ver la moto entera los colores son los reales */
+{const _r=refresh;refresh=function(){const r=_r.apply(this,arguments);try{const suave=group===9&&!alone&&!ray&&sel===originalPart(71);if(suave)sel.traverse(m=>{if(m.isMesh&&m.material.emissive&&!m.userData.emi49)m.material.emissive.setHex(0)})
+  if(!ray)for(const q of parts)q.traverse(m=>{if(m.isMesh&&m.userData.glass49){m.material.transparent=true;m.material.opacity=m.userData.glass49;m.material.depthWrite=false;m.renderOrder=2}})
+  const g=ray||colors;for(const q of parts)q.traverse(m=>{if(m.isMesh&&!g&&m.userData.emi49)m.material.emissive.setHex(m.userData.emi49)})
+  ren.shadowMap&&(ren.shadowMap.needsUpdate=true)}catch{}return r}
+ let last=0,key='';const _d=draw;draw=function(){if(!ren.simple&&ren.shadowMap.enabled&&(playing||turning||anim49||(typeof guide49!=='undefined'&&guide49)))ren.shadowMap.needsUpdate=true;return _d.apply(this,arguments)}}
+
+/*I0*//* ==================== Ficha técnica: datos, pares, juegos, esquema y láminas de cada modelo. Todo sale de los manuales enlazados, con su página ==================== */
+const VP49='https://vespinos.org/wp-content/uploads/',MAN49={
+ l70:['Manual de usuario Vespino L 1970','2022/09/VESPINO_L_1970_Manual_de_Usuario.pdf'],gl77:['Manual de usuario Vespino T, GL y L 1977','2022/09/VESPINO_T-GL-L_1977_Manual_de_Usuario.pdf'],
+ lst:['Despiece Vespino L, S y T','2022/09/Despiece-vespino-L-S-T.pdf'],gld:['Despiece Vespino GL, NL y TL','2022/09/Despiece-vespino-GL-NL-TL.pdf'],
+ sct:['Manual de taller SC, SCA y SC Toledo','2022/09/vespino-SC-SCA-SCToledo-manual-de-taller.pdf'],scd:['Despiece Vespino SC','2022/09/Vespino-SC-Despiece.pdf'],
+ axe:['Manual de usuario AL, ALX y XE Elestart 1990','2022/09/VESPINO_AL-ALX-XE-1990_Manual_de_Usuario.pdf'],ald:['Despiece Vespino AL 1985','2022/09/Vespino-AL-Despiece-1985.pdf'],alxd:['Anexo de despiece ALX 1986','2022/09/Despiece-Vespino-ALX-1986-anexo.pdf'],
+ nlc:['Manual de usuario NL Classic 1995','2023/04/manual-NL-classic.pdf'],nlt:['Despiece NL, NLX y NXE','2024/04/VESPINO-Manual-NL-NXE-NLX.pdf'],
+ f9t:['Manual de taller F9 y F9e','2022/09/VESPINO_F9_Manual_de_taller.pdf'],f9d:['Despiece F9 y F9e 1992','2025/05/Vespino-F9-F9e-Despiece-1992.pdf'],
+ f18u:['Manual de usuario F18','2024/04/VESPINO-F18-manual-de-usuario-1.pdf'],f18d:['Despiece F18','2025/04/VESPINO-F18-Manual-de-taller.pdf'],
+ vft:['Manual de taller Velofax','2022/09/VESPINO_Velofax_Manual_de_Taller.pdf']}
+const pag49=(m,p)=>(MAN49[m][1].startsWith('http')?MAN49[m][1]:VP49+MAN49[m][1])+'#page='+p,lnk49=(m,p,t)=>`<a href="${pag49(m,p)}" target=_blank rel=noopener>${t||MAN49[m][0]+', pág. '+p+' del PDF'} ↗</a>`
+/* pares: [unión, mínimo, máximo, piezas a las que se refiere] en kgf·m */
+const EMB=/^(Tuerca de embrague|Campana de embrague)/,VAR=/^(Tuerca del variador|Semipolea delantera)/,VOL=/^(Tuerca del volante|Volante magnético)/,RT=/^Rueda trasera/,AMO=/^Amortiguador/,EJD=/^Rueda delantera/,HOR=/^(Horquilla|Dirección)/,ANC=/^Anclaje motor/,CUL=/^(Tuercas y arandelas|Espárragos|Culata|Cilindro)/,BUJ=/^Bujía/,CAR=/^(Tornillos de los semi|Semicárter)/,ESC=/^Escape/,CARB=/^Carburador/,LAM=/^(Soporte de láminas|Lámina flex)/,RED=/^(Tapa de la reductora|Eje portarrueda|Engranaje)/,PED=/^(Pedivelas|Eje y engranaje de ped)/,EST=/^Estátor/,TAP=/^Tapa protectora/,VEN=/^Cubierta del vent/
+const base49=[['Tuerca del embrague',2.5,3,EMB],['Tuerca del volante',3,3.5,VOL],['Tuerca del variador',2.5,3,VAR],['Tornillo de rueda trasera',3,3.5,RT],['Tuerca superior del amortiguador',2.5,3,AMO],['Tuerca inferior del amortiguador',2.5,3,AMO],['Motor al bastidor',2.5,3,ANC],['Tuerca del eje delantero',6,6.5,EJD],['Horquilla al bastidor',2.5,3,HOR]]
+const PAR49={sc:{f:['sct',40],r:base49},sca:{f:['sct',40],r:base49},xe:{f:['axe',39],r:base49},
+ f9:{f:['f9t',8],n:'El manual pide engrasar las tuercas autoblocantes antes de montarlas y usar solo tuercas originales.',r:[['Unión de semicárteres',1.1,1.3,CAR],['Pedivelas',3.8,4.2,PED],['Escape',.5,.7,ESC],['Carburador',.8,1.1,CARB],['Soporte de láminas',.25,.3,LAM],['Caja reductora',1.1,1.3,RED],['Rueda libre',4.5,4.5],['Culata y cilindro',1.5,1.8,CUL],['Motor de arranque',.6,.8],['Variador',2.5,3,VAR],['Embrague',2.5,3,EMB],['Estátor',.3,.4,EST],['Volante',3.5,4,VOL],['Ventilador',.3,.4,VEN],['Tapa de cadena',1.8,2],['Mezclador de aceite (F9e)',.3,.4],['Bujía',2.5,3,BUJ],['Rueda trasera',3,3.5,RT],['Amortiguador, arriba',2.5,3,AMO],['Amortiguador, abajo',2.5,3,AMO],['Motor al bastidor',2.5,3,ANC],['Eje delantero',6,6.5,EJD],['Horquilla al bastidor',2.5,3,HOR],['Perno de dirección',2.5,3,HOR]]},
+ velo:{f:['vft',8],n:'La tabla original va titulada en «N.m», pero por tamaño los valores solo tienen sentido en kgf·m, igual que en la F9. En la caja reductora está impreso «1,7÷18», una errata evidente por 1,8.',r:[['Unión de semicárteres',1.7,1.8,CAR],['Escape',1,1.1,ESC],['Carburador',1,1.1,CARB],['Laminillas',.25,.3,LAM],['Caja reductora',1.7,1.8,RED],['Culata y cilindro',1.5,1.8,CUL],['Motor de arranque',1.2,1.3],['Variador',4,4.4,VAR],['Embrague',3,3.5,EMB],['Estátor',.3,.4,EST],['Volante',3.5,4,VOL],['Aspas del ventilador',.3,.4,VEN],['Tapa de transmisión',1.2,1.3,TAP],['Mezclador de aceite',.3,.4],['Bujía',2.5,3,BUJ],['Rueda trasera',3.5,4,RT],['Amortiguador, arriba',2.5,3,AMO],['Amortiguador, abajo',3.3,4.2,AMO],['Motor al brazo oscilante',3.3,4.1,ANC],['Chasis al brazo',3.3,4.1,ANC],['Silent-block al brazo',4.5,5.5],['Eje delantero',4.5,5.5,EJD],['Horquilla al chasis',5.2,5.4,HOR],['Parte alta de la horquilla',2.2,2.5,HOR],['Anillo de dirección',5.2,5.4,HOR]]}}
+PAR49.al=PAR49.alx={f:['axe',39],n:'Esta es la tabla del manual de usuario de 1990 para AL, ALX y XE. El manual de taller de 1986 da 3,5–4 kgf·m para el volante: identifica qué volante llevas antes de apretar.',r:[...tor.filter((t,i)=>![6].includes(i)).map((t,i)=>[t[0],t[1],t[2],[CAR,EST,BUJ,PED,VAR,EMB,CARB,ESC,RED,LAM,CUL,RT,AMO,AMO,ANC,EJD,HOR,HOR][i]]),['Tuerca del volante (usuario 1990)',3,3.5,VOL],['Tuerca del volante (taller 1986)',3.5,4,VOL]]}
+const D2T=[['Motor','Monocilíndrico 2T, aire forzado'],['Diámetro × carrera','38,4 × 43 mm'],['Cilindrada','49,77 cm³']]
+const DAT49={
+ l:{f:['l70',3],d:[...D2T,['Admisión','Válvula rotativa'],['Potencia','2,2 CV'],['Avance','20° ± 1°'],['Bujía','Firestone F.36, Bosch W240 T1 o Champion L81'],['Mezcla','2 %'],['Depósito','3,3 l (reserva 0,7)'],['Neumáticos','2 ¼ × 18”'],['Presión','1,7 delante y 2 detrás (kg/cm²)'],['Distancia entre ejes','1130 mm'],['Largo, ancho y alto','1760, 610 y 1040 mm'],['Peso','52 kg'],['Velocidad','40 km/h']]},
+ gl:{f:['gl77',3],d:[...D2T,['Admisión','Válvula rotativa'],['Potencia','2,2 CV'],['Avance','20° ± 1°'],['Encendido','Electrónico Femsatronic, generador de 28 W a 6 V'],['Bujía','Firestone F.36, Bosch W240 T1 o Champion L81'],['Mezcla','2 %'],['Depósito','3,3 l (reserva 0,7)'],['Presión','1,7 delante y 2 detrás (kg/cm²)'],['Distancia entre ejes','1130 mm'],['Largo, ancho y alto','1760, 620 y 1080 mm'],['Peso','52,4 kg'],['Luces','Faro 6 V 25/25 W, piloto 6 V 3 W']]},
+ sc:{f:['sct',4],d:[...D2T,['Admisión','Válvula rotativa, 3 lumbreras de paso'],['Compresión','9:1'],['Encendido','Volante magnético y bobina de A.T., 6 V 18 W'],['Avance','20° ± 1° (1,63 mm de pistón)'],['Platinos','0,4 ± 0,05 mm'],['Bujía','Firestone F.36, Bosch W240 T1, Marelli CW7N o Champion L81. Electrodos a 0,6 mm'],['Carburador','SHA-V 12/12'],['Mezcla','2 %'],['Depósito','3,3 l (reserva 0,9)'],['Ruedas','De radios, 2 ¼ × 17”'],['Presión','1,7 delante y 2 detrás (kg/cm²)'],['Distancia entre ejes','1130 mm'],['Largo, ancho y alto','1760, 620 y 1080 mm'],['Peso','54,4 kg']]},
+ xe:{f:['axe',63],d:[...D2T,['Admisión','Láminas, 3 tránsferes'],['Compresión','9:1'],['Avance','19° antes del PMS'],['Carburador','SHA 12/12'],['Bujía','Champion L82C o Bosch W240 T1. Electrodos a 0,5 mm'],['Mezcla','2 %'],['Depósito','3,3 l (reserva 0,9)'],['Neumáticos','2,50 × 17”'],['Distancia entre ejes','1130 mm'],['Largo, ancho y alto','1745, 620 y 1050 mm'],['Peso','53 kg'],['Velocidad','40 km/h'],['Consumo','1,6 l/100 km']]},
+ nl:{f:['nlc',48],d:[...D2T,['Admisión','Láminas'],['Compresión','10,2:1'],['Avance','19° ± 1° antes del PMS'],['Carburador','SHA 12/12'],['Bujía','Champion N2C o Bosch W4CC. Electrodos a 0,5 mm'],['Mezcla','2 %'],['Aceite reductora','48 cc de SAE 80W/90'],['Depósito','3,3 l (reserva 0,9)'],['Neumáticos','2,50 × 17”'],['Presión','1,7 bar delante y 2 bar detrás'],['Distancia entre ejes','1130 mm'],['Largo y ancho','1715 y 620 mm'],['Peso','53 kg']],n:'Datos del NL Classic de 1995.'},
+ f9:{f:['f9t',7],d:[...D2T,['Compresión','10,2:1'],['Potencia','3,8 CV a 6500 rpm'],['Avance','19° ± 1° antes del PMS'],['Carburador',"Dell'Orto SHAV 12/12"],['Bujía','Champion N2C o Bosch W4CC'],['Mezcla','2 %. La F9e lleva depósito de aceite de 1,3 l'],['Depósito','3,3 l (reserva 0,9)'],['Correa','Relación de 1/2,2 a 1/0,89'],['Reductora','9/25 × 9/42'],['Llantas y neumáticos','E17 × 1,35 con 2,50-17'],['Presión','1,7 bar delante y 2 bar detrás'],['Frenos','Tambor delante (doble zapata) y detrás (una zapata)'],['Distancia entre ejes','1135 mm'],['Largo y ancho','1740 y 635 mm'],['Peso','56 kg']]},
+ f18:{f:['f18u',56],d:[...D2T,['Compresión','10,2:1'],['Avance','19° ± 1° antes del PMS'],['Carburador',"Dell'Orto SHA 14/12"],['Bujía','Champion N2C. Electrodos entre 0,5 y 0,6 mm'],['Aceite reductora','70 g'],['Aceite horquilla','58 g en cada barra'],['Faro','12 V 25/25 W'],['Distancia entre ejes','1125 mm'],['Largo y ancho','1730 y 660 mm']]},
+ velo:{f:['vft',7],d:[['Motor','Monocilíndrico 2T, aire forzado'],['Cilindrada','49,8 cm³'],['Compresión','10,5 ± 0,5:1'],['Potencia','2,6 CV a 5400 rpm'],['Avance','19° ± 1° antes del PMS'],['Carburador',"Dell'Orto SHA 14/12C"],['Bujía','Champion N2C'],['Depósito','4 l'],['Depósito de aceite','1,25 l'],['Rueda delantera','Llanta 17 × 1,60 con 70/90-17'],['Rueda trasera','Llanta 16 × 1,85 con 80/90-16'],['Presión','2 bar delante y detrás'],['Distancia entre ejes','1140 mm'],['Largo, ancho y alto','1745, 660 y 1045 mm'],['Peso','65 o 70 kg según versión']]},
+ variant:{w:['Ficha de 50factory (Variant Start 2006 a 2012)','https://www.50factory.com/content/2301-fiche-technique-cyclomoteur-derbi-variant-start'],d:[['Motor','Monocilíndrico 2T por aire'],['Cilindrada','49,9 cm³'],['Potencia','4,2 CV a 6000 rpm'],['Encendido','Electrónico'],['Carburador','SHA de 12 mm'],['Transmisión','Primaria por correa y secundaria por cadena'],['Depósito','3,1 l'],['Frenos','Tambor de 105 mm delante y detrás'],['Neumáticos','2,75 × 18” delante y detrás'],['Peso en seco','60 kg']],n:'Es la ficha de la última serie. En las Start de los noventa comprueba medidas y neumáticos.'},
+ cady:{d:[['Motor','AV7 Mobymatic, 2T por aire'],['Cilindrada','49,9 cm³'],['Diámetro × carrera','39 × 41,8 mm'],['Transmisión','Variador, doble embrague automático Dimoby y cadena final'],['Carburador','Gurtner A-12'],['Neumáticos','2,50-17']]}}
+DAT49.sca={...DAT49.sc,d:DAT49.sc.d.filter(r=>r[0]!=='Platinos').map(r=>r[0]==='Encendido'?['Encendido','Electrónico Femsatronic, 6 V 25 W']:r[0]==='Ruedas'?['Ruedas','De aleación, 2 ¼ × 17”']:r)};DAT49.al=DAT49.alx=DAT49.xe;DAT49.nlx={...DAT49.nl,n:'Son los datos del NL Classic de 1995, de la misma familia. No he encontrado el manual de usuario propio del NLX.'}
+const jt49=[['Cilindro normal','38,4 mm (+0,03)'],['Pistón normal','38,330 ± 0,015 mm'],['1.er aumento','cilindro 38,6 y pistón 38,530'],['2.º aumento','cilindro 38,8 y pistón 38,730'],['3.er aumento','cilindro 39 y pistón 38,930'],['Juego pistón-cilindro','0,090 al montar, 0,140 después del uso'],['Abertura de segmentos','0,1 a 0,25 al montar, 2 mm después del uso'],['Juego del bulón','0,02 máximo después del uso'],['Juego axial de la biela','0,65 máximo después del uso']],jf49=[['Juego cilindro-pistón','0,050 ± 0,005 mm'],['Abertura de segmentos','0,1 a 0,3 mm'],['Cilindro y segmentos normales','38,4 mm'],['Bulón','Ø 12 mm. Juego máximo tras el uso: 0,02'],['Pie de biela','Ø 15 mm, categorías 1, 2 y 3'],['Jaula','Categorías C, B y A, para biela 1, 2 y 3. Si el motor hace ruido, una categoría superior']]
+const JUE49={sc:{f:['sct',32],d:jt49},sca:{f:['sct',32],d:jt49},f9:{f:['f9t',9],d:[...jf49,['Juego axial de la biela','0,20 a 0,40 al montar']]},velo:{f:['vft',9],d:jf49}}
+/* esquemas: componentes y cables con su color real */
+const C49={negro:'#15181b',amarillo:'#f0b90b',blanco:'#ffffff',rojo:'#d3202a',azul:'#1f5fd0',verde:'#1f9d4b',violeta:'#7b3fc4',marron:'#7a4a22',gris:'#8d949b'}
+const ESQ49={
+ al:{f:['axe',27],n:[['gen','Generador',20,250],['mod','Conmutador electrónico y bobina',20,380],['buj','Bujía',20,500],['pil','Piloto trasero',20,40],['mas','Masa',20,140],['reg','Regleta',330,190],['con','Conmutador de luces',330,400],['cla','Claxon',640,500],['far','Faro',640,300],['cue','Luz cuentakilómetros',640,130]],c:[['gen','mod','verde'],['gen','mod','verde'],['gen','mod','rojo'],['mod','buj','negro'],['gen','reg','amarillo'],['pil','reg','azul'],['pil','mas','blanco'],['mas','reg','blanco'],['reg','con','azul'],['reg','con','amarillo'],['reg','con','blanco'],['reg','con','rojo'],['con','far','violeta'],['con','far','marron'],['reg','far','blanco'],['reg','cue','blanco'],['reg','cue','azul'],['reg','cla','amarillo'],['reg','cla','rojo']]},
+ sc:{f:['sct',9],n:[['gen','Volante magnético 6 V 18 W',20,250],['mod','Bobina A.T.',20,380],['buj','Bujía',20,500],['pil','Piloto 6 V 3 W',20,40],['mas','Masa',20,140],['reg','Regletas',330,190],['con','Conmutador de luces',330,400],['cla','Claxon',640,500],['far','Faro 18/18 W',640,300],['cue','Luz cuentakilómetros 1,5 W',640,130]],c:[['gen','mod','negro'],['mod','buj','negro'],['gen','cla','amarillo'],['cla','reg','amarillo'],['cla','reg','rojo'],['pil','reg','azul'],['pil','mas','blanco'],['mas','reg','blanco'],['reg','con','azul'],['reg','con','amarillo'],['reg','con','blanco'],['reg','con','rojo'],['con','far','violeta'],['con','far','marron'],['reg','far','blanco'],['reg','cue','gris']]}}
+const EPG49={l:[['l70',6]],gl:[['gl77',6]],sc:[['sct',9]],sca:[['sct',10],['sct',11]],al:[['axe',27],['ald',33]],alx:[['axe',28],['alxd',11]],xe:[['axe',33]],nl:[['nlc',35],['nlt',64]],nlx:[['nlt',64],['nlt',65]],f9:[['f9t',28],['f9t',29]],f18:[['f18u',38],['f18u',40]],velo:[['vft',27],['vft',28],['vft',29]]}
+/* láminas: [título, página del PDF, piezas del taller que salen en ella] */
+const GPZ49={car:/semicárter|retén|rodamiento/i,adm:/admisión|lámina flex|láminas/i,cig:/cigüeñal|biela|jaula/i,pis:/pistón|cilindro|culata|bulón|junta de|espárrago|descompresor/i,red:/reductora|eje secundario|engranaje|portarrueda|selector/i,ped:/pediv|pedales|cadena de ped/i,emb:/embrague|masas de|muelle de contraste|platillo|polea móvil|casquillo guía|zapatas de arr|eje portapolea/i,vari:/variador|semipolea|guía|rodillo|masas del var|correa/i,enc:/estátor|volante mag|bujía|alta tensión|ventilador|tuerca del volante/i,tap:/tapa protectora|protector lateral/i,carb:/carburador|campana de gas|corredera|tapa superior|chiclé|flotador|cuba|filtro de aire/i,esc:/escape|caballete/i,bas:/bastidor|anclaje/i,dir:/^dirección/i,dep:/depósito/i,crn:/cubierta central|estribera/i,gua:/guardabarros|tapas laterales/i,man:/manillar|espejo|cables y mandos/i,hor:/horquilla/i,amo:/amortiguador/i,rue:/rueda|tambor|portazapatas|zapata|leva de freno|palanca y tensor|retorno/i,sil:/asiento|portaequ/i,ele:/faro|piloto|claxon|velocímetro|intermit/i}
+const LMI49={
+ l:['lst',[['Lámina 1 · Cárter, variador, embrague y engranajes',2,'car cig pis red emb vari'],['Lámina 2 · Equipo eléctrico y carburador',3,'enc carb adm ele'],['Lámina 3 · Silenciador, pedales, caballete y sillín',4,'ped tap esc sil'],['Lámina 4 · Chasis y ruedas',5,'bas gua crn dep rue'],['Lámina 5 · Horquilla y amortiguador',6,'hor amo'],['Lámina 6 · Manillar, faro y transmisiones',7,'man dir']]],
+ gl:['gld',[['Motor, variador, embrague y carburador',2,'car cig pis red emb vari carb adm enc'],['Pedales, tapas, caballete y silenciador',5,'ped tap esc'],['Chasis, guardabarros y carenados',7,'bas gua crn dep'],['Manillar, sillín y amortiguador',10,'man dir sil amo'],['Horquilla y ruedas',15,'hor rue'],['Eléctrico y transmisiones',18,'ele']]],
+ sc:['scd',[['Lámina 1 · Motor',5,'car cig pis red emb vari carb adm'],['Lámina 2 · Pedales, tapa, caballete y silenciador',9,'ped tap esc'],['Lámina 3 · Chasis, depósito y carenados',12,'bas gua crn dep'],['Lámina 4 · Manillar, sillín y amortiguador',15,'man dir sil amo'],['Lámina 5 · Horquilla y rueda de radios',18,'hor'],['Lámina 6 · Rueda integral',21,'rue'],['Lámina 7 · Transmisiones',24,''],['Lámina 8 · Eléctrico',27,'enc ele']]],
+ al:['ald',[['Lámina 1 · Motor',4,'car cig pis red emb vari adm'],['Lámina 2 · Carburador',9,'carb'],['Lámina 3 · Pedales, tapa y caballete',12,'ped tap esc'],['Lámina 4 · Chasis, guardabarros y depósito',15,'bas gua crn dep'],['Lámina 5 · Manillar',19,'man dir'],['Lámina 6 · Horquilla y amortiguador',22,'hor amo'],['Lámina 7 · Ruedas y zapatas',25,'rue'],['Lámina 8 · Transmisiones y sillín',28,'sil'],['Lámina 9 · Eléctrico',31,'enc ele'],['Esquema eléctrico',33,'']]],
+ nl:['nlt',[['1A · Semicárteres, retenes y rodamientos',10,'car'],['1B · Admisión',12,'adm'],['2 · Cigüeñal',13,'cig'],['3 · Pistón, cilindro y culata',14,'pis'],['4 · Caja reductora',15,'red'],['5 · Eje de pedales, cadena y tapa',16,'ped'],['6A · Embrague',17,'emb'],['6B y 6C · Variador',18,'vari'],['7A y 7B · Encendido Motoplat',20,'enc'],['7C · Encendido CEM (NLX)',23,''],['8 · Tapa exterior y zapata',28,'tap'],['9 · Carburador',29,'carb'],['10 · Escape y caballete',31,'esc'],['11 · Bastidor',32,'bas'],['12 · Dirección',33,'dir'],['13 · Depósito',34,'dep'],['14 · Semicarenados y reposapiés',35,'crn'],['15 · Guardabarros y tapas',36,'gua'],['16 · Manillar',37,'man'],['17 · Suspensiones',40,'hor amo'],['18 · Transmisiones',44,''],['19 · Ruedas',48,'rue'],['20 · Sillín y portaequipajes',50,'sil'],['21 y 22 · Equipo eléctrico',52,'ele'],['24 · Decoración NLX (dos series)',59,''],['24C · Decoración NL',61,'']]],
+ f9:['f9d',[['1A · Semicárteres y rodamientos',10,'car'],['1B · Admisión',11,'adm'],['2 · Cigüeñal',12,'cig'],['3 · Pistón, cilindro y culata',13,'pis'],['4 · Reductora',14,'red'],['5 · Pedales y cadena',15,'ped'],['6A · Embrague',16,'emb'],['6B · Variador',17,'vari'],['7 · Encendido',18,'enc'],['8 · Tapa exterior y zapata',19,'tap'],['9 · Escape y caballete',20,'esc'],['10A · Carburador',21,'carb'],['10B · Bomba de aceite (F9e)',22,''],['11 · Motor de arranque',23,''],['12 · Bastidor',24,'bas'],['13 · Cerraduras y fijación del motor',25,'dir'],['14 · Depósito',26,'dep'],['15 · Carenados y reposapiés',27,'crn'],['16 · Tapas laterales y guardabarros',28,'gua'],['18A · Horquilla',30,'hor'],['18B · Guardabarros delantero',31,''],['19 · Suspensión trasera',32,'amo'],['20 · Manillar',33,'man'],['21 · Transmisiones',37,''],['22 · Ruedas',41,'rue'],['23 · Sillín y portaequipajes',43,'sil'],['24 · Grupo eléctrico',44,'ele'],['26 · Imagen (adhesivos)',49,'']]],
+ f18:['f18d',[['Cárter',5,'car'],['Racor de admisión',6,'adm'],['Cigüeñal',7,'cig'],['Cilindro y pistón',8,'pis'],['Engranajes y reductora',9,'red'],['Eje de pedales y cadena',10,'ped'],['Palanca de arranque',11,''],['Bomba de aceite',12,''],['Embrague',13,'emb'],['Variador',14,'vari'],['Encendido',15,'enc'],['Freno trasero',16,''],['Escape',17,'esc'],['Caballete',18,''],['Carburador',19,'carb'],['Chasis',21,'bas'],['Depósito',22,'dep'],['Carenados',23,'crn tap'],['Tapas laterales',25,'gua'],['Suspensión delantera',27,'hor dir'],['Guardabarros delantero',29,''],['Suspensión trasera',30,'amo'],['Manillar',31,'man'],['Transmisiones',34,''],['Rueda delantera',35,'rue'],['Rueda trasera',36,''],['Sillín y portaequipajes',37,'sil'],['Piloto trasero',38,''],['Intermitentes',39,''],['Proyector',40,'ele'],['Conmutadores',41,''],['Grupo eléctrico',42,'']]],
+ velo:['vft',[['Datos técnicos',7,''],['Pares de apriete',8,''],['Juegos de montaje',9,'pis cig'],['Utillaje específico',10,''],['Búsqueda de averías',19,''],['Esquemas eléctricos',27,'enc ele']]]}
+LMI49.sca=LMI49.sc;LMI49.nlx=LMI49.nl;LMI49.alx=LMI49.xe=LMI49.al
+function lamDe49(n){const L=LMI49[modelKey];if(!L)return null;const ks=/zapatas de arr/i.test(n)?['emb']:/cuba|tapa superior/i.test(n)?['carb']:/^variador|del variador/i.test(n)?['vari','emb']:/cadena de ped/i.test(n)?['ped']:/^guardabarros trasero/i.test(n)?['gua']:Object.keys(GPZ49).filter(k=>GPZ49[k].test(n));for(const k of ks){const r=L[1].find(x=>x[2].split(' ').includes(k));if(r)return [L[0],...r]}return null}
+const kg49=(a,b)=>a===b?fmt(a):fmt(a)+' a '+fmt(b),nm49=(a,b)=>{const c=v=>fmt(Math.round(v*98.0665)/10);return (a===b?c(a):c(a)+' a '+c(b))+' N·m'}
+const pares49=n=>(PAR49[modelKey]?.r||[]).filter(r=>r[3]&&r[3].test(n))
+function esqSVG49(E){const W=860,H=560,bw=190,bh=52,N={};E.n.forEach(([k,t,x,y])=>N[k]={t,x,y});const par={},lados={};let s=''
+ const cont={};E.c.forEach(([a,b])=>{const k=a+b;cont[k]=(cont[k]||0)+1});const uso={}
+ for(const [a,b,c] of E.c){const A=N[a],B=N[b],k=a+b,i=uso[k]=(uso[k]||0)+1,n=cont[k],o=(i-(n+1)/2)*13;let d;if(Math.abs(A.x-B.x)<50){const izq=Math.abs(A.y-B.y)>150?-1:0,x=A.x+bw/2+o*1.6,dn=A.y<B.y;d=`M${x} ${dn?A.y+bh:A.y}L${x} ${dn?B.y:B.y+bh}`}else{const r=A.x<B.x,x1=r?A.x+bw:A.x,x2=r?B.x:B.x+bw,da=B.y<A.y?-9:9,y1=A.y+bh/2+o*.7+da,y2=B.y+bh/2+o*.7-da,m=(x1+x2)/2;d=`M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`}
+  s+=`<g class="cb49" data-a=${a} data-b=${b}><path d="${d}" stroke="#30363b" stroke-width="7" fill=none stroke-linecap=round /><path d="${d}" stroke="${C49[c]}" stroke-width="4.4" fill=none stroke-linecap=round /><title>${c}: ${N[a].t} a ${N[b].t}</title></g>`}
+ for(const k in N)s+=`<g class="cm49" data-k=${k} tabindex=0 role=button><rect x=${N[k].x} y=${N[k].y} width=${bw} height=${bh} rx=10 fill="#12171a" stroke="#f2b705" stroke-width=1.5 /><foreignObject x=${N[k].x+6} y=${N[k].y} width=${bw-12} height=${bh}><div xmlns="http://www.w3.org/1999/xhtml" style="height:52px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font:600 14px/1.15 system-ui">${N[k].t}</div></foreignObject></g>`
+ return `<div style="overflow:auto;border-radius:12px;background:#e9ecee"><svg id=esq49 viewBox="0 0 ${W} ${H}" style="min-width:620px;width:100%;display:block">${s}</svg></div><p class=muted id=esqt49>Toca un componente para ver solo sus cables.</p>`}
+function esqOn49(){const v=document.getElementById('esq49');if(!v)return;let act=null;v.querySelectorAll('.cm49').forEach(g=>{g.style.cursor='pointer';g.onclick=()=>{const k=g.dataset.k;act=act===k?null:k;const L=[];v.querySelectorAll('.cb49').forEach(c=>{const on=!act||c.dataset.a===act||c.dataset.b===act;c.style.opacity=on?1:.08;if(act&&on)L.push(c.querySelector('title').textContent)});document.getElementById('esqt49').innerHTML=act?L.map(x=>'• '+x.replace('marron','marrón')).join('<br>'):'Toca un componente para ver solo sus cables.'}})}
+function ficha49(tab='datos'){const K=modelKey,D=DAT49[K],P=PAR49[K],J=JUE49[K],E=ESQ49[K],EP=EPG49[K],L=LMI49[K],tb=(r)=>'<table class=t49>'+r.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')+'</table>',no=t=>`<p class=warn>${t}</p>`
+ const T={datos:['Datos',D?tb(D.d)+(D.n?no(D.n):'')+'<p class=muted>Fuente: '+(D.f?lnk49(...D.f):D.w?`<a href="${D.w[1]}" target=_blank rel=noopener>${D.w[0]} ↗</a>`:'ficha del modelo ya documentada en el taller')+'</p>':no('No he encontrado una ficha de fábrica fiable de este modelo, así que no pongo datos inventados. Si tienes el manual o una foto de la ficha, mándala al grupo y se añade.')],
+  pares:['Pares de apriete',P?(P.n?no(P.n):'')+'<table class=t49><tr><th>Unión</th><th>kgf·m</th><th>N·m</th></tr>'+P.r.map(r=>`<tr><td>${r[0]}</td><td><b>${kg49(r[1],r[2])}</b></td><td>${nm49(r[1],r[2])}</td></tr>`).join('')+'</table><p class=muted>Fuente: '+lnk49(...P.f)+(['al','alx'].includes(K)?' y manual de taller de 1986, pág. 76':'')+'. Conversión a N·m redondeada.</p>':no('No he encontrado una tabla de pares de fábrica para '+label+'. '+(isAL||['l','gl'].includes(K)?'La más cercana es la de la familia SC, AL y XE (misma base de motor). Úsala solo como orientación: '+lnk49('sct',40):'Pide el dato a un taller o consulta el manual original antes de apretar.'))+`<h3>Tus anotaciones</h3><textarea id=tn49 rows=4 style="width:100%" placeholder="Unión, par y de dónde lo has sacado">${escapeHTML(state.torque||'')}</textarea>`],
+  juegos:['Juegos y medidas',J?tb(J.d)+'<p class=muted>Fuente: '+lnk49(...J.f)+'</p><p>La flecha grabada en la cabeza del pistón mira a la lumbrera de escape. Cilindro y pistón de recambio van marcados con letras y se montan emparejados.</p>':''],
+  esquema:['Esquema eléctrico',(E?esqSVG49(E):'')+(EP?'<h3>Esquema original</h3>'+EP.map(e=>'<p>'+lnk49(...e)+'</p>').join(''):no('No he encontrado el esquema eléctrico original de este modelo.'))+(E?'<p class=muted>Dibujo propio hecho a partir del original, con los colores de cable de fábrica. No representa el recorrido por el bastidor.</p>':'')],
+  laminas:['Láminas y despiece',L?(K==='alx'?'<p>'+lnk49('alxd',2,'Primero, el anexo con lo que cambia en el ALX')+'</p>':K==='xe'?no('No existe en la biblioteca un despiece propio del XE. Estas láminas son las del AL, su base. El arranque eléctrico Elestart está en el catálogo del NXE: '+lnk49('nlt',57)+'.'):'')+'<div class=l49>'+L[1].map(r=>`<a href="${pag49(L[0],r[1])}" target=_blank rel=noopener><b>${r[0]}</b><small>pág. ${r[1]} ↗</small></a>`).join('')+'</div><p class=muted>'+MAN49[L[0]][0]+', en vespinos.org. En el móvil algunos visores abren el PDF por la primera página: ve a la que pone en cada lámina.</p>':no('No he encontrado un despiece original de acceso libre para este modelo.')]}
+ if(!J)delete T.juegos;if(!T[tab])tab='datos'
+ dialog('Ficha técnica · '+label,'<div class=tb49 role=tablist>'+Object.keys(T).map(k=>`<button role=tab aria-selected=${k===tab} class="${k===tab?'red':''}" onclick="ficha49('${k}')">${T[k][0]}</button>`).join('')+'</div>'+T[tab][1]+'<p><button onclick="document.getElementById(\'man49\')?.click()">Todos los manuales</button></p>');esqOn49();const n=document.getElementById('tn49');if(n)n.oninput=()=>{state.torque=n.value;save()}}
+pares=()=>ficha49('pares')
+{const _l=laminas49;laminas49=()=>modelKey==='al'?_l():ficha49('laminas')}
+/* en la ficha de cada pieza: su par y su lámina */
+{const _r=renderCard;renderCard=function(){_r.apply(this,arguments);const c=$('card'),q=sel;if(!c||!q)return;const n=q.userData.n,P=pares49(n),L=lamDe49(n),nota=PAR49[modelKey]
+ ;[...c.querySelectorAll('button')].filter(b=>/pares\(\)/.test(b.getAttribute('onclick')||'')).forEach(b=>b.remove());const t=c.querySelector('#torque');if(t&&P.length&&modelKey!=='al')t.remove()
+ let h='';if(P.length&&modelKey!=='al')h+=P.map(r=>`<div class=pt49><small>${r[0]}</small><strong>${nm49(r[1],r[2])}</strong><span>${kg49(r[1],r[2])} kgf·m</span></div>`).join('')
+ h+='<div class="row wrap" style="gap:8px;margin-top:10px">'+(L?`<a class=b49 href="${pag49(L[0],L[2])}" target=_blank rel=noopener>Verla en la lámina original (pág. ${L[2]}) ↗</a>`:'')+'<button onclick="ficha49(\'pares\')">Todos los pares</button></div>'
+ const d=document.createElement('div');d.id='inf49';d.innerHTML=h;const hs=[...c.querySelectorAll('h3')],w=hs[1]?.nextElementSibling;(w||c.lastElementChild).insertAdjacentElement('afterend',d)}}
+/* el Mecánico IA también conoce estos datos */
+{const _s=specs49;specs49=()=>{const D=DAT49[modelKey],P=PAR49[modelKey],J=JUE49[modelKey];return _s()+(D?'\nDATOS DE '+label+':\n'+D.d.map(r=>'- '+r.join(': ')).join('\n'):'')+(P&&modelKey!=='al'?'\nPARES DE '+label+' (kgf·m, '+MAN49[P.f[0]][0]+'):\n'+P.r.map(r=>'- '+r[0]+': '+kg49(r[1],r[2])+' ('+nm49(r[1],r[2])+')').join('\n'):'')+(J?'\nJUEGOS DE MONTAJE:\n'+J.d.map(r=>'- '+r.join(': ')).join('\n'):'')}}
+
+/* ==================== Preparado: la cámara de expansión y el filtro se montan sobre el escape y el carburador reales de cada modelo ==================== */
+const PQ49={escape:PART49(/^Escape/),filtro:PART49(/^Filtro de aire/)}
+try{{const q=PQ49.escape,ms=[];q.updateMatrixWorld(true);const iw=q.matrixWorld.clone().invert();q.traverse(m=>{if(m.isMesh&&m.visible&&m.parent===q)ms.push(m)})
+ const tubo=ms.filter(m=>m.geometry.type==='TubeGeometry').sort((a,b)=>b.geometry.attributes.position.count-a.geometry.attributes.position.count)[0]
+ if(tubo){const sil=ms.filter(m=>m!==tubo),v=new T.Vector3,pts=[];for(const m of sil){const mx=iw.clone().multiply(m.matrixWorld),a=m.geometry.attributes.position;for(let i=0;i<a.count;i+=3)pts.push(v.fromBufferAttribute(a,i).applyMatrix4(mx).clone())}
+  const c=pts.reduce((s,p)=>s.add(p),new T.Vector3).divideScalar(pts.length),mt=iw.clone().multiply(tubo.matrixWorld),cv=tubo.geometry.parameters.path,p0=cv.getPoint(0).applyMatrix4(mt),p1=cv.getPoint(1).applyMatrix4(mt),fin=p0.distanceTo(c)<p1.distanceTo(c),A=fin?p0:p1
+  const far=pts.map(p=>p.distanceTo(A)),mx=Math.max(...far),end=pts.filter((p,i)=>far[i]>mx*.93),B=end.reduce((s,p)=>s.add(p),new T.Vector3).divideScalar(end.length),d=B.clone().sub(A),L=Math.max(300,d.length());d.normalize()
+  const ry=[[0,0],[0,10.5],[.05,11.5],[.2,22],[.36,35],[.52,35],[.7,16],[.76,10],[.8,9.5]],pf=[];for(const [t,r] of ry)pf.push(new T.Vector2(r,t*L));pf.push(new T.Vector2(0,.8*L))
+  const rot=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d),mk=(g,col,r,off)=>{const m=new T.Mesh(g,std49(col,.85,r));m.quaternion.copy(rot);m.position.copy(A).addScaledVector(d,off);m.userData.original=m.material.color.clone();m.userData.metal=.85;m.userData.pr49='p';m.castShadow=m.receiveShadow=true;m.visible=false;q.add(m);return m}
+  mk(new T.LatheGeometry(pf,56),0x3a3d42,.34,0);for(const t of [.05,.2,.36,.52,.7])mk(new T.TorusGeometry(ry.find(x=>x[0]===t)[1]+.3,1,8,48).rotateX(pi/2),0x6b625c,.45,t*L)
+  mk(new T.CylinderGeometry(17,17,L*.24,40),0xb9bdc2,.28,L*.88);mk(new T.CylinderGeometry(18,18,5,40),0x1b1d20,.5,L*.77);mk(new T.CylinderGeometry(18,18,5,40),0x1b1d20,.5,L*.995);mk(new T.CylinderGeometry(7,7,16,28,1,true),0x8a8e93,.4,L*1.02)
+  for(const m of sil)m.userData.pr49='s'}}
+ {const q=PQ49.filtro;q.updateMatrixWorld(true);const iw=q.matrixWorld.clone().invert(),v=new T.Vector3,b=new T.Box3;q.traverse(m=>{if(!m.isMesh||!m.visible)return;m.userData.pr49='s';const mx=iw.clone().multiply(m.matrixWorld),a=m.geometry.attributes.position;for(let i=0;i<a.count;i++)b.expandByPoint(v.fromBufferAttribute(a,i).applyMatrix4(mx))})
+  const CB=PART49(/^Carburador/)||q,cc=new T.Box3().setFromObject(CB).getCenter(new T.Vector3).applyMatrix4(iw),c=b.getCenter(new T.Vector3),d=c.clone().sub(cc);const ax=Math.abs(d.x)>=Math.abs(d.z)?new T.Vector3(Math.sign(d.x)||1,0,0):new T.Vector3(0,0,Math.sign(d.z)||1);const s=b.getSize(new T.Vector3),h=Math.abs(ax.x)?s.x:s.z,o=c.clone().addScaledVector(ax,-h/2);o.y=cc.y+(c.y-cc.y)*.4
+  const rot=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),ax),mk=(g,col,mt,r,off)=>{const m=new T.Mesh(g,std49(col,mt,r));m.quaternion.copy(rot);m.position.copy(o).addScaledVector(ax,off);m.userData.original=m.material.color.clone();m.userData.metal=mt;m.userData.pr49='p';m.castShadow=true;m.visible=false;q.add(m)}
+  mk(new T.CylinderGeometry(16,16,14,40),0x17191c,0,.6,7);const pl=[];for(let i=0;i<=72;i++){const a=i/72*2*pi,r=i%2?1:.9;pl.push([Math.cos(a)*r,Math.sin(a)*r])}
+  const g=new T.BufferGeometry,P=[];for(let i=0;i<72;i++){const [x,y]=pl[i],[X,Y]=pl[i+1],a=[x*27,0,y*27],e2=[X*27,0,Y*27],f=[x*20,44,y*20],h2=[X*20,44,Y*20];P.push(...a,...f,...e2,...e2,...f,...h2)}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2));g.computeVertexNormals()
+  mk(g,0xb4231c,0,.75,14);mk(new T.CylinderGeometry(28.5,28.5,5,48),0x17191c,0,.6,15);mk(new T.CylinderGeometry(20,21.5,7,48),0xc9cdd1,1,.25,60)}
+}catch(e){console.warn('prep49 '+e.message)}
+{const _p=prepVisual49;prepVisual49=function(k,on){const q=PQ49[k];if(!q)return _p.apply(this,arguments);q.traverse(m=>{if(m.isMesh&&m.userData.pr49)m.visible=m.userData.pr49==='p'?!!on:!on})}}
+/* ==================== Modelos más ligeros: dentro de cada pieza se unen las mallas quietas que comparten material. Se ve igual y se dibuja con la tercera parte de llamadas ==================== */
+const UNI49={antes:0,despues:0}
+function unir49(){const NO=/^(Seguros del bulón|Rodillos|Correa|Masas|Zapatas|Muelle|Tornillería)/,I4=new T.Matrix4,v=new T.Vector3,nm=new T.Matrix3
+ const kud=u=>{const o={};for(const k in u){const x=u[k];if(k==='part'&&x&&x.isObject3D)o[k]=x.uuid;else if(x&&x.isColor)o[k]='#'+x.getHex();else if(x&&typeof x==='object')return null;else if(typeof x==='function')return null;else o[k]=x}return JSON.stringify(o)}
+ const kmat=M=>{const o=[M.type];for(const k in M){if(/^(uuid|id|name|version|userData|_|defines|onBefore|customProgram)/.test(k)||k==='id')continue;const x=M[k];if(typeof x==='function')continue;o.push(k+'='+(x===null||x===undefined?'':x.isColor?x.getHex():x.isTexture?x.uuid:x.isVector2?x.x+'_'+x.y:Array.isArray(x)?x.length:typeof x==='object'?'':x))}return o.join('|')}
+ for(const q of parts){if(NO.test(q.userData.n))continue;const G=new Map,ps=new Set;q.traverse(m=>ps.add(m))
+  for(const p of ps)for(const m of p.children){if(!m.isMesh)continue;UNI49.antes++;if(m.isInstancedMesh||m.isSkinnedMesh||m.children.length||!m.visible||Array.isArray(m.material)||m.name||m.geometry.morphAttributes.position||m.material.transparent||!m.geometry.attributes.normal||m.onBeforeRender!==T.Object3D.prototype.onBeforeRender)continue;const u=kud(m.userData);if(u===null)continue
+   const k=p.uuid+u+kmat(m.material)+m.castShadow+m.receiveShadow+m.renderOrder+m.layers.mask;(G.get(k)||G.set(k,[]).get(k)).push(m)}
+  for(const L of G.values()){if(L.length<2)continue;let nv=0,ni=0;for(const m of L){const g=m.geometry,c=g.attributes.position.count;nv+=c;ni+=g.index?g.index.count:c}
+   const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),X=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let a=0,b=0
+   for(const m of L){m.updateMatrix();const g=m.geometry,A=g.attributes,c=A.position.count,mx=m.matrix,inv=mx.determinant()<0;nm.getNormalMatrix(mx)
+    for(let i=0;i<c;i++){v.fromBufferAttribute(A.position,i).applyMatrix4(mx).toArray(P,(a+i)*3);v.fromBufferAttribute(A.normal,i).applyMatrix3(nm).normalize().toArray(N,(a+i)*3);if(A.uv){U[(a+i)*2]=A.uv.getX(i);U[(a+i)*2+1]=A.uv.getY(i)}}
+    const n=g.index?g.index.count:c,r=g.drawRange,ini=r.start,fin=Math.min(n,r.start+r.count);for(let i=ini;i+2<fin;i+=3){const f=j=>a+(g.index?g.index.getX(j):j);X[b++]=f(i);X[b++]=f(inv?i+2:i+1);X[b++]=f(inv?i+1:i+2)}a+=c}
+   const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(U,2));g.setIndex(new T.BufferAttribute(b<ni?X.slice(0,b):X,1))
+   const m0=L[0],m=new T.Mesh(g,m0.material);Object.assign(m.userData,m0.userData);m.castShadow=m0.castShadow;m.receiveShadow=m0.receiveShadow;m.renderOrder=m0.renderOrder;m.layers.mask=m0.layers.mask;m0.parent.add(m);for(const o of L){o.removeFromParent();o.geometry.dispose()}}
+  q.traverse(m=>{if(m.isMesh)UNI49.despues++})}}
+for(const q of parts)if(/^Cadena secundaria/.test(q.userData.n))q.traverse(m=>{if(m.isMesh&&m.userData.original){const c=new T.Color(0x8d949a);m.userData.original=c;m.material.color.copy(c)}})
+try{if(!/sinunir/.test(location.search))unir49()}catch(e){console.warn('unir49 '+e.message)}
+
+prepListo49=true;applyPrep49()
+/* ==================== Color de tu moto ==================== */
+const PINT49={fds:0x20253c,ant:0xa9141c,variant:0x12333f,cady:0x121417}[modelKey]??BCOL49(),pinta49=[]
+for(const q of parts)q.traverse(m=>{if(m.isMesh&&m.userData.original&&(m.userData.original.getHex()===PINT49||modelKey==='ant'&&/^Horquilla telesc/.test(q.userData.n)&&m.userData.original.getHex()===0xb2161e)&&(m.userData.metal??0)<.4&&!m.userData.vinilo49&&!/^(Asiento|Tapa protectora|Escape|Cubierta del vent|Neum|Correa)/.test(q.userData.n))pinta49.push(m)})
+const MUES49=[['Rojo',0xb3141c],['Granate',0x5e0f17],['Naranja',0xd9571c],['Amarillo',0xf2c81c],['Verde',0x1d6b3c],['Azul',0x1c5fb0],['Azul noche',0x14264a],['Celeste',0x7fb6d6],['Negro',0x141518],['Gris',0x6d747a],['Plata',0xb9bfc4],['Crema',0xefe6cc],['Blanco',0xf1f2ef]]
+function color49(h,g=true){for(const m of pinta49){m.userData.serie49??=m.userData.original.getHex();const c=new T.Color(h===PINT49?m.userData.serie49:h);m.userData.original=c.clone();m.material.color.copy(c)}try{g&&(h===PINT49?localStorage.removeItem('color49_'+modelKey):localStorage.setItem('color49_'+modelKey,h))}catch{}refresh();draw()}
+{let v=null;try{v=localStorage.getItem('color49_'+modelKey)}catch{}if(v!==null&&!isNaN(+v))color49(+v,false)}
+{const _r=window.resetMoto49;if(_r)window.resetMoto49=()=>{color49(PINT49);_r()}}
+function pintar49(){let p=document.getElementById('pin49');if(p){p.remove();return}p=document.createElement('div');p.id='pin49';const h=x=>'#'+x.toString(16).padStart(6,'0');let ac=PINT49;try{ac=+(localStorage.getItem('color49_'+modelKey)??PINT49)}catch{}
+ p.innerHTML='<div class=ph49><b>Color de tu moto</b><button aria-label=Cerrar>✕</button></div><div class=pm49>'+[['De serie',PINT49],...MUES49].map(([n,c])=>`<button data-c=${c} title="${n}" aria-label="${n}" class="${c===ac?'on':''}"><i style="background:${h(c)}"></i><span>${n}</span></button>`).join('')+`</div><label class=pl49>Otro color <input type=color value="${h(ac)}"></label><small>Se guarda en este dispositivo para el ${label}.</small>`
+ $('stage').appendChild(p);p.querySelector('.ph49 button').onclick=()=>p.remove();p.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{color49(+b.dataset.c);p.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));b.classList.add('on')});p.querySelector('input').oninput=e=>color49(parseInt(e.target.value.slice(1),16))
+ for(const ev of ['pointerdown','wheel','touchstart'])p.addEventListener(ev,e=>e.stopPropagation(),{passive:true})}
+
+{const _g=guideShow49;guideShow49=function(){document.getElementById('pin49')?.remove();const n=!document.getElementById('guide49');const r=_g.apply(this,arguments);if(n&&innerWidth<821)scrollTo(0,0);return r};const _c=change;change=function(){document.getElementById('pin49')?.remove();return _c.apply(this,arguments)}}
+/* ==================== Foto y pantalla grande ==================== */
+function foto49(){draw();const s=canvas,c=document.createElement('canvas');c.width=s.width;c.height=s.height;const g=c.getContext('2d'),k=c.width/1600;g.fillStyle='#d9dddf';g.fillRect(0,0,c.width,c.height);g.drawImage(s,0,0);const H=Math.max(34,64*k);g.fillStyle='rgba(15,19,22,.86)';g.fillRect(0,c.height-H,c.width,H);['#d3202a','#f2b705','#1f9d4b'].forEach((x,i)=>{g.fillStyle=x;g.fillRect(i*c.width/3,c.height-H,c.width/3+1,Math.max(3,5*k))});g.fillStyle='#fff';g.textBaseline='middle';g.font=`800 ${H*.42}px system-ui`;g.fillText(label,H*.4,c.height-H*.46);g.textAlign='right';g.font=`600 ${H*.32}px system-ui`;g.fillText('Clásicas 49cc Córdoba',c.width-H*.4,c.height-H*.46)
+ c.toBlob(async b=>{const n=label.replace(/\s+/g,'-')+'.jpg',f=new File([b],n,{type:'image/jpeg'});try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:label});return}}catch(e){if(e.name==='AbortError')return}
+  const u=URL.createObjectURL(b);dialog('Foto de tu moto',`<img src="${u}" alt="${label}" style="width:100%;border-radius:10px"><p><a class=b49 href="${u}" download="${n}">Guardar foto</a></p><p class=muted>Si no se descarga, mantén pulsada la imagen y elige guardarla.</p>`)},'image/jpeg',.93)}
+function grande49(){const on=document.body.classList.toggle('grande49');const b=document.getElementById('gr49');if(b){b.innerHTML=on?'✕<span> Salir</span>':'⛶<span> Ampliar</span>';b.setAttribute('aria-pressed',on)}window.dispatchEvent(new Event('resize'));setTimeout(()=>{window.dispatchEvent(new Event('resize'));fit();draw()},120)}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('grande49')&&!$('modal').open)grande49()})
+{const st=$('stage'),b=document.createElement('div');b.id='acc49';b.innerHTML='<button id=co49 aria-label="Color de tu moto" onclick="pintar49()">🎨<span> Color</span></button><button aria-label="Hacer una foto" onclick="foto49()">📷<span> Foto</span></button><button id=gr49 aria-pressed=false aria-label="Ampliar el taller" onclick="grande49()">⛶<span> Ampliar</span></button>';st.appendChild(b);for(const ev of ['pointerdown','touchstart'])b.addEventListener(ev,e=>e.stopPropagation(),{passive:true})
+ const pb=[...document.querySelectorAll('header button')].find(x=>/pares\(\)/.test(x.getAttribute('onclick')||''));if(pb){pb.textContent='Pares';pb.id='pab49';const mb=[...document.querySelectorAll('header button,header a')].find(x=>/^Manuales/.test(x.textContent.trim()));if(mb)mb.id='man49';const f=document.createElement('button');f.id='fib49';f.textContent='Ficha técnica';f.onclick=()=>ficha49();(document.getElementById('lamb49')||pb).insertAdjacentElement('beforebegin',f);const e=document.createElement('button');e.id='esb49';e.textContent='Esquema';e.onclick=()=>ficha49('esquema');pb.insertAdjacentElement('afterend',e)}}
+{const c=document.createElement('style');c.textContent=`
+.t49{width:100%;border-collapse:collapse;font-size:15px}.t49 th,.t49 td{text-align:left;padding:8px 10px;border-bottom:1px solid #e2e6e8;vertical-align:top}.t49 th{font-weight:600;color:#4a545b}
+.tb49{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:4px;scrollbar-width:none}.tb49 button{white-space:nowrap;flex:none}
+.l49{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.l49 a{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid #d8dde0;border-radius:10px;text-decoration:none;color:#15191c;background:#fff}.l49 a:hover{border-color:#c33129}.l49 small{color:#657078}
+.pt49{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:baseline;border-left:4px solid #1f9d4b;background:#eef7f0;border-radius:0 8px 8px 0;padding:8px 12px;margin-top:8px}.pt49 small{grid-column:1/-1;color:#41505a}.pt49 strong{font-size:18px}.pt49 span{color:#41505a;font-size:13px}
+.b49{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:9px;border:1px solid #cfd5d9;background:#fff;color:#15191c;text-decoration:none;font-weight:600;font-size:13.5px}
+#acc49{position:absolute;right:12px;top:58px;display:flex;flex-direction:column;gap:6px;z-index:6}#acc49 button,#tools summary{min-width:92px}#acc49 button{background:rgba(18,23,26,.86);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 10px;font-weight:600;font-size:13px;text-align:left}#acc49 button:hover{background:#c33129}
+#pin49{position:absolute;right:116px;top:58px;overscroll-behavior:contain;width:264px;max-width:calc(100% - 24px);max-height:calc(100% - 76px);overflow:auto;background:rgba(18,23,26,.95);color:#fff;border-radius:14px;padding:12px;z-index:30;box-shadow:0 12px 34px rgba(0,0,0,.4)}.ph49{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.ph49 button{background:none;border:0;color:#fff;font-size:16px;padding:6px 8px}.pm49{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pm49 button{background:none;border:0;color:#dfe4e7;padding:2px;font-size:10.5px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0}.pm49 i{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.35);display:block}.pm49 .on i{border-color:#f2b705;box-shadow:0 0 0 2px #f2b705}.pl49{display:flex;align-items:center;gap:10px;margin:12px 0 6px;font-size:14px}.pl49 input{width:52px;height:32px;padding:0;border:0;background:none}#pin49 small{color:#c4ccd0;font:400 12px/1.4 system-ui;letter-spacing:0;text-transform:none;display:block}.l49 small{font:400 12px system-ui;letter-spacing:0;text-transform:none}
+#title{background:rgba(18,23,26,.78);border-radius:10px;padding:7px 12px!important;color:#fff}#title *{color:#fff!important;text-shadow:none!important}#title small,#title .tag{color:#f2b705!important}
+#stage:has(#guide49) #acc49,#stage:has(#tour49) #acc49{display:none}#sys49 button{transition:background .15s,color .15s}@media(min-width:701px){#sys49{top:76px!important}#sys49 .lab49{color:#f2b705!important;background:rgba(18,23,26,.78);border-radius:6px;padding:4px 8px;align-self:flex-start}#sys49 .leg49{background:rgba(18,23,26,.78)!important;color:#fff!important}}@media(max-width:1150px){#sys49 .leg49,#sys49 .lab49:nth-last-of-type(2){display:none}}
+body.grande49 #fab49,body.grande49 header,body.grande49 #bar,body.grande49 #nav,body.grande49 aside,body.grande49 #sys49,body.grande49 #note{display:none!important}body.grande49 main{display:block!important}body.grande49 main>section{height:100dvh!important;display:flex;flex-direction:column}body.grande49 main #stage{height:auto!important;flex:1;min-height:0}body.grande49{overflow:hidden}
+@media(max-width:820px){#acc49{top:94px;right:8px}#acc49 button{min-width:0;width:40px;height:40px;padding:0;font-size:17px;text-align:center}#acc49 button span{display:none}#pin49{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-width:none;padding:8px 12px}.pm49{display:flex;overflow-x:auto;gap:12px;scrollbar-width:none}.pm49 button{flex:none;width:54px}.pl49{margin:6px 0 2px;float:left}#pin49 small{padding:10px 0 0 150px;font-size:11px}#title{padding:5px 9px!important}body #stage{height:clamp(330px,48dvh,520px)!important;flex:none!important}body.grande49 main #stage{flex:1!important}#sys49{top:54px!important}#guide49{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;max-height:43dvh!important;border-radius:16px 16px 0 0!important;z-index:60!important;padding-bottom:max(12px,env(safe-area-inset-bottom))!important}.gb49{position:sticky;bottom:-12px;background:#fff;padding:8px 0 10px;margin-bottom:-10px}.fi49 button,.gb49 button{min-height:38px;padding:6px 14px;font-size:14px}.gh49 button{min-width:40px;min-height:36px}body:has(#guide49) #bar,body:has(#guide49) #nav,body:has(#guide49) #sys49,body:has(#guide49) #dress,body:has(#guide49) #fab49{display:none!important}#lamb49,#pab49,#esb49,#man49{display:none!important}header{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px!important}header>div,header button,header a{flex:none!important}.l49{grid-template-columns:1fr 1fr}.t49{font-size:14px}}`
+document.head.appendChild(c)}
+renderCard();refresh()
+/*I1*/
 
 </script>
 </html>
