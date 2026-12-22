@@ -604,7 +604,7 @@ function paintSes(){
   dispatchEvent(new CustomEvent('c49:sesion'));
 }
 const MODELOS = { al:'Vespino AL', alx:'Vespino ALX', xe:'Vespino XE', nl:'Vespino NL', nlx:'Vespino NLX', f9:'Vespino F9', f18:'Vespino F18',
-  velo:'Vespino Velofax', l:'Vespino L', gl:'Vespino GL', sc:'Vespino SC', sca:'Vespino SCA', fds:'Derbi FDS 50', variant:'Derbi Variant Start',
+  velo:'Vespino Velofax', l:'Vespino L', gl:'Vespino GL', sc:'Vespino SC', sca:'Vespino SCA', fds:'Derbi FDS 50', variant:'Derbi Variant Start', box:'Derbi Variant Box', rojo:'Derbi Variant Botón Rojo',
   ant:'Derbi Antorcha', cady:'Mobylette Cady E-14' };
 const modeloNombre = k => MODELOS[String(k || '').toLowerCase()] || String(k || '');
 function paintMotos(motos){
