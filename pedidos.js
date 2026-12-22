@@ -19,6 +19,7 @@ let LISTA = null, dueno = null, error = false; const fotos = {};
 function pinta() {
   const c = $('#acPedidos'); if (!c) return;
   if (!LISTA) { c.innerHTML = `<p class="muted">${error ? 'No se han podido cargar. Prueba otra vez en un momento.' : 'Cargando…'}</p>`; return; }
+  c.closest('.ac-box').classList.toggle('sin-ped', !LISTA.length);
   c.innerHTML = LISTA.length ? LISTA.map(p => `<article class="pe"><div class="pe-cab"><b>${e(p.que).replace(/\n/g, '<br>')}</b><span>${eu(p.total)}</span></div>
     <span class="muted">Pedido ${e(p.n)} · ${dia(p.fecha)}</span>${linea(p)}<p class="pe-dice">${e(DICE(p))} ${p.estado === 'Enviado' && !p.recoge ? sigue(p.seguimiento) : ''}</p>
     ${p.medida ? fotos[p.n] ? `<div class="pe-fotos">${fotos[p.n].map(f => `<img src="${e(f.src)}" alt="Tu diseño, ${e(f.n)}">`).join('')}</div>` : `<button type="button" class="btn ghost sm" data-pe-foto="${e(p.n)}">Ver mi diseño</button>` : ''}</article>`).join('')

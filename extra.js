@@ -145,19 +145,20 @@ $('#rtForm')?.addEventListener('submit', async e => {
   try {
     const j = await post(d);
     say(m, 'ok', `${j.ya ? `Ya estabas apuntado, ${esc(d.nombre)}. Hemos guardado los cambios.` : `Apuntado, ${esc(d.nombre)}.`} Ahora avisa en el grupo de Rutas: <a class="btn" style="margin-top:8px" href="${wa(txt)}" target="_blank" rel="noopener">Avisar en el grupo de Rutas</a>`);
-    e.target.reset(); loadList(); pintaNoVoy(true);
+    loadList(); pintaNoVoy(true);
   } catch (err) {
     if (err.message === 'cuenta') { setSes(null); return; }
     say(m, 'err', errTxt(err) || (err.message === 'sin-servidor' ? offline : 'No se ha podido guardar.') + ` Apúntate por WhatsApp: <a href="${wa(txt)}" target="_blank" rel="noopener">mandar mensaje al grupo de Rutas</a>.`);
-  } finally { b.disabled = false; b.textContent = 'Apuntarme'; }
+  } finally { b.disabled = false; b.textContent = $('#rtNoVoy').hidden ? 'Apuntarme' : 'Guardar cambios'; }
 });
 loadList();
 /* quitarse de la ruta: solo sale si estás apuntado con tu cuenta */
 function pintaNoVoy(si, pregunta){ const x = $('#rtNoVoy'); if (!x) return; x.hidden = !si || !SES;
+  const b = $('#rtForm button[type=submit]'); if (!b.disabled) b.textContent = x.hidden ? 'Apuntarme' : 'Guardar cambios'; if (!SES) $('#rtForm').reset();
   x.innerHTML = pregunta ? `<p><b>¿Te quitamos de la lista?</b></p><button type="button" class="btn" data-nv="si">Sí, quitarme</button><button type="button" class="btn ghost" data-nv="no">Sigo apuntado</button>`
     : `<p class="muted">Estás apuntado a esta salida.</p><button type="button" class="btn ghost" data-nv="q">Ya no voy</button>`; }
 async function miraRuta(){ const id = next?.id, t = SES?.token; pintaNoVoy(false); if (!API || !t || !id) return;
-  try { const j = await post({ tipo:'miRuta', token: t, ruta: id }); if (SES?.token === t && next.id === id) pintaNoVoy(j.apuntado); } catch {} }
+  try { const j = await post({ tipo:'miRuta', token: t, ruta: id }); if (SES?.token === t && next.id === id) { pintaNoVoy(j.apuntado); if (j.apuntado && !$('#rtMoto').value) { $('#rtMoto').value = j.moto || ''; $('#rtMas').value = j.mas || 0; } } } catch {} }
 $('#rtNoVoy')?.addEventListener('click', async e => {
   const b = e.target.closest('[data-nv]'); if (!b) return; const m = $('#rtMsg');
   if (b.dataset.nv !== 'si') { pintaNoVoy(true, b.dataset.nv === 'q'); return; }
