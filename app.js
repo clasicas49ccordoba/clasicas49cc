@@ -33,13 +33,24 @@ const sessionOk=[];
 const approved=()=>store.get('c49_ok',[]);
 const pending=()=>store.get('c49_pend',[]);
 function fmtDate(s,o={day:'numeric',month:'long',year:'numeric'}){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-ES',o)}
-function renderNext(){const [y,m,d]=NEXT.date.split('-').map(Number);const dt=new Date(y,m-1,d);
-  const today=new Date();today.setHours(0,0,0,0);const days=Math.round((dt-today)/864e5);
-  const cnt=days>1?`dentro de ${days} días`:days===1?'mañana':days===0?'hoy':'';
-  $('#nextRoute').innerHTML=`<div class="date"><span>${dt.toLocaleDateString('es-ES',{month:'short'}).toUpperCase()}</span><b>${d}</b></div><div class="grow"><span style="font-weight:600">Próxima salida${cnt?', '+cnt:''}</span><h3>${esc(NEXT.title)}</h3><span>${esc(NEXT.start)}</span></div><a class="btn" href="#rutas" data-goto-after="apuntarse">Me apunto</a>`}
+const diasPara=()=>{const [y,m,d]=NEXT.date.split('-').map(Number),h=new Date();h.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-h)/864e5)};
+// Enlace para guardar la salida en Google Calendar (día completo si aún no hay hora)
+function calLink(){const d=NEXT.date.replace(/-/g,''),[y,m,x]=NEXT.date.split('-').map(Number),h=/^(\d{1,2}):(\d{2})$/.exec(NEXT.hora||'');
+  const f=t=>`${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}`;
+  const dates=h?`${d}T${h[1].padStart(2,'0')}${h[2]}00/${f(new Date(y,m-1,x,+h[1]+4))}T${String((+h[1]+4)%24).padStart(2,'0')}${h[2]}00`:`${d}/${f(new Date(y,m-1,x+1))}`;
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&'+new URLSearchParams({text:NEXT.title+' · Clásicas 49cc',dates,ctz:'Europe/Madrid',location:NEXT.lugar||NEXT.prov,details:'https://clasicas49ccordoba.github.io/clasicas49cc/#rutas'})}
+function renderNext(){const n=diasPara(),[y,m,d]=NEXT.date.split('-').map(Number);
+  if(n<0){$('#nextRoute').innerHTML=`<div class="pl-info"><span class="pl-k">Próxima salida</span><h2>La estamos preparando</h2><p>En cuanto haya fecha sale aquí y en el grupo de WhatsApp.</p></div><div class="pl-acc"><a class="btn" href="#rutas">Ver las anteriores</a></div>`;return}
+  const c=n>1?`Faltan ${n} días`:n===1?'Es mañana':'Es hoy';
+  $('#nextRoute').innerHTML=`<div class="pl-fecha"><b>${d}</b><span>${new Date(y,m-1,d).toLocaleDateString('es-ES',{month:'long'})}</span></div><div class="pl-info"><span class="pl-k">Próxima salida · ${c}</span><h2>${esc(NEXT.title)}</h2><p>${esc(NEXT.prov)} · ${esc(NEXT.start)}</p></div><div class="pl-acc"><a class="btn" href="#rutas" data-goto-after="apuntarse">Me apunto</a><a class="pl-cal" href="${esc(calLink())}" target="_blank" rel="noopener">Guardar en el calendario</a></div>`}
+// El administrador puede cambiar la próxima salida desde la web
+window.C49_setNext=o=>{if(!o||!/^\d{4}-\d{2}-\d{2}$/.test(o.date||''))return false;
+  const start=[o.hora?'a las '+o.hora:'',o.lugar].filter(Boolean).join(', ')||'Hora y punto de salida por confirmar';
+  Object.assign(NEXT,{id:'r-'+o.date,date:o.date,title:o.title||'Próxima ruta',hora:o.hora||'',lugar:o.lugar||'',nota:o.nota||'',prov:PROVS.includes(o.prov)?o.prov:'Córdoba',start:start[0].toUpperCase()+start.slice(1)});
+  NEXT.when=fmtDate(NEXT.date);renderNext();renderRoutes();return true};
 function renderHome(){
   const list=[...ROUTES].sort((a,b)=>b.date.localeCompare(a.date));
-  $('#homeRoutes').innerHTML=list.slice(0,3).map(r=>`<a class="hm-rt" href="#rutas"><img class="ph" src="${r.pics[0][0]}" alt="${esc(r.pics[0][1])}" loading="lazy"><div><h3>${esc(r.title)}</h3><span class="muted">${fmtDate(r.date)} · ${esc(r.prov)}</span></div></a>`).join('');
+  $('#homeRoutes').innerHTML=list.slice(0,3).map(r=>`<a href="#rutas" data-goto-after="${r.id}"><img src="${r.pics[0][0]}" alt="${esc(r.pics[0][1])}" loading="lazy"><span><b>${esc(r.title)}</b>${fmtDate(r.date)} · ${esc(r.prov)}</span></a>`).join('');
   const feat=[['img/invierno/sudadera_alxb.webp','Sudadera de tu moto',32],['img/gorro.png','Gorro con escudo',22],['img/orig_gl.jpg','Camiseta de tu modelo',18]];
   $('#homeShop').innerHTML=feat.map(([src,n,pr])=>`<a href="#tienda"><img src="${src}" alt="${esc(n)}" loading="lazy">${esc(n)}<span class="price">${pr} €</span></a>`).join('');
   $('#homeProvs').innerHTML=PROVS.map(p=>{const on=ACTIVE.includes(p);return `<a href="${on?'#rutas':'#provincias'}" class="${on?'on':''}"><b>${p}</b>${on?'Activa':'Próximamente'}</a>`}).join('');
@@ -51,10 +62,11 @@ function renderRoutes(){
   $('#apuntarse').hidden=!showNext;$('#rtNone').hidden=showNext;
   if(!showNext)$('#rtNone').innerHTML=`No hay salidas próximas en ${esc(fProv)} todavía. La siguiente es en ${esc(nx.prov)}: <a href="#rutas" data-p="Todas" class="rt-all">${esc(nx.title)}, ${esc(nx.when)}</a>. <a href="#provincias">¿Organizas rutas en ${esc(fProv)}?</a>`;
   const ok=[...approved(),...sessionOk];
+  $('#rtBox').parentElement.classList.toggle('is-past',diasPara()<0);
   const list=ROUTES.filter(r=>fProv==='Todas'||r.prov===fProv).sort((a,b)=>b.date.localeCompare(a.date));
   $('#routeList').innerHTML=list.length?list.map(r=>{
     const extra=ok.filter(u=>u.route===r.id);
-    return `<article class="route"><img class="cover" src="${r.pics[0][0]}" alt="${esc(r.pics[0][1])}" loading="lazy"><header><div class="date"><span>${fmtDate(r.date,{month:'short'}).toUpperCase()}</span><b>${+r.date.slice(8)}</b></div><div><h3>${esc(r.title)}</h3><span class="muted">${fmtDate(r.date)} · ${esc(r.prov)} · <a href="${r.drive}" target="_blank" rel="noopener">Todas las fotos y vídeos ↗</a></span></div><a class="btn ghost" href="#subir" data-up="${r.id}" style="margin-left:auto">Subir fotos</a></header>
+    return `<article class="route" id="${r.id}"><img class="cover" src="${r.pics[0][0]}" alt="${esc(r.pics[0][1])}" loading="lazy"><header><div class="date"><span>${fmtDate(r.date,{month:'short'}).toUpperCase()}</span><b>${+r.date.slice(8)}</b></div><div><h3>${esc(r.title)}</h3><span class="muted">${fmtDate(r.date)} · ${esc(r.prov)} · <a href="${r.drive}" target="_blank" rel="noopener">Todas las fotos y vídeos ↗</a></span></div><a class="btn ghost" href="#subir" data-up="${r.id}" style="margin-left:auto">Subir fotos</a></header>
     <div class="gal" tabindex="0" aria-label="Galería de ${esc(r.title)}">${r.pics.slice(1).map(p=>`<figure><img src="${p[0]}" alt="${esc(p[1])}" loading="lazy"><figcaption>${esc(p[1])}</figcaption></figure>`).join('')}${extra.map(u=>`<figure>${u.kind==='video'?`<video src="${u.src}" controls muted></video>`:u.kind==='link'?`<a class="ph" style="display:grid;place-items:center;text-decoration:none;font-weight:600" href="${esc(u.src)}">Ver vídeo ↗</a>`:`<img src="${u.src}" alt="Foto de ${esc(u.name)}">`}<figcaption>Por ${esc(u.name)}</figcaption></figure>`).join('')}</div></article>`}).join('')
   :`<p class="route">Aún no hay rutas en ${esc(fProv)}. <a href="#provincias">¿La coordinas tú?</a></p>`;
 }
@@ -183,7 +195,7 @@ $('#joinForm').addEventListener('submit',e=>{e.preventDefault();
   if(!v.name||!v.moto){$('#jMsg').innerHTML='<div class="err">Rellena tu nombre y tu moto.</div>';return}
   if(!v.ok){$('#jMsg').innerHTML='<div class="err">Tienes que aceptar el reglamento.</div>';return}
   const intro=`Hola, soy ${v.name}, de ${v.prov}, y tengo una ${v.moto}.`;
-  $('#jMsg').innerHTML=`<div class="ok">¡Bienvenido, ${esc(v.name)}! Entra en la comunidad y preséntate en el grupo de tu provincia con este mensaje y una foto de tu moto:</div><p class="intro" style="background:var(--soft);padding:10px 12px;border-radius:8px;margin:10px 0">${esc(intro)}</p><div class="row"><a class="btn" href="${WA}" target="_blank" rel="noopener">Entrar en la comunidad de WhatsApp ↗</a><button type="button" class="btn ghost" data-copy="${esc(intro)}">Copiar presentación</button></div>`;
+  $('#jMsg').innerHTML=`<div class="ok">¡Ya casi estás, ${esc(v.name)}! Entra en la comunidad y preséntate en el grupo de tu provincia con este mensaje y una foto de tu moto:</div><p class="intro" style="background:var(--soft);padding:10px 12px;border-radius:8px;margin:10px 0">${esc(intro)}</p><div class="row"><a class="btn" href="${WA}" target="_blank" rel="noopener">Entrar en la comunidad de WhatsApp ↗</a><button type="button" class="btn ghost" data-copy="${esc(intro)}">Copiar presentación</button></div>`;
   e.target.reset();renderProvs()});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(!c)return;
   navigator.clipboard?.writeText(c.dataset.copy).then(()=>{c.textContent='¡Copiado!'},()=>{c.textContent='Selecciona el texto y cópialo'})});
@@ -193,10 +205,11 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if
 const waShare=t=>'https://api.whatsapp.com/send?text='+encodeURIComponent(t);
 
 /* ---------- Navegación ---------- */
-const VIEWS=['inicio','taller','rutas','subir','reglamento','tienda','carrito','mercadillo','mecanica','provincias','unete','cuenta','mensajes'];
+const VIEWS=['inicio','en-ruta','taller','rutas','subir','reglamento','tienda','carrito','mercadillo','mecanica','provincias','unete','cuenta','mensajes'];
 function route(force){const full=typeof force==='string'?force:location.hash.slice(1);const h=full.split('/')[0];let v=VIEWS.includes(h)?h:'inicio';const PRIV=OWNER||window.C49_ADMIN;if((v==='tienda'||v==='carrito')&&!PRIV&&!window.C49_TIENDA)v='inicio';if((window.C49_OFF||[]).includes(v)&&!PRIV)v='inicio';if(v==='carrito')renderCart();if($('#dlg').open)$('#dlg').close();
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  {const t=document.querySelector('#v-'+v+' h1');document.title=(v==='inicio'||!t?'':t.textContent.trim()+' · ')+'Clásicas 49cc Andalucía'}
   window.scrollTo(0,0);dispatchEvent(new CustomEvent('c49:route',{detail:full}));if(pendingGoto){const t=document.getElementById(pendingGoto);pendingGoto='';if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),50)}}
 let pendingGoto='';
 document.addEventListener('click',e=>{const a=e.target.closest('[data-goto-after]');if(a)pendingGoto=a.dataset.gotoAfter},true);

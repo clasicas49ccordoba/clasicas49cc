@@ -108,7 +108,13 @@ const offline = 'Todavía no está conectado el servidor de la web.';
 
 /* ---------- Rutas: apuntarse y lista ---------- */
 const next = window.C49_NEXT;
-if (next && $('#rtTitle')) { $('#rtTitle').textContent = next.title; $('#rtWhen').textContent = next.prov + ' · ' + next.when + ' · ' + next.start; }
+const pintaNext = () => { if (!next || !$('#rtTitle')) return;
+  const [y, m, d] = next.date.split('-').map(Number), pasada = new Date(y, m - 1, d + 1) <= new Date();
+  document.querySelector('#rtBox').parentElement.classList.toggle('is-past', pasada);
+  $('#rtTitle').textContent = pasada ? 'La estamos preparando' : next.title;
+  $('#rtWhen').textContent = pasada ? 'En cuanto haya fecha sale aquí y en el grupo de WhatsApp.' : next.prov + ' · ' + next.when + ' · ' + next.start;
+  $('#rtExtra').innerHTML = pasada ? '' : `${next.nota ? esc(next.nota) + '<br>' : ''}${next.lugar ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(next.lugar + ', ' + next.prov)}" target="_blank" rel="noopener">Cómo llegar al punto de salida</a>` : ''}`; };
+pintaNext();
 async function loadList(){
   const box = $('#rtList'); if (!box || !next) return;
   if (!API) { box.innerHTML = '<p class="muted">La lista aparecerá aquí en cuanto se apunte el primero.</p>'; return; }
@@ -213,7 +219,7 @@ function renderAds(){
     ${a.fotos[0] ? `<img src="${esc(a.fotos[0])}" alt="${esc(a.titulo)}" loading="lazy" referrerpolicy="no-referrer">` : '<div class="ad-nophoto">Sin foto</div>'}
     <div class="ad-b"><span class="ad-t">${esc(a.tipo)}</span><span class="ad-loc">${a.zona ? esc(a.zona) + ', ' : ''}${esc(a.prov)}</span><h3>${esc(a.titulo)}</h3>
     ${a.modelo ? `<p class="muted">${esc(a.modelo)}</p>` : ''}${a.desc ? `<p>${esc(a.desc)}</p>` : ''}
-    <div class="ad-f"><b>${a.precio ? esc(a.precio) + ' €' : (a.tipo === 'Busco' ? '' : 'A consultar')}</b><span>${esc(a.nombre)}${a.contacto ? ' · ' + esc(a.contacto) : ''}</span></div>
+    <div class="ad-f"><b>${a.precio ? esc(a.precio) + ' €' : (/^Busco/.test(a.tipo) ? '' : 'A consultar')}</b><span>${esc(a.nombre)}${a.contacto ? ' · ' + esc(a.contacto) : ''}</span></div>
     ${a.id ? `<button type="button" class="ad-c" data-ad="${esc(a.id)}">💬 ${(a.comentarios || []).length ? (a.comentarios.length + (a.comentarios.length === 1 ? ' comentario' : ' comentarios')) : 'Preguntar'}</button>` : ''}</div></article>`).join('')
     : `<p class="muted">${API ? (mkLoaded ? 'No hay anuncios con ese filtro.' : 'Cargando anuncios…') : 'Aquí saldrán los anuncios en cuanto esté conectado el servidor.'}</p>`;
 }
@@ -334,6 +340,7 @@ function aplicaCfg(c){
   document.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'); const k = h === 'taller/' ? 'taller' : h.startsWith('#') ? h.slice(1).split('/')[0] : null;
     if (k && SECS.some(x => x[0] === k) && k !== 'tienda') a.classList.toggle('sec-off', off.includes(k)); });
   window.C49_CFG = c; window.C49_renderShop?.();
+  try { if (T['ruta-proxima']) { const id = next.id; if (window.C49_setNext(JSON.parse(T['ruta-proxima']))) { pintaNext(); if (next.id !== id) loadList(); } } } catch {}
   const v = location.hash.slice(1).split('/')[0];
   if (v && !document.querySelector('#v-' + CSS.escape(v) + '.on') && document.getElementById('v-' + v)) dispatchEvent(new HashChangeEvent('hashchange'));
 }
@@ -354,7 +361,7 @@ function pintaAdmin(){
   const ed = document.body.classList.contains('c49-edit'), n = nCambios();
   b.innerHTML = `<span class="adm-t">⚙️ Administrador</span>
     <button type="button" data-adm="edit" aria-pressed="${ed}">${ed ? '✏️ Editando: pulsa un texto o una foto' : '✏️ Editar textos y fotos'}</button>
-    <button type="button" data-adm="secs">🧩 Secciones y tienda</button><button type="button" data-adm="pedidos">📦 Pedidos</button>
+    <button type="button" data-adm="secs">🧩 Secciones y tienda</button><button type="button" data-adm="ruta">📅 Próxima ruta</button><button type="button" data-adm="pedidos">📦 Pedidos</button>
     ${n ? `<button type="button" class="adm-save" data-adm="save">💾 Guardar ${n} cambio${n > 1 ? 's' : ''}</button><button type="button" data-adm="undo">Descartar</button>` : ''}`;
 }
 function modoEdicion(on){
@@ -379,6 +386,7 @@ document.addEventListener('click', async e => {
   if (k === 'edit') modoEdicion(!document.body.classList.contains('c49-edit'));
   if (k === 'secs') dlgSecciones();
   if (k === 'pedidos') dlgPedidos();
+  if (k === 'ruta') dlgRuta();
   if (k === 'undo') { BORR = null; modoEdicion(false); aplicaCfg(CFG); }
   if (k === 'save') guardaCfg(a);
 }, true);
@@ -425,6 +433,26 @@ document.addEventListener('submit', async e => {
 document.addEventListener('click', async e => { if (!e.target.closest('[data-adm-reset]')) return;
   BORR = { textos: {}, imagenes: {}, otros: { textos: {}, imagenes: {} } }; CFG = { ...CFG, textos: {}, imagenes: {} };
   aplicaCfg(CFG); await guardaCfg(e.target); });
+function dlgRuta(){
+  const p = $('#rtTitle') ? next : {};
+  showDlg(`<form id="admRuta" novalidate><h3>Próxima ruta</h3>
+    <p class="muted">Sale en la portada y en Rutas al momento. Si cambias el día, la lista de apuntados empieza de cero.</p>
+    <label>Nombre<input name="title" maxlength="60" value="${esc(p.title || '')}"></label>
+    <label>Día<input name="date" type="date" value="${esc(p.date || '')}"></label>
+    <label>Hora de salida (déjala vacía si no se sabe)<input name="hora" type="time" value="${esc(p.hora || '')}"></label>
+    <label>Punto de salida<input name="lugar" maxlength="100" value="${esc(p.lugar || '')}" placeholder="Gasolinera de El Higuerón"></label>
+    <label>Provincia<select name="prov">${[...document.querySelectorAll('#mkProv option')].map(o => `<option${o.value === p.prov ? ' selected' : ''}>${esc(o.value)}</option>`).join('')}</select></label>
+    <label>Nota (opcional)<input name="nota" maxlength="200" value="${esc(p.nota || '')}" placeholder="Unos 60 km. Traed bocadillo."></label>
+    <div id="admRutaMsg" role="status"></div>
+    <div class="row"><button class="btn" type="submit">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button></div></form>`);
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'admRuta') return; e.preventDefault(); const f = e.target.elements;
+  if (!f.title.value.trim() || !f.date.value) { say($('#admRutaMsg'), 'err', 'Pon al menos el nombre y el día.'); return; }
+  const o = {}; ['title', 'date', 'hora', 'lugar', 'prov', 'nota'].forEach(k => o[k] = f[k].value.trim());
+  BORR = BORR || { textos: {}, imagenes: {} }; BORR.textos['ruta-proxima'] = JSON.stringify(o);
+  await guardaCfg(e.target.querySelector('button[type=submit]'));
+});
 async function dlgPedidos(){
   showDlg('<h3>Pedidos de la tienda</h3><p class="muted">Cargando…</p>');
   try { await window.C49_pedidosAdmin($('#dlgBody'));
@@ -446,6 +474,7 @@ function paintChats(){
   nav.hidden = !SES;
   const sin = CHATS.reduce((t, c) => t + (c.conv === msgOpen && document.querySelector('#v-mensajes.on') ? 0 : c.sinLeer), 0);
   n.hidden = !sin; n.textContent = sin > 9 ? '9+' : sin;
+  const mn = $('#menuN'); if (mn) { mn.hidden = !sin; mn.textContent = n.textContent; }
   if (document.querySelector('#v-mensajes.on')) renderMsgs();
 }
 function renderMsgs(){
@@ -533,8 +562,8 @@ document.addEventListener('submit', async e => {
     say(m, 'err', errTxt(err) || 'No se ha podido publicar. Prueba otra vez en un rato.'); b.disabled = false; b.textContent = 'Publicar comentario';
   }
 });
-document.addEventListener('click', e => { const f = e.target.closest('#mkFilt button'); if (!f) return;
-  mkFilter = f.dataset.f; document.querySelectorAll('#mkFilt button').forEach(x => x.setAttribute('aria-pressed', x === f)); renderAds(); });
+document.addEventListener('click', e => { const f = e.target.closest('#mkFilt button[data-f]'); if (!f) return;
+  mkFilter = f.dataset.f; document.querySelectorAll('#mkFilt button[data-f]').forEach(x => x.setAttribute('aria-pressed', x === f)); renderAds(); });
 $('#mkForm')?.addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#mkMsg'), b = e.target.querySelector('button[type=submit]');
   const d = { tipo:'anuncio', token: SES?.token || '', tipoAnuncio: $('#mkType').value, titulo: $('#mkTitle').value.trim(), modelo: $('#mkModel').value.trim(),
@@ -562,6 +591,7 @@ const SKEY = 'c49_sesion';
 let SES = null; try { SES = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch {}
 function setSes(x){ SES = x; pintaAdmin(); if (!x) { MIS = []; paintMis(); MIST = null; paintMisTemas(); CHATS = []; paintChats(); } else if (!CHATS.length) loadChats(); if (x) localStorage.setItem(SKEY, JSON.stringify(x)); else localStorage.removeItem(SKEY); paintSes(); }
 function paintSes(){
+  document.body.classList.toggle('con-sesion', !!SES);
   const n = $('#navCuenta'); if (n) n.textContent = SES ? SES.nombre.split(' ')[0] : 'Entrar';
   if ($('#acOut')) { $('#acOut').hidden = !!SES; $('#acIn').hidden = !SES; }
   if (SES) { $('#acName').textContent = SES.nombre; $('#acEmail').textContent = SES.email; }
@@ -761,6 +791,25 @@ document.addEventListener('click', e => {
 });
 { const [v, id] = location.hash.slice(1).split('/'); if (v === 'mecanica' && id) foOpen = id; if (v === 'mercadillo' && id) mkOpen = id; if (v === 'mensajes') msgOpen = id || null; }
 paintSes(); pintaAdmin(); cargaCfg(); renderForo(); loadForo(); loadMe();
+
+// En ruta: aviso de avería y calculadora de mezcla
+$('#sosForm')?.addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('#sosMsg'), b = e.target.querySelector('button[type=submit]'), t = b.textContent;
+  const que = $('#sosQue').value, moto = $('#sosMoto').value.trim(), donde = $('#sosDonde').value.trim();
+  b.disabled = true; b.textContent = 'Buscando tu ubicación…'; m.innerHTML = '';
+  const pos = await new Promise(ok => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok(p.coords), () => ok(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }) : ok(null));
+  b.disabled = false; b.textContent = t;
+  if (!pos && !donde) { say(m, 'err', 'No hemos podido saber dónde estás. Activa la ubicación del móvil o escribe el sitio en «Dónde estás».'); $('#sosDonde').focus(); return; }
+  const txt = ['*Me he quedado tirado y necesito ayuda*', `Avería: ${que}`, moto && `Moto: ${moto}`, donde && `Sitio: ${donde}`,
+    pos && `Ubicación: https://www.google.com/maps?q=${pos.latitude.toFixed(5)},${pos.longitude.toFixed(5)}`].filter(Boolean).join('\n');
+  say(m, 'ok', `${pos ? 'Ubicación lista.' : 'No tenemos tu ubicación exacta, va solo el sitio que has escrito.'} Todavía no se ha enviado nada: abre WhatsApp y elige el grupo.<br><a class="btn" style="margin-top:10px" href="${wa(txt)}" target="_blank" rel="noopener">Mandar por WhatsApp</a>`);
+});
+(() => {
+  const f = $('#mezForm'), r = $('#mezRes'); if (!f) return;
+  const calc = () => { const l = parseFloat($('#mezL').value.replace(',', '.')), p = +f.elements.mezP.value;
+    r.innerHTML = l > 0 && l <= 100 ? `<b>${Math.round(l * p * 10).toLocaleString('es-ES')} ml</b> de aceite para ${l.toLocaleString('es-ES')} ${l === 1 ? 'litro' : 'litros'} de gasolina` : 'Pon los litros, por ejemplo 3 o 2,5.'; };
+  f.addEventListener('input', calc); f.addEventListener('submit', e => e.preventDefault()); calc();
+})();
 })();
 
 // Menú en móvil

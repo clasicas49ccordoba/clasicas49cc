@@ -4,19 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clásicas 49cc Andalucía</title>
-<link rel="icon" href="logo-andalucia.png">
+<link rel="icon" href="img/icono-192.png">
+<link rel="apple-touch-icon" href="img/icono-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141414">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clásicas 49cc Andalucía">
+<meta property="og:title" content="Clásicas 49cc Andalucía">
+<meta property="og:description" content="Rutas, mecánica y mercadillo de ciclomotores clásicos en Andalucía. Vespinos, Derbis, Puchs y otras 49cc de toda la vida.">
+<meta property="og:url" content="https://clasicas49ccordoba.github.io/clasicas49cc/">
+<meta property="og:image" content="https://clasicas49ccordoba.github.io/clasicas49cc/img/compartir.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Comunidad de ciclomotores clásicos de 49cc en Andalucía. Rutas, mecánica y mercadillo. Empezamos en Córdoba.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="tienda-editor.css">
 </head>
 <body>
+<a class="salta" href="#contenido" data-goto="contenido">Ir al contenido</a>
 <div class="demo" id="demo">Pagos en modo de prueba: todavía no se cobra nada.</div>
 <header>
   <div class="wrap bar">
-    <a class="brand" href="#inicio"><img data-img="logo" src="logo-andalucia.png" alt="">Clásicas 49cc Andalucía</a>
-    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav"><span aria-hidden="true">☰</span> Menú</button>
+    <a class="brand" href="#inicio"><img data-img="logo" src="img/logo-256.webp" alt="">Clásicas 49cc Andalucía</a>
+    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav"><span aria-hidden="true">☰</span> Menú<span class="nbadge" id="menuN" hidden></span></button>
     <nav aria-label="Principal" id="mainNav">
       <a href="#inicio">Inicio</a>
       <a href="#rutas">Rutas</a>
@@ -25,8 +38,9 @@
       <a href="#mercadillo">Mercadillo</a>
       <a href="#mecanica">Mecánica</a>
       <a href="taller/">Taller 3D</a>
-            <a href="#unete">Únete</a>
-      <a href="#mensajes" id="navMsg" hidden aria-label="Mensajes"><span class="nm-ico" aria-hidden="true">✉️</span><span class="nm-t">Mensajes</span><span class="nbadge" id="msgN" hidden></span></a>
+      <a href="#en-ruta">En ruta</a>
+      <a href="#unete">Únete</a>
+      <a href="#mensajes" id="navMsg" hidden ><span class="nm-ico" aria-hidden="true">✉️</span><span class="nm-t">Mensajes</span><span class="nbadge" id="msgN" hidden></span></a>
       <a href="#cuenta" id="navCuenta" class="nav-acct">Entrar</a>
       <a href="#carrito" class="shop-only nav-cart" aria-label="Carrito">🛒<span class="nbadge" id="cartN">0</span></a>
     </nav>
@@ -34,12 +48,12 @@
   <div class="flag" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </header>
 
-<main>
+<main id="contenido">
 <section class="view" id="v-inicio" style="padding:0">
  <div class="hm-photo">
-  <img data-img="portada" src="img/portada.jpg" alt="Vespinos aparcados en fila en una ruta por la sierra">
+  <img data-img="portada" src="img/portada.webp" fetchpriority="high" alt="Vespinos aparcados en fila en una ruta por la sierra">
   <div class="wrap hm-photo-in">
-   <img data-img="logo" class="hm-logo" src="logo-andalucia.png" alt="Escudo de Clásicas 49cc Andalucía">
+   <img data-img="logo" class="hm-logo" src="img/logo-256.webp" alt="Escudo de Clásicas 49cc Andalucía">
    <h1 data-edit="inicio-1">Clásicas 49cc<small>Andalucía</small></h1>
    <p data-edit="inicio-2">Somos un grupo de amigos con Vespinos, Derbis, Puchs y otras 49cc de toda la vida. Quedamos para salir de ruta, nos ayudamos con la mecánica y nos pasamos piezas.</p>
    <div class="row"><a data-edit="inicio-3" class="btn hm-y" href="#unete">Quiero entrar</a><a data-edit="inicio-4" class="btn hm-line" href="#rutas">Las rutas</a></div>
@@ -50,24 +64,29 @@
  <div class="wrap hm-body">
   <div class="hm-next" id="nextRoute"></div>
 
-  <div class="hm-split">
+  <div class="hm-head"><h2 data-edit="inicio-5" class="hm-h">Últimas salidas</h2><a href="#rutas">Ver todas</a></div>
+  <div class="hm-fotos" id="homeRoutes"></div>
+
+  <div class="hm-join">
    <div>
-    <div class="hm-head"><h2 data-edit="inicio-5" class="hm-h">Últimas salidas</h2><a href="#rutas">Ver todas</a></div>
-    <div class="hm-routes" id="homeRoutes"></div>
-   </div>
-   <aside class="hm-join">
     <h2 data-edit="inicio-6">¿Tienes una clásica?</h2>
     <p data-edit="inicio-7">Da igual que esté impecable o a medio restaurar. Lee el reglamento, rellena tus datos y preséntate en el grupo con una foto de tu moto.</p>
-    <div class="row"><a data-edit="inicio-8" class="btn hm-y" href="#unete">Entrar en el grupo</a><a data-edit="inicio-9" class="btn hm-line" href="#reglamento">Reglamento</a></div>
-   </aside>
+   </div>
+   <div class="row"><a data-edit="inicio-8" class="btn hm-y" href="#unete">Entrar en el grupo</a><a data-edit="inicio-9" class="btn hm-line" href="#reglamento">Reglamento</a></div>
   </div>
 
   <div class="hm-more">
-   <a href="#mercadillo"><img src="img/ejemplo/xe.jpg" alt="" loading="lazy"><b>Mercadillo</b><span>Motos, piezas y recambios entre nosotros.</span></a>
-   <a href="#mecanica"><img src="img/ejemplo/motor.jpg" alt="" loading="lazy"><b>Mecánica</b><span>Averías, trucos y dudas. Pregunta y responde.</span></a>
-   <a href="taller/"><img src="img/ejemplo/frontal.jpg" alt="" loading="lazy"><b>Taller 3D</b><span>Despieces, referencias y pares de apriete por modelo.</span></a>
-   <a href="#reglamento"><img src="img/rutas/r0301_2.jpg" alt="" loading="lazy"><b>Reglamento</b><span>Cómo rodamos y qué esperamos de cada uno.</span></a>
+   <a href="#mercadillo"><img src="img/mini/xe.webp" alt="" loading="lazy"><b>Mercadillo</b><span>Motos, piezas y recambios entre nosotros.</span></a>
+   <a href="#mecanica"><img src="img/mini/motor.webp" alt="" loading="lazy"><b>Mecánica</b><span>Averías, trucos y dudas. Pregunta y responde.</span></a>
+   <a href="taller/"><img src="img/mini/frontal.webp" alt="" loading="lazy"><b>Taller 3D</b><span>Despieces, referencias y pares de apriete por modelo.</span></a>
+   <a href="#reglamento"><img src="img/mini/r0301_2.webp" alt="" loading="lazy"><b>Reglamento</b><span>Cómo rodamos y qué esperamos de cada uno.</span></a>
   </div>
+
+  <a class="hm-tirado" href="#en-ruta">
+   <b>¿Te has quedado tirado?</b>
+   <span>Manda tu ubicación al grupo con un toque. Y si vas a repostar, calcula el aceite de la mezcla.</span>
+   <span class="btn hm-y">Abrir «En ruta»</span>
+  </a>
 
   <div class="hm-shop shop-only">
    <div>
@@ -79,32 +98,28 @@
    <div class="hm-shop-imgs" id="homeShop"></div>
   </div>
 
-  <a class="ig-strip" href="https://www.instagram.com/clasicas49ccordoba" target="_blank" rel="noopener">
-   <span class="ig-pics" aria-hidden="true"><img src="img/rutas/r0315_1.jpg" alt="" loading="lazy"><img src="img/rutas/r0301_1.jpg" alt="" loading="lazy"><img src="img/rutas/r0222_2.jpg" alt="" loading="lazy"><img src="img/rutas/r0301_3.jpg" alt="" loading="lazy"><img src="img/rutas/r0222_1.jpg" alt="" loading="lazy"></span>
-   <span class="ig-txt"><b data-edit="inicio-ig">Lo que pasa en cada ruta, en Instagram</b><span>@clasicas49ccordoba · fotos, vídeos y avisos de las próximas salidas</span></span>
-   <span class="btn hm-y">Ver Instagram</span>
-  </a>
+  <div class="ig-strip">
+   <span class="ig-pics" aria-hidden="true"><img src="img/mini/r0315_1.webp" alt="" loading="lazy"><img src="img/mini/r0301_1.webp" alt="" loading="lazy"><img src="img/mini/r0222_2.webp" alt="" loading="lazy"><img src="img/mini/r0301_3.webp" alt="" loading="lazy"><img src="img/mini/r0222_1.webp" alt="" loading="lazy"></span>
+   <div class="ig-txt"><b data-edit="inicio-ig">Lo que pasa en cada ruta, en Instagram</b><span>@clasicas49ccordoba · fotos, vídeos y avisos de las próximas salidas</span></div>
+   <div class="row"><a class="btn hm-y" href="https://www.instagram.com/clasicas49ccordoba" target="_blank" rel="noopener">Ver Instagram</a><a data-edit="inicio-17" class="btn hm-line" href="#subir">Sube tus fotos</a></div>
+  </div>
 
   <div class="hm-head"><h2 data-edit="inicio-13" class="hm-h">Provincias</h2><a href="#provincias">¿Coordinas la tuya?</a></div>
   <div class="hm-provs" id="homeProvs"></div>
-
-  <div class="hm-social">
-   <p data-edit="inicio-14">Etiquétanos en tus salidas</p>
-   <div class="row"><a data-edit="inicio-15" class="btn hm-line" href="https://www.instagram.com/clasicas49ccordoba" target="_blank" rel="noopener">Instagram</a><a data-edit="inicio-16" class="btn hm-line" href="https://www.facebook.com/share/184LdV3WYb/" target="_blank" rel="noopener">Facebook</a><a data-edit="inicio-17" class="btn hm-y" href="#subir">Sube tus fotos</a></div>
-  </div>
  </div>
 </section>
 
 <section class="view" id="v-rutas">
   <div class="wrap">
-    <div class="h-row"><h2 data-edit="rutas-1">Rutas</h2><button type="button" class="help-btn" data-help="rutas" aria-label="¿Cómo funciona?"><span aria-hidden="true">?</span> ¿Cómo funciona?</button></div>
+    <div class="h-row"><h1 class="pg-h" data-edit="rutas-1">Rutas</h1><button type="button" class="help-btn" data-help="rutas" aria-label="¿Cómo funciona?"><span aria-hidden="true">?</span> ¿Cómo funciona?</button></div>
     <div class="filters" id="provFilter" role="group" aria-label="Filtrar por provincia"></div>
     <p class="route" id="rtNone" hidden></p>
     <div class="rt-next" id="apuntarse">
-      <div>
+      <div id="rtBox">
         <span class="rt-kicker">Próxima salida</span>
         <h3 id="rtTitle"></h3>
         <p id="rtWhen" class="muted"></p>
+        <p id="rtExtra"></p>
         <div class="acc-gate" data-gate="rtForm" hidden><p>Para apuntarte a una ruta tienes que entrar con tu cuenta.</p><a class="btn" href="#cuenta" data-volver>Entrar o crear cuenta</a><span class="muted">Es gratis y tardas un minuto.</span></div>
         <form id="rtForm" class="rt-form" novalidate>
           <p class="acc-who muted"></p>
@@ -127,10 +142,41 @@
   </div>
 </section>
 
+<section class="view" id="v-en-ruta">
+  <div class="wrap">
+    <h1 class="pg-h" data-edit="enruta-1">En ruta</h1>
+    <p data-edit="enruta-2">Dos cosas para tener a mano cuando sales con la moto.</p>
+    <div class="er-grid">
+      <div class="er-box er-sos">
+        <h2 data-edit="enruta-3">Me he quedado tirado</h2>
+        <p data-edit="enruta-4">Ponte en un sitio seguro, fuera de la calzada y con el chaleco. Después avisa al grupo.</p>
+        <form id="sosForm" novalidate>
+          <label>Qué le pasa<select id="sosQue"><option>No arranca</option><option>Se ha parado en marcha</option><option>He pinchado</option><option>Me he quedado sin gasolina</option><option>Se ha roto un cable o la correa</option><option>Otra cosa</option></select></label>
+          <label>Tu moto<input id="sosMoto" maxlength="60" placeholder="Vespino AL"></label>
+          <label>Dónde estás, si lo sabes (opcional)<input id="sosDonde" maxlength="120" placeholder="Carretera de Trassierra, pasado el restaurante"></label>
+          <button class="btn" type="submit">Preparar aviso con mi ubicación</button>
+          <div id="sosMsg" role="status"></div>
+        </form>
+        <p class="er-112">Si hay heridos o peligro, llama primero al <a href="tel:112">112</a>.</p>
+      </div>
+      <div class="er-box">
+        <h2 data-edit="enruta-5">Calculadora de mezcla</h2>
+        <p data-edit="enruta-6">Cuánto aceite de dos tiempos echar según los litros de gasolina.</p>
+        <form id="mezForm" novalidate>
+          <label>Litros de gasolina<input id="mezL" type="text" inputmode="decimal" maxlength="5" value="3"></label>
+          <fieldset class="er-pct"><legend>Porcentaje de aceite</legend><label><input type="radio" name="mezP" value="2" checked><span>2 %</span></label><label><input type="radio" name="mezP" value="3"><span>3 %</span></label><label><input type="radio" name="mezP" value="4"><span>4 %</span></label><label><input type="radio" name="mezP" value="5"><span>5 %</span></label></fieldset>
+        </form>
+        <p class="er-res" id="mezRes" aria-live="polite"></p>
+        <p class="muted">Usa el porcentaje que indique el manual de tu moto y el envase del aceite. Si tu moto lleva engrase separado, no hagas mezcla en el depósito.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="view" id="v-subir">
   <div class="wrap two">
     <div>
-      <h2 data-edit="subir-1">Sube tus fotos y vídeos</h2>
+      <h1 class="pg-h" data-edit="subir-1">Sube tus fotos y vídeos</h1>
       <p data-edit="subir-2">Elige la ruta, añade tus fotos y pon tu nombre o tu @ de Instagram. Se comparten en el grupo <b>Fotos y vídeos</b> de la comunidad de WhatsApp, y las mejores salen aquí y en nuestras redes.</p>
       <ol class="steps">
         <li data-edit="subir-3"><span>En el móvil, tus fotos se envían directamente a WhatsApp.</span></li>
@@ -154,7 +200,7 @@
     <div class="wrap rg-hero-in">
       <div>
         <span class="pill y">Reglamento oficial · Clásicas 49cc Andalucía</span>
-        <h2 data-edit="reglamento-1">Las normas de la casa</h2>
+        <h1 class="pg-h" data-edit="reglamento-1">Las normas de la casa</h1>
         <p data-edit="reglamento-2">Pocas, claras y pensadas para que todos volvamos a casa con la moto entera y ganas de la siguiente ruta. Léelo antes de tu primera salida.</p>
         <div class="row">
           <a data-edit="reglamento-3" class="btn alt" href="https://drive.google.com/file/d/1lNcPzoRwDvsbsbOQhoLkInWaqVwS0_XU/view" target="_blank" rel="noopener">Descargar el PDF ↗</a>
@@ -192,7 +238,7 @@
           <li data-edit="reglamento-13">Tener la moto o estar restaurándola de verdad.</li>
           <li data-edit="reglamento-14">Compartir los valores de respeto, compañerismo y pasión por los clásicos.</li>
           <li data-edit="reglamento-15">Cumplir las normas en rutas y eventos, y portarse con responsabilidad dentro y fuera del club.</li>
-          <li data-edit="reglamento-16" class="new">Para salir de ruta, la moto tiene que llevar el seguro en vigor y la documentación en regla.</li>
+          <li data-edit="reglamento-16">Para salir de ruta, la moto tiene que llevar el seguro en vigor y la documentación en regla.</li>
         </ol>
       </article>
 
@@ -213,9 +259,9 @@
             <li data-edit="reglamento-22">Cada uno responde del estado mecánico de su moto antes de la ruta.</li>
             <li data-edit="reglamento-23">Si hay una avería, el grupo ayuda en lo que pueda.</li>
             <li data-edit="reglamento-24">Se recomiendan intercomunicadores para ir mejor comunicados.</li>
-            <li data-edit="reglamento-25" class="new"><strong>Alcohol cero</strong> antes y durante la ruta.</li>
-            <li data-edit="reglamento-26" class="new">Puntualidad en el punto de encuentro, con el depósito lleno y la mezcla hecha.</li>
-            <li data-edit="reglamento-27" class="new">Si el grupo se parte, se espera en el siguiente cruce o parada.</li>
+            <li data-edit="reglamento-25"><strong>Alcohol cero</strong> antes y durante la ruta.</li>
+            <li data-edit="reglamento-26">Puntualidad en el punto de encuentro, con el depósito lleno y la mezcla hecha.</li>
+            <li data-edit="reglamento-27">Si el grupo se parte, se espera en el siguiente cruce o parada.</li>
           </ol>
         </div>
       </article>
@@ -244,9 +290,9 @@
           <li data-edit="reglamento-37">Nada de faltas de respeto, discusiones graves ni actitudes conflictivas.</li>
           <li data-edit="reglamento-38">Club inclusivo: todas las marcas y cilindradas clásicas son bienvenidas.</li>
           <li data-edit="reglamento-39">Las decisiones importantes se pueden consultar con los miembros activos.</li>
-          <li data-edit="reglamento-40" class="new">En WhatsApp, cada tema en su grupo: mercadillo, mecánica o tu provincia.</li>
-          <li data-edit="reglamento-41" class="new">Fotos con respeto: si alguien no quiere salir, no se publica.</li>
-          <li data-edit="reglamento-42" class="new">En el mercadillo, precios justos y piezas descritas con honestidad.</li>
+          <li data-edit="reglamento-40">En WhatsApp, cada tema en su grupo: mercadillo, mecánica o tu provincia.</li>
+          <li data-edit="reglamento-41">Fotos con respeto: si alguien no quiere salir, no se publica.</li>
+          <li data-edit="reglamento-42">En el mercadillo, precios justos y piezas descritas con honestidad.</li>
         </ol>
       </article>
 
@@ -260,20 +306,20 @@
       </article>
 
       <article class="rg-card rg-wide" id="rg-web" style="--c:var(--g)">
-        <header><b>5b</b><h3>En la web: Mecánica, Mercadillo y fotos</h3></header>
+        <header><b>@</b><h3>En la web: Mecánica, Mercadillo y fotos</h3></header>
         <ol>
-          <li data-edit="reglamento-46" class="new">Para publicar, responder, comentar o apuntarte a rutas necesitas una cuenta con tu nombre o apodo. Eres responsable de lo que publicas.</li>
-          <li data-edit="reglamento-47" class="new">Solo fotos de motos, piezas, rutas y quedadas. Nada de desnudos, violencia, fotos de otras personas sin su permiso ni capturas con datos personales.</li>
-          <li data-edit="reglamento-48" class="new">Prohibido vender o buscar cosas ilegales: drogas, armas, motos o piezas robadas, bastidores manipulados o papeles falsos.</li>
-          <li data-edit="reglamento-49" class="new">Nada de insultos, acoso, comentarios racistas u ofensivos, ni publicidad o spam.</li>
-          <li data-edit="reglamento-50" class="new">En el Mercadillo, describe con honestidad lo que vendes y no pidas pagos por adelantado a desconocidos.</li>
-          <li data-edit="reglamento-51" class="new">La web revisa automáticamente los textos y las fotos antes de publicarlos y bloquea lo que no cumple estas normas.</li>
-          <li data-edit="reglamento-52" class="new">Si ves algo que no debería estar, pulsa <b>⚑ Denunciar</b>. Lo revisamos, y si lo denuncian tres personas se oculta solo mientras tanto.</li>
-          <li data-edit="reglamento-53" class="new">Lo que incumpla estas normas se borra, y quien lo publique puede perder su cuenta según el apartado 6.</li>
+          <li data-edit="reglamento-46">Para publicar, responder, comentar o apuntarte a rutas necesitas una cuenta con tu nombre o apodo. Eres responsable de lo que publicas.</li>
+          <li data-edit="reglamento-47">Solo fotos de motos, piezas, rutas y quedadas. Nada de desnudos, violencia, fotos de otras personas sin su permiso ni capturas con datos personales.</li>
+          <li data-edit="reglamento-48">Prohibido vender o buscar cosas ilegales: drogas, armas, motos o piezas robadas, bastidores manipulados o papeles falsos.</li>
+          <li data-edit="reglamento-49">Nada de insultos, acoso, comentarios racistas u ofensivos, ni publicidad o spam.</li>
+          <li data-edit="reglamento-50">En el Mercadillo, describe con honestidad lo que vendes y no pidas pagos por adelantado a desconocidos.</li>
+          <li data-edit="reglamento-51">La web revisa automáticamente los textos y las fotos antes de publicarlos y bloquea lo que no cumple estas normas.</li>
+          <li data-edit="reglamento-52">Si ves algo que no debería estar, pulsa <b>⚑ Denunciar</b>. Lo revisamos, y si lo denuncian tres personas se oculta solo mientras tanto.</li>
+          <li data-edit="reglamento-53">Lo que incumpla estas normas se borra, y quien lo publique puede perder su cuenta según el apartado 6.</li>
         </ol>
       </article>
 
-      <article class="rg-card rg-wide" id="rg-6" style="--c:var(--k)">
+      <article class="rg-card rg-wide" id="rg-6" style="--c:light-dark(#141414,#5a5a5a)">
         <header><b>6</b><h3>Si no se cumplen las normas</h3></header>
         <p data-edit="reglamento-54">Según lo grave o lo repetido que sea el incumplimiento:</p>
         <div class="rg-steps">
@@ -314,7 +360,7 @@
 
 <section class="view" id="v-tienda">
   <div class="wrap">
-    <h2 data-edit="tienda-1">Tienda</h2>
+    <h1 class="pg-h" data-edit="tienda-1">Tienda</h1>
     <p data-edit="tienda-2">Merch oficial con los diseños de nuestras motos. Se fabrica bajo pedido y te llega a casa en 5 a 8 días (envío 6,90 €). Pagas de forma segura con PayPal o con tarjeta.</p>
     <div class="row" style="margin-bottom:24px"><span class="pill r">Colección de invierno disponible</span><span class="pill">Envío a toda España</span></div>
     <h3 class="shopH" id="disenadorT">Diseña tu prenda</h3>
@@ -330,14 +376,14 @@
 
 <section class="view" id="v-carrito">
   <div class="wrap">
-    <h2 data-edit="carrito-1">Tu carrito</h2>
+    <h1 class="pg-h" data-edit="carrito-1">Tu carrito</h1>
     <div id="cartBox"></div>
   </div>
 </section>
 
 <section class="view" id="v-provincias">
   <div class="wrap">
-    <h2 data-edit="provincias-1">Provincias</h2>
+    <h1 class="pg-h" data-edit="provincias-1">Provincias</h1>
     <p data-edit="provincias-2">Cada provincia tiene su propio grupo de WhatsApp y sus rutas. De momento rodamos en Córdoba, pero la idea es llegar a toda Andalucía.</p>
     <div class="prov" id="provList"></div>
   </div>
@@ -346,7 +392,7 @@
 <section class="view" id="v-unete">
   <div class="wrap two">
     <div>
-      <div class="h-row"><h2 data-edit="unete-1">Únete a Clásicas 49cc Andalucía</h2><button type="button" class="help-btn" data-help="unete" aria-label="¿Cómo funciona?"><span aria-hidden="true">?</span> ¿Cómo funciona?</button></div>
+      <div class="h-row"><h1 class="pg-h" data-edit="unete-1">Únete a Clásicas 49cc Andalucía</h1><button type="button" class="help-btn" data-help="unete" aria-label="¿Cómo funciona?"><span aria-hidden="true">?</span> ¿Cómo funciona?</button></div>
       <p data-edit="unete-2">Rellena esto y entra directamente en la comunidad de WhatsApp. Antes de escribir, preséntate con una foto de tu moto.</p>
       <p data-edit="unete-3">Dentro tienes los grupos de mercadillo, mecánica y el de tu provincia.</p>
       <a class="ig-band sm" href="https://www.instagram.com/clasicas49ccordoba" target="_blank" rel="noopener"><span class="ig-ico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg></span><span class="ig-txt"><b>Y síguenos en Instagram</b><span>@clasicas49ccordoba</span></span><span class="ig-btn">Seguir</span></a>
@@ -365,7 +411,7 @@
 
 <section class="view" id="v-mensajes">
   <div class="wrap">
-    <div class="h-row"><h2 data-edit="mensajes-1">Mensajes</h2><button type="button" class="help-btn" data-help="mensajes" aria-label="¿Cómo funciona?"><span aria-hidden="true">?</span> ¿Cómo funciona?</button></div>
+    <div class="h-row"><h1 class="pg-h" data-edit="mensajes-1">Mensajes</h1><button type="button" class="help-btn" data-help="mensajes" aria-label="¿Cómo funciona?"><span aria-hidden="true">?</span> ¿Cómo funciona?</button></div>
     <p data-edit="mensajes-2">Conversaciones privadas sobre anuncios del Mercadillo. Solo las veis tú y la otra persona.</p>
     <div class="acc-gate" data-gate="msgApp" hidden><p>Para ver tus mensajes tienes que entrar con tu cuenta.</p><a class="btn" href="#cuenta" data-volver>Entrar o crear cuenta</a></div>
     <div id="msgApp" class="msg-app">
@@ -378,7 +424,7 @@
 <section class="view" id="v-cuenta">
   <div class="wrap">
     <div id="acOut">
-      <div class="h-row"><h2 data-edit="cuenta-1">Tu cuenta</h2><button type="button" class="help-btn" data-help="cuenta" aria-label="¿Cómo funciona?"><span aria-hidden="true">?</span> ¿Cómo funciona?</button></div>
+      <div class="h-row"><h1 class="pg-h" data-edit="cuenta-1">Tu cuenta</h1><button type="button" class="help-btn" data-help="cuenta" aria-label="¿Cómo funciona?"><span aria-hidden="true">?</span> ¿Cómo funciona?</button></div>
       <p data-edit="cuenta-2">Con una cuenta puedes apuntarte a las rutas, poner anuncios en el Mercadillo, preguntar en Mecánica, hablar por mensajes y guardar tus motos en el Taller 3D. Es gratis y tardas un minuto.</p>
       <div class="two ac-forms">
         <form id="inForm" class="ac-box" novalidate>
@@ -401,7 +447,7 @@
       </div>
     </div>
     <div id="acIn" hidden>
-      <h2>Hola, <span id="acName"></span></h2>
+      <h1 class="pg-h">Hola, <span id="acName"></span></h1>
       <p class="muted" id="acEmail"></p>
       <div class="two">
         <div class="ac-box">
@@ -438,7 +484,7 @@
 
 <section class="view" id="v-mecanica">
   <div class="wrap">
-    <div class="h-row"><h2 data-edit="mecanica-1">Mecánica</h2><button type="button" class="help-btn" data-help="mecanica" aria-label="¿Cómo funciona?"><span aria-hidden="true">?</span> ¿Cómo funciona?</button></div>
+    <div class="h-row"><h1 class="pg-h" data-edit="mecanica-1">Mecánica</h1><button type="button" class="help-btn" data-help="mecanica" aria-label="¿Cómo funciona?"><span aria-hidden="true">?</span> ¿Cómo funciona?</button></div>
     <p data-edit="mecanica-2">Cuenta una avería, comparte un truco o un dato curioso, o pregunta lo que no sepas. Cualquiera puede responder, y se pueden subir fotos.</p>
     <div class="fo-tools">
       <div class="filters" id="foFilt" role="group" aria-label="Filtrar temas"><button type="button" data-f="" aria-pressed="true">Todo</button><button type="button" data-f="Problema" aria-pressed="false">Problemas</button><button type="button" data-f="Pregunta" aria-pressed="false">Preguntas</button><button type="button" data-f="Truco útil" aria-pressed="false">Trucos</button><button type="button" data-f="Dato curioso" aria-pressed="false">Datos curiosos</button></div>
@@ -471,12 +517,12 @@
 
 <section class="view" id="v-mercadillo">
   <div class="wrap">
-    <div class="h-row"><h2 data-edit="mercadillo-1">Mercadillo</h2><button type="button" class="help-btn" data-help="mercadillo" aria-label="¿Cómo funciona?"><span aria-hidden="true">?</span> ¿Cómo funciona?</button></div>
+    <div class="h-row"><h1 class="pg-h" data-edit="mercadillo-1">Mercadillo</h1><button type="button" class="help-btn" data-help="mercadillo" aria-label="¿Cómo funciona?"><span aria-hidden="true">?</span> ¿Cómo funciona?</button></div>
     <p data-edit="mercadillo-2">Motos, piezas y recambios entre nosotros. Cada anuncio sale aquí y también lo puedes mandar al grupo de Mercadillo de WhatsApp. Para comprar, habla directamente con quien lo publica.</p>
-    <div class="filters" id="mkFilt" role="group" aria-label="Filtrar anuncios"><button type="button" data-f="Todo" aria-pressed="true">Todo</button><button type="button" data-f="Vendo moto" aria-pressed="false">Motos</button><button type="button" data-f="Vendo pieza" aria-pressed="false">Piezas</button><button type="button" data-f="Busco" aria-pressed="false">Se busca</button><select id="mkProvF" aria-label="Provincia" class="mk-provf"><option value="">Toda Andalucía</option></select></div>
+    <div class="filters" id="mkFilt" role="group" aria-label="Filtrar anuncios"><button type="button" data-f="Todo" aria-pressed="true">Todo</button><button type="button" data-f="Vendo moto" aria-pressed="false">Motos</button><button type="button" data-f="Vendo pieza" aria-pressed="false">Piezas</button><button type="button" data-f="Busco" aria-pressed="false">Se busca</button><select id="mkProvF" aria-label="Provincia" class="mk-provf"><option value="">Toda Andalucía</option></select><button type="button" class="btn mk-poner" data-goto="mkNew">Poner un anuncio</button></div>
     <div class="ads" id="mkList"></div>
     <div class="fo-tema" id="mkAd" hidden></div>
-    <div class="two" style="margin-top:40px">
+    <div class="two" id="mkNew" style="margin-top:40px">
       <div>
         <h3 data-edit="mercadillo-3">Pon tu anuncio</h3>
         <p data-edit="mercadillo-4">Sale en esta página al momento. Después te abrimos WhatsApp con el anuncio escrito para que lo mandes al grupo de Mercadillo.</p>
@@ -531,8 +577,8 @@
 
 <footer class="site">
   <div class="wrap ft">
-    <div class="ft-id"><img src="logo-andalucia.png" alt="" width="64" height="64"><div><b>Clásicas 49cc Andalucía</b><span>Los clásicos no se abandonan. Se restauran. Se cuidan. Se conducen.</span></div></div>
-    <div class="ft-links"><a href="#rutas">Rutas</a><a href="#mercadillo">Mercadillo</a><a href="#mecanica">Mecánica</a><a href="taller/">Taller 3D</a><a href="#reglamento">Reglamento</a><a href="#unete">Únete</a></div>
+    <div class="ft-id"><img src="img/logo-256.webp" alt="" width="64" height="64"><div><b>Clásicas 49cc Andalucía</b><span>Los clásicos no se abandonan. Se restauran. Se cuidan. Se conducen.</span></div></div>
+    <div class="ft-links"><a href="#rutas">Rutas</a><a href="#mercadillo">Mercadillo</a><a href="#mecanica">Mecánica</a><a href="taller/">Taller 3D</a><a href="#reglamento">Reglamento</a><a href="#en-ruta">En ruta</a><a href="#unete">Únete</a></div>
     <div class="ft-links"><a href="https://www.instagram.com/clasicas49ccordoba" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/share/184LdV3WYb/" target="_blank" rel="noopener">Facebook</a><a href="mailto:clasicas49ccordoba@gmail.com">clasicas49ccordoba@gmail.com</a></div>
   </div>
   <div class="flag" aria-hidden="true"></div>
