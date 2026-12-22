@@ -609,3 +609,10 @@ nav a{white-space:nowrap}
 body.con-sesion #mainNav a[href="#unete"]{display:none!important}
 @media(min-width:1241px){nav a{font-size:16px;padding-inline:9px}.brand{font-size:20px}}
 .adm-bar{width:max-content}
+
+/* Recorrido de la próxima salida */
+.rt-rec{margin:6px 0 14px;padding-left:0;list-style:none;counter-reset:r;columns:2;column-gap:24px}
+.rt-rec li{counter-increment:r;break-inside:avoid;padding:4px 0 4px 34px;position:relative}
+.rt-rec li::before{content:counter(r);position:absolute;left:0;top:5px;width:24px;height:24px;border-radius:50%;background:var(--r);color:#fff;font:700 13px/24px Oswald,sans-serif;text-align:center}
+.rt-nota{display:block;margin-bottom:10px}
+@media(max-width:480px){.rt-rec{columns:1}}

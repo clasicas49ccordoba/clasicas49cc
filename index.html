@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="tienda-editor.css">
 <link rel="stylesheet" href="club.css">
+<link rel="stylesheet" href="navidad.css">
 </head>
 <body>
 <a class="salta" href="#contenido" data-goto="contenido">Ir al contenido</a>
@@ -77,10 +78,10 @@
   </div>
 
   <div class="hm-more">
-   <a href="#mercadillo"><img src="img/mini/xe.webp" alt="" loading="lazy"><b>Mercadillo</b><span>Motos, piezas y recambios entre nosotros.</span></a>
-   <a href="#mecanica"><img src="img/mini/motor.webp" alt="" loading="lazy"><b>Mecánica</b><span>Averías, trucos y dudas. Pregunta y responde.</span></a>
-   <a href="taller/"><img src="img/mini/frontal.webp" alt="" loading="lazy"><b>Taller 3D</b><span>Despieces, referencias y pares de apriete por modelo.</span></a>
-   <a href="#reglamento"><img src="img/mini/r0301_2.webp" alt="" loading="lazy"><b>Reglamento</b><span>Cómo rodamos y qué esperamos de cada uno.</span></a>
+   <a href="#mercadillo"><img src="img/mini/b-mercadillo.webp" alt="" loading="lazy"><b>Mercadillo</b><span>Motos, piezas y recambios entre nosotros.</span></a>
+   <a href="#mecanica"><img src="img/mini/b-mecanica.webp" alt="" loading="lazy"><b>Mecánica</b><span>Averías, trucos y dudas. Pregunta y responde.</span></a>
+   <a href="taller/"><img src="img/mini/b-taller.webp" alt="" loading="lazy"><b>Taller 3D</b><span>Despieces, referencias y pares de apriete por modelo.</span></a>
+   <a href="#reglamento"><img src="img/mini/b-reglamento.webp" alt="" loading="lazy"><b>Reglamento</b><span>Cómo rodamos y qué esperamos de cada uno.</span></a>
   </div>
 
   <div id="mmHome" hidden></div>
@@ -122,7 +123,7 @@
         <span class="rt-kicker">Próxima salida</span>
         <h3 id="rtTitle"></h3>
         <p id="rtWhen" class="muted"></p>
-        <p id="rtExtra"></p>
+        <div id="rtExtra"></div>
         <div class="acc-gate" data-gate="rtForm" hidden><p>Para apuntarte a una ruta tienes que entrar con tu cuenta.</p><a class="btn" href="#cuenta" data-volver>Entrar o crear cuenta</a><span class="muted">Es gratis y tardas un minuto.</span></div>
         <form id="rtForm" class="rt-form" novalidate>
           <p class="acc-who muted"></p>
@@ -619,5 +620,6 @@
 <script src="tienda-editor.js"></script>
 <script src="pedidos.js"></script>
 <script src="club.js"></script>
+<script src="navidad.js"></script>
 </body>
 </html>

@@ -113,7 +113,8 @@ const pintaNext = () => { if (!next || !$('#rtTitle')) return;
   document.querySelector('#rtBox').parentElement.classList.toggle('is-past', pasada);
   $('#rtTitle').textContent = pasada ? 'La estamos preparando' : next.title;
   $('#rtWhen').textContent = pasada ? 'En cuanto haya fecha sale aquí y en el grupo de WhatsApp.' : next.prov + ' · ' + next.when + ' · ' + next.start;
-  $('#rtExtra').innerHTML = pasada ? '' : `${next.nota ? esc(next.nota) + '<br>' : ''}${next.lugar ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(next.lugar + ', ' + next.prov)}" target="_blank" rel="noopener">Cómo llegar al punto de salida</a>` : ''}`; };
+  const rec = String(next.recorrido || '').split(/[,\n]+/).map(x => x.trim()).filter(Boolean);
+  $('#rtExtra').innerHTML = pasada ? '' : `${rec.length > 1 ? `<b>Recorrido previsto</b><ol class="rt-rec">${rec.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${next.nota ? `<span class="rt-nota">${esc(next.nota)}</span>` : ''}${next.lugar ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(next.lugar + ', ' + next.prov)}" target="_blank" rel="noopener">Cómo llegar al punto de salida</a>` : ''}`; };
 pintaNext();
 async function loadList(){
   const box = $('#rtList'); if (!box || !next) return;
@@ -440,9 +441,11 @@ function dlgRuta(){
     <p class="muted">Sale en la portada y en Rutas al momento. Si cambias el día, la lista de apuntados empieza de cero.</p>
     <label>Nombre<input name="title" maxlength="60" value="${esc(p.title || '')}"></label>
     <label>Día<input name="date" type="date" value="${esc(p.date || '')}"></label>
+    <label>Hora de quedada (opcional)<input name="quedada" type="time" value="${esc(p.quedada || '')}"></label>
     <label>Hora de salida (déjala vacía si no se sabe)<input name="hora" type="time" value="${esc(p.hora || '')}"></label>
     <label>Punto de salida<input name="lugar" maxlength="100" value="${esc(p.lugar || '')}" placeholder="Gasolinera de El Higuerón"></label>
     <label>Provincia<select name="prov">${[...document.querySelectorAll('#mkProv option')].map(o => `<option${o.value === p.prov ? ' selected' : ''}>${esc(o.value)}</option>`).join('')}</select></label>
+    <label>Recorrido (opcional, separa los sitios con comas)<textarea name="recorrido" rows="3" maxlength="600">${esc(p.recorrido || '')}</textarea></label>
     <label>Nota (opcional)<input name="nota" maxlength="200" value="${esc(p.nota || '')}" placeholder="Unos 60 km. Traed bocadillo."></label>
     <div id="admRutaMsg" role="status"></div>
     <div class="row"><button class="btn" type="submit">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button></div></form>`);
@@ -450,7 +453,7 @@ function dlgRuta(){
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'admRuta') return; e.preventDefault(); const f = e.target.elements;
   if (!f.title.value.trim() || !f.date.value) { say($('#admRutaMsg'), 'err', 'Pon al menos el nombre y el día.'); return; }
-  const o = {}; ['title', 'date', 'hora', 'lugar', 'prov', 'nota'].forEach(k => o[k] = f[k].value.trim());
+  const o = {}; ['title', 'date', 'quedada', 'hora', 'lugar', 'prov', 'recorrido', 'nota'].forEach(k => o[k] = f[k].value.trim());
   BORR = BORR || { textos: {}, imagenes: {} }; BORR.textos['ruta-proxima'] = JSON.stringify(o);
   await guardaCfg(e.target.querySelector('button[type=submit]'));
 });

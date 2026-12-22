@@ -24,8 +24,12 @@ const ROUTES=[
   {id:'r-2026-03-01',date:'2026-03-01',title:'Concentración El Higuerón',prov:'Córdoba',drive:DRV+'1bpE6HwvF2cBiIyY7uk8NAnRN6N2mN_aA',pics:[['img/rutas/r0301_2.jpg','Las nuestras en fila, con su placa del Higuerón'],['img/rutas/r0301_1.jpg','Aparcadas bajo las macetas'],['img/rutas/r0301_3.jpg','Vespinos, Derbis y la Vespa']]},
   {id:'r-2026-02-22',date:'2026-02-22',title:'Ruta del 22 de febrero',prov:'Córdoba',drive:DRV+'13KVZRiooRHE2NkCSEzNpwFq1zALG28Y4',pics:[['img/rutas/r0222_1.jpg','Parada en la sierra'],['img/rutas/r0222_2.jpg','La AL abriendo la fila'],['img/rutas/r0222_3.jpg','Vuelta al pueblo']]}
 ];
-const NEXT={id:'r-2026-12-26',date:'2026-12-26',title:'Ruta navideña',start:'Hora y punto de salida por confirmar',prov:'Córdoba'};
-NEXT.when=fmtDate(NEXT.date);window.C49_NEXT=NEXT;window.C49_ROUTES=ROUTES;
+const NEXT={id:'r-2026-12-26',date:'2026-12-26',title:'Papanoelada Motera 2026',quedada:'10:00',hora:'11:30',lugar:'Recinto Ferial El Arenal',prov:'Córdoba',
+  nota:'Llega con tiempo, aparca bien y sigue las indicaciones de la organización. El recorrido depende de la autorización municipal y puede cambiar.',
+  recorrido:'Recinto Ferial El Arenal, Puente del Arenal, Av. de Cádiz, Puente de San Rafael, Av. de Vallellano, Paseo de la Victoria, Av. de Cervantes, Av. de América, Plaza de Colón, Av. de Ollerías, Ronda del Marrubial'};
+// «Quedada a las 10:00, salida sobre las 11:30. Recinto Ferial El Arenal»
+const textoSalida=o=>{const h=o.quedada?'quedada a las '+o.quedada+(o.hora?', salida sobre las '+o.hora:''):o.hora?'a las '+o.hora:'';const t=[h,o.lugar].filter(Boolean).join(o.quedada?'. ':', ')||'Hora y punto de salida por confirmar';return t[0].toUpperCase()+t.slice(1)};
+NEXT.start=textoSalida(NEXT);NEXT.when=fmtDate(NEXT.date);window.C49_NEXT=NEXT;window.C49_ROUTES=ROUTES;
 const qs0=new URLSearchParams(location.search);if(qs0.has('dueno'))localStorage.setItem('c49_dueno',qs0.get('dueno')==='no'?'':'1');
 const OWNER=!!localStorage.getItem('c49_dueno');document.body.classList.toggle('owner',OWNER);
 let fProv='Todas';
@@ -35,7 +39,7 @@ const pending=()=>store.get('c49_pend',[]);
 function fmtDate(s,o={day:'numeric',month:'long',year:'numeric'}){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-ES',o)}
 const diasPara=()=>{const [y,m,d]=NEXT.date.split('-').map(Number),h=new Date();h.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-h)/864e5)};
 // Enlace para guardar la salida en Google Calendar (día completo si aún no hay hora)
-function calLink(){const d=NEXT.date.replace(/-/g,''),[y,m,x]=NEXT.date.split('-').map(Number),h=/^(\d{1,2}):(\d{2})$/.exec(NEXT.hora||'');
+function calLink(){const d=NEXT.date.replace(/-/g,''),[y,m,x]=NEXT.date.split('-').map(Number),h=/^(\d{1,2}):(\d{2})$/.exec(NEXT.quedada||NEXT.hora||'');
   const f=t=>`${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}`;
   const dates=h?`${d}T${h[1].padStart(2,'0')}${h[2]}00/${f(new Date(y,m-1,x,+h[1]+4))}T${String((+h[1]+4)%24).padStart(2,'0')}${h[2]}00`:`${d}/${f(new Date(y,m-1,x+1))}`;
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&'+new URLSearchParams({text:NEXT.title+' · Clásicas 49cc',dates,ctz:'Europe/Madrid',location:NEXT.lugar||NEXT.prov,details:'https://clasicas49ccordoba.github.io/clasicas49cc/#rutas'})}
@@ -45,8 +49,7 @@ function renderNext(){const n=diasPara(),[y,m,d]=NEXT.date.split('-').map(Number
   $('#nextRoute').innerHTML=`<div class="pl-fecha"><b>${d}</b><span>${new Date(y,m-1,d).toLocaleDateString('es-ES',{month:'long'})}</span></div><div class="pl-info"><span class="pl-k">Próxima salida · ${c}</span><h2>${esc(NEXT.title)}</h2><p>${esc(NEXT.prov)} · ${esc(NEXT.start)}</p></div><div class="pl-acc"><a class="btn" href="#rutas" data-goto-after="apuntarse">Me apunto</a><a class="pl-cal" href="${esc(calLink())}" target="_blank" rel="noopener">Guardar en el calendario</a></div>`}
 // El administrador puede cambiar la próxima salida desde la web
 window.C49_setNext=o=>{if(!o||!/^\d{4}-\d{2}-\d{2}$/.test(o.date||''))return false;
-  const start=[o.hora?'a las '+o.hora:'',o.lugar].filter(Boolean).join(', ')||'Hora y punto de salida por confirmar';
-  Object.assign(NEXT,{id:'r-'+o.date,date:o.date,title:o.title||'Próxima ruta',hora:o.hora||'',lugar:o.lugar||'',nota:o.nota||'',prov:PROVS.includes(o.prov)?o.prov:'Córdoba',start:start[0].toUpperCase()+start.slice(1)});
+  Object.assign(NEXT,{id:'r-'+o.date,date:o.date,title:o.title||'Próxima ruta',quedada:o.quedada||'',hora:o.hora||'',lugar:o.lugar||'',nota:o.nota||'',recorrido:o.recorrido||'',prov:PROVS.includes(o.prov)?o.prov:'Córdoba',start:textoSalida(o)});
   NEXT.when=fmtDate(NEXT.date);renderNext();renderRoutes();return true};
 function renderHome(){
   const list=[...ROUTES].sort((a,b)=>b.date.localeCompare(a.date));
