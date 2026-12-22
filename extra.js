@@ -51,7 +51,7 @@ const prohibido = (...a) => { const t = ' ' + normT(a.join(' ')) + ' '; return P
 const PROHIBIDO_MSG = 'Tu texto tiene palabras que no se permiten en la web (drogas, armas, cosas robadas, contenido sexual o insultos). Revísalo, por favor. Mira las <a href="#reglamento" data-close>normas</a>.';
 const FOTO_MAL = 'Una de las fotos no parece apropiada y no se ha subido. Si crees que es un error, prueba con otra foto o escríbenos.';
 document.addEventListener('submit', e => {
-  const f = e.target; if (!['foForm', 'foRep', 'mcForm', 'mkForm', 'upAcc'].includes(f.id)) return;
+  const f = e.target; if (!['foForm', 'foRep', 'mcForm', 'mkForm', 'upAcc', 'mmForm'].includes(f.id)) return;
   const campos = [...f.querySelectorAll('textarea, input:not([type]), input[type=text], input[type=search]')].filter(x => !x.classList.contains('hp'));
   if (!prohibido(...campos.map(x => x.value))) return;
   e.preventDefault(); e.stopImmediatePropagation();
@@ -311,6 +311,7 @@ document.addEventListener('submit', async e => {
 
 /* ---------- Configuración de la web (textos, fotos y secciones) y panel de administrador ---------- */
 window.C49_post = post;
+window.C49_X = { post, get, photos, say, esc, errTxt, denBtn, MODELOS: () => Object.values(MODELOS), ses: () => SES };
 const SECS = [['rutas', 'Rutas'], ['subir', 'Subir fotos'], ['reglamento', 'Reglamento'], ['tienda', 'Tienda'], ['mercadillo', 'Mercadillo'], ['mensajes', 'Mensajes'],
   ['mecanica', 'Mecánica'], ['taller', 'Taller 3D'], ['provincias', 'Provincias'], ['unete', 'Únete']];
 let CFG = JSON.parse(localStorage.getItem('c49_cfg') || 'null') || { secciones: { tienda: false }, textos: {}, imagenes: {}, tienda: { envio: 6.9, recogida: true, precios: {} } };
@@ -361,7 +362,7 @@ function pintaAdmin(){
   const ed = document.body.classList.contains('c49-edit'), n = nCambios();
   b.innerHTML = `<span class="adm-t">⚙️ Administrador</span>
     <button type="button" data-adm="edit" aria-pressed="${ed}">${ed ? '✏️ Editando: pulsa un texto o una foto' : '✏️ Editar textos y fotos'}</button>
-    <button type="button" data-adm="secs">🧩 Secciones y tienda</button><button type="button" data-adm="ruta">📅 Próxima ruta</button><button type="button" data-adm="pedidos">📦 Pedidos</button>
+    <button type="button" data-adm="secs">🧩 Secciones y tienda</button><button type="button" data-adm="ruta">📅 Próxima ruta</button><button type="button" data-club-codigos>🎫 Sellos</button><button type="button" data-adm="pedidos">📦 Pedidos</button>
     ${n ? `<button type="button" class="adm-save" data-adm="save">💾 Guardar ${n} cambio${n > 1 ? 's' : ''}</button><button type="button" data-adm="undo">Descartar</button>` : ''}`;
 }
 function modoEdicion(on){
@@ -600,6 +601,7 @@ function paintSes(){
   if (foOpen) renderForo();
   if (typeof mkOpen !== 'undefined' && mkOpen) renderAds();
   paintChats();
+  dispatchEvent(new CustomEvent('c49:sesion'));
 }
 const MODELOS = { al:'Vespino AL', alx:'Vespino ALX', xe:'Vespino XE', nl:'Vespino NL', nlx:'Vespino NLX', f9:'Vespino F9', f18:'Vespino F18',
   velo:'Vespino Velofax', l:'Vespino L', gl:'Vespino GL', sc:'Vespino SC', sca:'Vespino SCA', fds:'Derbi FDS 50', variant:'Derbi Variant Start',

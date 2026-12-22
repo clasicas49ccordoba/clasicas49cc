@@ -22,6 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="tienda-editor.css">
+<link rel="stylesheet" href="club.css">
 </head>
 <body>
 <a class="salta" href="#contenido" data-goto="contenido">Ir al contenido</a>
@@ -82,6 +83,8 @@
    <a href="#reglamento"><img src="img/mini/r0301_2.webp" alt="" loading="lazy"><b>Reglamento</b><span>Cómo rodamos y qué esperamos de cada uno.</span></a>
   </div>
 
+  <div id="mmHome" hidden></div>
+
   <a class="hm-tirado" href="#en-ruta">
    <b>¿Te has quedado tirado?</b>
    <span>Manda tu ubicación al grupo con un toque. Y si vas a repostar, calcula el aceite de la mezcla.</span>
@@ -136,6 +139,7 @@
         <div id="rtList"></div>
       </div>
     </div>
+    <a class="ps-aviso club-on" href="#cuenta" data-goto-after="pasaporte" hidden><b>Pasaporte de rutas</b><span>¿Has venido a una salida? Pon el código que dio el guía y llévate el sello.</span></a>
     <h3 data-edit="rutas-2" class="rt-h">Salidas anteriores</h3>
     <p data-edit="rutas-3" class="muted">Fotos y vídeos de cada salida, de la más reciente a la más antigua. <a href="#subir">Sube las tuyas</a>.</p>
     <div id="routeList"></div>
@@ -169,6 +173,27 @@
         <p class="er-res" id="mezRes" aria-live="polite"></p>
         <p class="muted">Usa el porcentaje que indique el manual de tu moto y el envase del aceite. Si tu moto lleva engrase separado, no hagas mezcla en el depósito.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-moto-del-mes">
+  <div class="wrap">
+    <h1 class="pg-h" data-edit="motomes-1">La moto del mes</h1>
+    <p data-edit="motomes-2">Apunta la tuya con una foto y vota la que más te guste. La más votada del mes sale en la portada todo el mes siguiente.</p>
+    <div id="mmGana"></div>
+    <div id="mmLista"></div>
+    <div class="two mm-new" id="mmNew">
+      <div><h2 data-edit="motomes-3">Apunta tu moto</h2><p data-edit="motomes-4">Una moto por persona cada mes. No hace falta que esté perfecta: cuenta de dónde salió, quién la tuvo antes o cuánto te costó arrancarla.</p></div>
+      <div class="acc-gate" data-gate="mmForm" hidden><p>Para apuntar tu moto o votar tienes que entrar con tu cuenta.</p><a class="btn" href="#cuenta" data-volver>Entrar o crear cuenta</a><span class="muted">Es gratis y tardas un minuto.</span></div>
+      <form id="mmForm" novalidate>
+        <label>Modelo<input id="mmModelo" maxlength="60" placeholder="Vespino GL"></label>
+        <label>Cómo la llamas (opcional)<input id="mmMoto" maxlength="60" placeholder="La Roja"></label>
+        <label>Su historia (opcional)<textarea id="mmHist" rows="4" maxlength="600" placeholder="Era de mi abuelo. Estuvo veinte años en una cochera de Lucena..."></textarea></label>
+        <label>Foto de la moto<input id="mmFoto" type="file" accept="image/*"></label>
+        <button class="btn" type="submit">Apuntar mi moto</button>
+        <div id="mmMsg" role="status"></div>
+      </form>
     </div>
   </div>
 </section>
@@ -463,6 +488,7 @@
           <button type="button" class="btn ghost" id="acOutBtn" style="margin-top:18px">Cerrar sesión</button>
         </div>
       </div>
+      <div id="pasaporte" hidden></div>
       <div class="ac-box" style="margin-top:24px">
         <h3>Mis pedidos</h3>
         <p class="muted">Aquí ves en qué punto está cada pedido. Se actualiza solo.</p>
@@ -578,7 +604,7 @@
 <footer class="site">
   <div class="wrap ft">
     <div class="ft-id"><img src="img/logo-256.webp" alt="" width="64" height="64"><div><b>Clásicas 49cc Andalucía</b><span>Los clásicos no se abandonan. Se restauran. Se cuidan. Se conducen.</span></div></div>
-    <div class="ft-links"><a href="#rutas">Rutas</a><a href="#mercadillo">Mercadillo</a><a href="#mecanica">Mecánica</a><a href="taller/">Taller 3D</a><a href="#reglamento">Reglamento</a><a href="#en-ruta">En ruta</a><a href="#unete">Únete</a></div>
+    <div class="ft-links"><a href="#rutas">Rutas</a><a href="#mercadillo">Mercadillo</a><a href="#mecanica">Mecánica</a><a href="taller/">Taller 3D</a><a href="#reglamento">Reglamento</a><a href="#en-ruta">En ruta</a><a href="#moto-del-mes" class="club-on" hidden>Moto del mes</a><a href="#unete">Únete</a></div>
     <div class="ft-links"><a href="https://www.instagram.com/clasicas49ccordoba" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/share/184LdV3WYb/" target="_blank" rel="noopener">Facebook</a><a href="mailto:clasicas49ccordoba@gmail.com">clasicas49ccordoba@gmail.com</a></div>
   </div>
   <div class="flag" aria-hidden="true"></div>
@@ -592,5 +618,6 @@
 <script src="tienda-textos.js"></script>
 <script src="tienda-editor.js"></script>
 <script src="pedidos.js"></script>
+<script src="club.js"></script>
 </body>
 </html>

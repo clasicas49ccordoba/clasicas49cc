@@ -25,7 +25,7 @@ const ROUTES=[
   {id:'r-2026-02-22',date:'2026-02-22',title:'Ruta del 22 de febrero',prov:'Córdoba',drive:DRV+'13KVZRiooRHE2NkCSEzNpwFq1zALG28Y4',pics:[['img/rutas/r0222_1.jpg','Parada en la sierra'],['img/rutas/r0222_2.jpg','La AL abriendo la fila'],['img/rutas/r0222_3.jpg','Vuelta al pueblo']]}
 ];
 const NEXT={id:'r-2026-12-26',date:'2026-12-26',title:'Ruta navideña',start:'Hora y punto de salida por confirmar',prov:'Córdoba'};
-NEXT.when=fmtDate(NEXT.date);window.C49_NEXT=NEXT;
+NEXT.when=fmtDate(NEXT.date);window.C49_NEXT=NEXT;window.C49_ROUTES=ROUTES;
 const qs0=new URLSearchParams(location.search);if(qs0.has('dueno'))localStorage.setItem('c49_dueno',qs0.get('dueno')==='no'?'':'1');
 const OWNER=!!localStorage.getItem('c49_dueno');document.body.classList.toggle('owner',OWNER);
 let fProv='Todas';
@@ -205,7 +205,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if
 const waShare=t=>'https://api.whatsapp.com/send?text='+encodeURIComponent(t);
 
 /* ---------- Navegación ---------- */
-const VIEWS=['inicio','en-ruta','taller','rutas','subir','reglamento','tienda','carrito','mercadillo','mecanica','provincias','unete','cuenta','mensajes'];
+const VIEWS=['inicio','en-ruta','moto-del-mes','taller','rutas','subir','reglamento','tienda','carrito','mercadillo','mecanica','provincias','unete','cuenta','mensajes'];
 function route(force){const full=typeof force==='string'?force:location.hash.slice(1);const h=full.split('/')[0];let v=VIEWS.includes(h)?h:'inicio';const PRIV=OWNER||window.C49_ADMIN;if((v==='tienda'||v==='carrito')&&!PRIV&&!window.C49_TIENDA)v='inicio';if((window.C49_OFF||[]).includes(v)&&!PRIV)v='inicio';if(v==='carrito')renderCart();if($('#dlg').open)$('#dlg').close();
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
