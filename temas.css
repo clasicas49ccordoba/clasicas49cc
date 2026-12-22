@@ -1,6 +1,7 @@
 /* Temas de temporada. Los pone temas.js. Sin adornos: ?tema=no */
 .tm-navidad{--tm-bg:#0f3d2b;--tm-fg:#fff;--tm-ti:#ffde59;--tm-guir:url(img/navidad/luces.svg);--tm-luz:url(img/navidad/luces-on.svg);--tm-gorro:url(img/navidad/gorro.svg);--tm-suelo:url(img/navidad/nieve.svg);--tm-fondo:url(img/navidad/copos.svg)}
 .tm-nuevo{--tm-bg:#0f1f4a;--tm-fg:#fff;--tm-ti:#ffd34d;--tm-guir:url(img/temas/nuevo-guirnalda.svg);--tm-gorro:url(img/temas/nuevo-gorro.svg?2);--tm-suelo:url(img/temas/nuevo-suelo.svg);--tm-fondo:url(img/temas/nuevo-fondo.svg)}
+.tm-reyes{--tm-bg:#0d3b4f;--tm-fg:#fff;--tm-ti:#ffd34d;--tm-guir:url(img/temas/reyes-guirnalda.svg);--tm-gorro:url(img/temas/reyes-gorro.svg);--tm-suelo:url(img/temas/reyes-suelo.svg);--tm-fondo:url(img/temas/reyes-fondo.svg);--tm-fz:760px 560px;--tm-fo:1}
 .tm-santa{--tm-bg:#3a1a4a;--tm-fg:#fff;--tm-ti:#edc75a;--tm-guir:url(img/temas/santa-guirnalda.svg);--tm-gorro:url(img/temas/santa-gorro.svg?2);--tm-suelo:url(img/temas/santa-suelo.svg);--tm-fondo:url(img/temas/santa-fondo.svg);--tm-fz:60px 60px;--tm-fo:.22}
 .tm-cruces{--tm-bg:#fbf8f1;--tm-fg:#222;--tm-ti:#b11a1c;--tm-guir:url(img/temas/cruces-guirnalda.svg);--tm-gorro:url(img/temas/cruces-gorro.svg?2);--tm-suelo:url(img/temas/cruces-suelo.svg);--tm-fondo:url(img/temas/cruces-fondo.svg);--tm-fo:.9}
 .tm-feria{--tm-bg:#a3201f;--tm-fg:#fff;--tm-ti:#ffde59;--tm-guir:url(img/temas/feria-guirnalda.svg);--tm-luz:url(img/temas/feria-luz.svg);--tm-gorro:url(img/temas/feria-gorro.svg?2);--tm-suelo:url(img/temas/feria-suelo.svg);--tm-fondo:url(img/temas/feria-fondo.svg);--tm-fz:60px 60px;--tm-fo:.28}
@@ -17,6 +18,7 @@
 .tm-nuevo{--gw:.56;--gy:.92;--gs:.07}
 .tm-santa{--gw:1;--gy:.184;--gs:.015;--gr:-40deg}
 .tm-cruces{--gw:.5;--gy:.47;--gs:.02;--gr:-40deg}
+.tm-reyes{--gw:.6;--gy:.93}
 .tm-feria{--gy:.89}
 .tm-feria .brand::before,.tm-feria .tm-logo::before{filter:drop-shadow(0 0 1px #fffc)}
 .tm-verano{--gy:.92}

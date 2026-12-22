@@ -3,8 +3,9 @@
 (() => {
 const $ = s => document.querySelector(s);
 const TEMAS = {
-  navidad: { n:'Navidad', f:'Del 1 de diciembre al 6 de enero', h:'Felices fiestas', p:'Que los Reyes te traigan piezas originales y que arranque a la primera.', a:'Vespino GL rojo con gorro de Papá Noel y un saco de regalos en el asiento', cae:'nieve', moto:'img/navidad/vespino.webp' },
+  navidad: { n:'Navidad', f:'Del 1 al 30 de diciembre', h:'Felices fiestas', p:'Que los Reyes te traigan piezas originales y que arranque a la primera.', a:'Vespino GL rojo con gorro de Papá Noel y un saco de regalos en el asiento', cae:'nieve', moto:'img/navidad/vespino.webp' },
   nuevo: { n:'Año Nuevo', f:'31 de diciembre y 1 de enero', h:'Feliz año', p:'Doce uvas, bujía nueva y a rodar.', a:'Vespino GL rojo con una cubitera, una botella de cava y las uvas en el asiento', cae:'confeti' },
+  reyes: { n:'Reyes Magos', f:'Del 2 al 6 de enero', h:'Felices Reyes', p:'Deja las botas al lado de la moto, a ver si este año cae un carburador nuevo.', a:'Vespino GL rojo con una corona, regalos y un roscón de Reyes en el asiento', cae:'caramelos' },
   santa: { n:'Semana Santa', f:'Del Domingo de Ramos al de Resurrección', h:'Semana Santa', p:'Si te cruzas con una procesión, para el motor y déjala pasar. Mira los cortes de calle antes de salir.', a:'Vespino GL rojo con una palma y un farol encendido en el asiento' },
   cruces: { n:'Cruces de Mayo', f:'Del 28 de abril al 4 de mayo', h:'Cruces de Mayo', p:'Córdoba llena de flores y el tiempo perfecto para sacar la moto.', a:'Vespino GL rojo con una cruz de claveles rojos y una guirnalda de flores', cae:'petalos' },
   feria: { n:'Feria', f:'Del 20 al 31 de mayo', h:'¡Feliz feria!', p:'Al real, andando. La moto se queda en casa y así brindas tranquilo.', a:'Vespino GL rojo con sombrero cordobés, farolillos y una guitarra en el asiento', cae:'confeti' },
@@ -15,7 +16,8 @@ function pascua(y){ const a = y % 19, b = y / 100 | 0, c = y % 100, d = (19 * a 
 function deFecha(h = new Date()){
   const n = (h.getMonth() + 1) * 100 + h.getDate(), dias = Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - pascua(h.getFullYear())) / 864e5);
   if (n === 1231 || n === 101) return 'nuevo';
-  if (n >= 1201 || n <= 106) return 'navidad';
+  if (n >= 1201) return 'navidad';
+  if (n <= 106) return 'reyes';
   if (dias >= -7 && dias <= 0) return 'santa';
   if (n >= 428 && n <= 504) return 'cruces';
   if (n >= 520 && n <= 531) return 'feria';
@@ -55,8 +57,8 @@ function pon(t){
   const logo = $('.hm-logo'); if (logo) { const env = el('span', 'tm-logo'); logo.before(env); env.append(logo); piezas.push(() => env.replaceWith(logo)); }
   if (T.cae) cae(T.cae);
 }
-// Nieve, confeti, pétalos u hojas sobre la foto de portada. Para cuando no se ve.
-const COL = { nieve:['#ffffffd9'], confeti:['#d6312c','#ffd23c','#2bc445','#ffffff','#4aa8e0'], petalos:['#e0312d','#ef7fa3','#ffffff','#c2201f'], hojas:['#e8761a','#b8481a','#e0a72e'] };
+// Nieve, confeti, caramelos, pétalos u hojas sobre la foto de portada. Para cuando no se ve.
+const COL = { nieve:['#ffffffd9'], confeti:['#d6312c','#ffd23c','#2bc445','#ffffff','#4aa8e0'], caramelos:['#d6312c','#23a344','#e0308a','#2a7fd0','#ffd23c'], petalos:['#e0312d','#ef7fa3','#ffffff','#c2201f'], hojas:['#e8761a','#b8481a','#e0a72e'] };
 function cae(tipo){
   const foto = $('.hm-photo'); if (!foto || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const c = document.createElement('canvas'), x = c.getContext('2d'), nieve = tipo === 'nieve', cols = COL[tipo]; c.className = 'tm-cae'; c.setAttribute('aria-hidden', 'true'); foto.append(c);
@@ -67,8 +69,9 @@ function cae(tipo){
     for (const p of cosas) { p.y += p.v * s; p.f += s; p.x += Math.sin(p.f) * 12 * s; if (p.y > a + 8) { p.y = -8; p.x = Math.random() * w; }
       x.fillStyle = p.c; x.beginPath();
       if (nieve) x.arc(p.x, p.y, p.r, 0, 7);
-      else { x.save(); x.translate(p.x, p.y); x.rotate(p.f * 1.3); x.scale(1, .35 + .65 * Math.abs(Math.sin(p.f * 1.7)));
-        if (tipo === 'confeti') x.rect(-p.r, -p.r * .6, p.r * 2, p.r * 1.2); else { const l = p.r * 1.7; x.moveTo(-l, 0); x.quadraticCurveTo(0, -l, l, 0); x.quadraticCurveTo(0, l, -l, 0); } x.restore(); }
+      else { x.save(); x.translate(p.x, p.y); x.rotate(p.f * 1.3); if (tipo !== 'caramelos') x.scale(1, .35 + .65 * Math.abs(Math.sin(p.f * 1.7)));
+        if (tipo === 'caramelos') { const l = p.r * 1.25; x.ellipse(0, 0, l, l * .75, 0, 0, 7); x.moveTo(l * .8, 0); x.lineTo(l * 2, -l * .8); x.lineTo(l * 2, l * .8); x.closePath(); x.moveTo(-l * .8, 0); x.lineTo(-l * 2, l * .8); x.lineTo(-l * 2, -l * .8); x.closePath(); }
+        else if (tipo === 'confeti') x.rect(-p.r, -p.r * .6, p.r * 2, p.r * 1.2); else { const l = p.r * 1.7; x.moveTo(-l, 0); x.quadraticCurveTo(0, -l, l, 0); x.quadraticCurveTo(0, l, -l, 0); } x.restore(); }
       x.fill(); }
     if (visto) raf = requestAnimationFrame(pinta); };
   const ro = new ResizeObserver(() => { if (foto.clientWidth) mide(); }), io = new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; cancelAnimationFrame(raf); visto = v; if (v) { antes = performance.now(); raf = requestAnimationFrame(pinta); } });
