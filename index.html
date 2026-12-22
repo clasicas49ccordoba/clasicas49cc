@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com https://*.paypal.com; frame-src https://*.paypal.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clásicas 49cc Andalucía</title>
 <link rel="icon" href="img/icono-192.png">
@@ -22,7 +24,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=7">
 <link rel="stylesheet" href="tienda-editor.css">
-<link rel="stylesheet" href="club.css">
+<link rel="stylesheet" href="club.css?v=2">
 <link rel="stylesheet" href="temas.css?v=3">
 </head>
 <body>
@@ -465,6 +467,7 @@
           <h3>Entrar</h3>
           <label>Correo<input id="inEmail" type="email" required autocomplete="email"></label>
           <label>Contraseña<input id="inPass" type="password" required autocomplete="current-password"></label>
+          <label id="inCodBox" hidden>Código de 6 cifras<input id="inCod" type="text" inputmode="numeric" maxlength="8" autocomplete="one-time-code"></label>
           <button class="btn" type="submit">Entrar</button>
           <div id="inMsg" role="status"></div>
           <button type="button" class="ac-link" id="olvBtn">¿Has olvidado la contraseña?</button>
@@ -475,7 +478,7 @@
           <label>Correo<input id="olvEmail" type="email" required autocomplete="email"></label>
           <div id="olvPaso2" hidden>
             <label>Código de 6 cifras<input id="olvCod" type="text" inputmode="numeric" maxlength="8" autocomplete="one-time-code"></label>
-            <label>Contraseña nueva (mínimo 6 caracteres)<input id="olvPass" type="password" minlength="6" autocomplete="new-password"></label>
+            <label>Contraseña nueva (mínimo 8 caracteres)<input id="olvPass" type="password" minlength="8" autocomplete="new-password"></label>
           </div>
           <button class="btn" type="submit">Mandarme el código</button>
           <div id="olvMsg" role="status"></div>
@@ -486,7 +489,7 @@
           <label>Nombre o apodo (visible para todos)<input id="regName" required maxlength="40" autocomplete="nickname"></label>
           <label>Correo (no se enseña a nadie)<input id="regEmail" type="email" required autocomplete="email"></label>
           <label>Teléfono (solo lo ve el organizador de las rutas)<input id="regTel" type="tel" required maxlength="20" autocomplete="tel" placeholder="600 00 00 00"></label>
-          <label>Contraseña (mínimo 6 caracteres)<input id="regPass" type="password" required minlength="6" autocomplete="new-password"></label>
+          <label>Contraseña (mínimo 8 caracteres)<input id="regPass" type="password" required minlength="8" autocomplete="new-password"></label>
           <input id="regWeb" name="web" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
           <p class="muted" style="font-size:14px;margin:0">Al crear la cuenta aceptas el <a href="#reglamento">reglamento</a>. Mira qué hacemos con tus datos en <a href="#privacidad">Privacidad</a>.</p>
           <button class="btn" type="submit">Crear cuenta</button>
@@ -509,6 +512,7 @@
           <label class="ac-check"><input id="acAvisosMk" type="checkbox" data-campo="merca"> Mandarme un correo cuando alguien comente mis anuncios o me responda en el Mercadillo</label>
           <div id="acMsg" role="status"></div>
           <button type="button" class="btn ghost" id="acOutBtn" style="margin-top:18px">Cerrar sesión</button>
+          <button type="button" class="ac-link" id="acOutAll">Cerrar sesión en todos mis aparatos</button>
         </div>
       </div>
       <form id="telForm" class="ac-box ac-tel" novalidate>
@@ -656,8 +660,9 @@
     <h2>Dónde están</h2>
     <p>En la cuenta de Google del club (Hojas de cálculo, Drive y Gmail). La página está alojada en GitHub y usa letras de Google, así que las dos empresas reciben tu dirección IP al abrirla. Pueden tratar datos fuera de la Unión Europea.</p>
     <p>La web no usa cookies de publicidad ni de seguimiento. En tu móvil u ordenador solo se guarda lo necesario para no tener que entrar cada vez y para que la web se abra sin cobertura.</p>
+    <p>Para proteger las cuentas, la web apunta los intentos de ataque (cuenta, fecha y qué ha pasado) y borra esos apuntes a los 90 días. También hace una copia de seguridad cada día y guarda las 7 últimas.</p>
     <h2>Cuánto tiempo</h2>
-    <p>Mientras tengas la cuenta. La puedes borrar tú en <a href="#cuenta">Tu cuenta</a>, en «Borrar mi cuenta». Lo que hayas escrito en Mecánica se queda sin tu nombre.</p>
+    <p>Mientras tengas la cuenta. La puedes borrar tú en <a href="#cuenta">Tu cuenta</a>, en «Borrar mi cuenta». De las copias de seguridad desaparece en una semana. Lo que hayas escrito en Mecánica se queda sin tu nombre.</p>
     <h2>Tus derechos</h2>
     <p>Puedes pedir una copia de tus datos, corregirlos, borrarlos, limitar su uso u oponerte a él escribiendo al correo de arriba. Si crees que no los tratamos bien, puedes reclamar ante la <a href="https://www.aepd.es" target="_blank" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
     <p>Para crear una cuenta tienes que tener al menos 14 años.</p>
@@ -677,7 +682,7 @@
 
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <script src="app.js?v=5"></script>
-<script src="extra.js?v=6"></script>
+<script src="extra.js?v=7"></script>
 <script src="tienda-datos.js"></script>
 <script src="tienda-prendas.js"></script>
 <script src="tienda-textos.js"></script>
@@ -685,5 +690,6 @@
 <script src="pedidos.js?v=2"></script>
 <script src="club.js?v=3"></script>
 <script src="temas.js?v=3"></script>
+<script src="seguridad.js?v=1"></script>
 </body>
 </html>

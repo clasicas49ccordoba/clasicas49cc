@@ -16,7 +16,7 @@ async function post(data){
   let r, j;
   try { r = await fetch(API, { method:'POST', body: JSON.stringify(data) }); } catch { throw new Error('red'); } // text/plain: sin preflight
   try { j = await r.json(); } catch { throw new Error('ocupado'); } // Google contesta con una página suya cuando no da abasto
-  if (!j.ok) throw new Error(j.error || 'Error');
+  if (!j.ok) throw Object.assign(new Error(j.error || 'Error'), { msg: j.msg });
   return j;
 }
 async function get(params){
@@ -78,7 +78,12 @@ async function fotoMala(canvas){
 }
 function avisoFoto(n){ try { showDlg(`<h3>Foto no permitida</h3><p>«${esc(n)}» no parece una foto apropiada para la web, así que no se ha subido nada.</p><p class="muted">La web revisa las fotos automáticamente antes de publicarlas. Si es un error, prueba con otra foto.</p><button class="btn" data-close>Vale</button>`); } catch {} }
 document.addEventListener('change', e => { if (e.target.matches?.('input[type=file]') && e.target.files.length && e.target.id !== 'upFiles') nsfwModelo(); });
-const errTxt = err => err.message === 'foto' ? FOTO_MAL : err.message === 'prohibido' ? PROHIBIDO_MSG : err.message === 'ocupado' ? 'Hay mucha gente a la vez en la web. Espera unos segundos y prueba otra vez.' : err.message === 'red' ? 'No hay conexión. Prueba otra vez.' : null;
+const SEGUR = {
+  limite: 'Has hecho esto muchas veces seguidas. Espera un rato y prueba otra vez.',
+  suspendida: 'Tu cuenta está en pausa por seguridad y ahora no puede publicar ni escribir. Si es un error, escríbenos a clasicas49ccordoba@gmail.com.',
+  pausa: 'La web está en pausa por seguridad. Se puede ver todo, pero ahora no se puede publicar. Vuelve en un rato.',
+  estafa: 'Tu texto tiene un enlace o una frase que se usa en estafas, y por seguridad no se ha publicado. Quítalo y prueba otra vez.' };
+const errTxt = err => err.message === 'foto' ? FOTO_MAL : err.message === 'prohibido' ? PROHIBIDO_MSG : SEGUR[err.message] ? SEGUR[err.message] : err.message === 'ocupado' ? 'Hay mucha gente a la vez en la web. Espera unos segundos y prueba otra vez.' : err.message === 'red' ? 'No hay conexión. Prueba otra vez.' : null;
 
 /* ---------- Denunciar ---------- */
 const MOTIVOS = ['Foto inapropiada', 'Venta ilegal o cosa robada', 'Posible estafa', 'Insultos o acoso', 'Publicidad o spam', 'Otro motivo'];
@@ -385,7 +390,7 @@ function pintaAdmin(){
   const ed = document.body.classList.contains('c49-edit'), n = nCambios();
   b.innerHTML = `<span class="adm-t">⚙️ Administrador</span>
     <button type="button" data-adm="edit" aria-pressed="${ed}">${ed ? '✏️ Editando: pulsa un texto o una foto' : '✏️ Editar textos y fotos'}</button>
-    <button type="button" data-adm="secs">🧩 Secciones y tienda</button><button type="button" data-adm="ruta">📅 Próxima ruta</button><button type="button" data-adm="tema">🎨 Tema</button><button type="button" data-adm="reels">🎬 Reels</button><button type="button" data-club-codigos>🎫 Sellos</button><button type="button" data-adm="pedidos">📦 Pedidos</button>
+    <button type="button" data-adm="secs">🧩 Secciones y tienda</button><button type="button" data-adm="ruta">📅 Próxima ruta</button><button type="button" data-adm="tema">🎨 Tema</button><button type="button" data-adm="reels">🎬 Reels</button><button type="button" data-club-codigos>🎫 Sellos</button><button type="button" data-adm="pedidos">📦 Pedidos</button><button type="button" data-seguridad>🛡️ Seguridad</button>
     ${n ? `<button type="button" class="adm-save" data-adm="save">💾 Guardar ${n} cambio${n > 1 ? 's' : ''}</button><button type="button" data-adm="undo">Descartar</button>` : ''}`;
 }
 function modoEdicion(on){
@@ -703,22 +708,24 @@ async function acceder(form, data, msgSel){
   const m = $(msgSel), b = form.querySelector('button[type=submit]'), t = b.textContent;
   b.disabled = true; b.textContent = 'Un momento…';
   try {
-    const j = await post(data);
+    const j = await post(data); if (j.disp) localStorage.setItem('c49_disp', JSON.stringify([j.usuario.email, j.disp])); $('#inCodBox').hidden = true;
     setSes({ token: j.token, id: j.usuario.id, nombre: j.usuario.nombre, email: j.usuario.email });
     form.reset(); m.innerHTML = ''; loadMe();
     const back = sessionStorage.getItem('c49_volver'); sessionStorage.removeItem('c49_volver');
     if (back && back !== '#cuenta') location.hash = back; else window.scrollTo(0, 0);
   } catch (err) {
+    if (err.message === 'codigo') { $('#inCodBox').hidden = false; $('#inCod').value = ''; $('#inCod').focus(); say(m, 'ok', esc(err.msg)); return; } // administrador en un aparato nuevo
     say(m, 'err', errTxt(err) || (err.message === 'sin-servidor' ? offline : esc(err.message)));
   } finally { b.disabled = false; b.textContent = t; }
 }
 $('#inForm')?.addEventListener('submit', e => { e.preventDefault();
   const email = $('#inEmail').value.trim(), clave = $('#inPass').value;
   if (!email || !clave) { say($('#inMsg'), 'err', 'Pon tu correo y tu contraseña.'); return; }
-  acceder(e.target, { tipo:'entrar', email, clave }, '#inMsg'); });
+  let disp = ''; try { const x = JSON.parse(localStorage.getItem('c49_disp') || '[]'); if (x[0] === email.toLowerCase()) disp = x[1]; } catch {}
+  acceder(e.target, { tipo:'entrar', email, clave, disp, codigo: $('#inCodBox').hidden ? '' : $('#inCod').value.trim() }, '#inMsg'); });
 $('#upAcc')?.addEventListener('submit', e => { e.preventDefault();
   const nombre = $('#regName').value.trim(), email = $('#regEmail').value.trim(), clave = $('#regPass').value, telefono = $('#regTel').value.trim();
-  if (!nombre || !email || clave.length < 6) { say($('#regMsg'), 'err', 'Rellena tu nombre, tu correo y una contraseña de al menos 6 caracteres.'); return; }
+  if (!nombre || !email || clave.length < 8) { say($('#regMsg'), 'err', 'Rellena tu nombre, tu correo y una contraseña de al menos 8 caracteres.'); return; }
   if (!telOk(telefono)) { say($('#regMsg'), 'err', TEL_MAL); $('#regTel').focus(); return; }
   acceder(e.target, { tipo:'registro', nombre, email, clave, telefono, web: $('#regWeb').value }, '#regMsg'); });
 /* contraseña olvidada: código por correo */
@@ -735,7 +742,7 @@ $('#olvForm')?.addEventListener('submit', async e => { e.preventDefault(); const
     m.innerHTML = ''; $('#olvPaso2').hidden = false; $('#olvEmail').readOnly = true; $('#olvTxt').textContent = 'Si ese correo tiene cuenta, te acaba de llegar un código. Mira también en Spam. Vale 30 minutos.'; $('#olvCod').focus(); return; }
   const codigo = $('#olvCod').value.replace(/\s/g, ''), clave = $('#olvPass').value;
   if (!/^\d{6}$/.test(codigo)) { say(m, 'err', 'Pon el código de 6 cifras que te hemos mandado.'); return; }
-  if (clave.length < 6) { say(m, 'err', 'La contraseña tiene que tener al menos 6 caracteres.'); return; }
+  if (clave.length < 8) { say(m, 'err', 'La contraseña tiene que tener al menos 8 caracteres.'); return; }
   await acceder(e.target, { tipo:'nuevaClave', email, codigo, clave }, '#olvMsg'); if (SES) olv(false); });
 /* borrar la cuenta */
 $('#borraForm')?.addEventListener('submit', async e => { e.preventDefault(); const m = $('#borraMsg'), b = e.target.querySelector('button'), clave = $('#borraPass').value;
@@ -744,7 +751,9 @@ $('#borraForm')?.addEventListener('submit', async e => { e.preventDefault(); con
   try { await post({ tipo:'borrarCuenta', token: SES?.token || '', clave }); e.target.reset(); $('#acBorra').open = false; $('#acTel').value = ''; setSes(null); say($('#inMsg'), 'ok', 'Tu cuenta está borrada. Gracias por haber estado.'); loadList(); scrollTo(0, 0); }
   catch (err) { if (err.message === 'cuenta') setSes(null); else say(m, 'err', errTxt(err) || esc(err.message)); }
   finally { b.disabled = false; b.textContent = 'Borrar mi cuenta para siempre'; } });
-$('#acOutBtn')?.addEventListener('click', () => { setSes(null); $('#acTel').value = ''; });
+const sal = todas => { const t = SES?.token; if (t) post({ tipo:'salir', token: t, todas }).catch(() => {}); setSes(null); $('#acTel').value = ''; }; // también se anula en el servidor
+$('#acOutBtn')?.addEventListener('click', () => sal(false));
+$('#acOutAll')?.addEventListener('click', () => sal(true));
 $('#telForm')?.addEventListener('submit', async e => { e.preventDefault(); const m = $('#telMsg'), b = e.target.querySelector('button'), v = $('#acTel').value.trim();
   if (!telOk(v)) { say(m, 'err', TEL_MAL); return; }
   b.disabled = true;
