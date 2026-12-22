@@ -1840,7 +1840,8 @@ function mech49(seed='',send=false){
  <p class=warn>Orienta, pero no sustituye una revisión en el taller. No compres una pieza sin confirmar la avería.</p></div>`)
  $('ask49ai').value=seed
  mechPaint49()
- if(!ai49){$('chat49').insertAdjacentHTML('beforeend','<p class=warn>El asistente se está conectando. Si no responde, <a href="https://claude.ai/artifact/D5A6cWZjAXHC9j3UzmcLLZ" target=_blank rel=noopener style="color:#c33129;font-weight:700">abre el taller en Claude ↗</a> e inicia sesión con tu cuenta.</p>')}
+ if(!ai49&&!window.claude){const m=$('chat49').parentElement;m.innerHTML='<p class=warn><b>El Mecánico IA no contesta en esta web.</b> Solo funciona abriendo el taller en Claude, con una cuenta de Claude.</p><p><a href="https://claude.ai/artifact/D5A6cWZjAXHC9j3UzmcLLZ" target=_blank rel=noopener style="display:inline-block;background:#c33129;color:#fff;font-weight:700;padding:11px 16px;border-radius:11px;text-decoration:none">Abrir el taller en Claude ↗</a></p><p class=muted>Allí elige tu moto y pulsa «Mecánico IA». El resto del taller funciona aquí sin cuenta.</p>';return}
+ if(!ai49){$('chat49').insertAdjacentHTML('beforeend','<p class=warn>El asistente se está conectando. Si no responde, inicia sesión con tu cuenta de Claude y vuelve a abrir el taller.</p>')}
  if(send&&seed)sendAi49()
 }
 async function shrink49(blob){
@@ -4978,7 +4979,7 @@ return function(o){return new Mundo(o)}
 
 }
 /* botón «Salir a rodar» del taller; el mundo solo se prepara al abrirlo */
-{let mun49=null;window.VER49='22.12.2026-1725';/* la web se pone al día sola: si hay versión nueva recarga una vez, nunca en plena partida */
+{let mun49=null;window.VER49='22.12.2026-2210';/* la web se pone al día sola: si hay versión nueva recarga una vez, nunca en plena partida */
 if(/\.github\.io$/.test(location.hostname)){let u=0;const mira=async()=>{if(window.mundo49||Date.now()-u<6e4)return;u=Date.now();try{const v=(await(await fetch('version.json?'+u,{cache:'no-store'})).json()).v;if(!v||v===VER49||window.mundo49||ses('v49')===v||document.querySelector('input:focus,textarea:focus'))return;ses('v49',v);const x=new URL(location.href);x.searchParams.set('v',v);location.replace(x.href)}catch{}};setTimeout(mira,300);document.addEventListener('visibilitychange',()=>document.hidden||mira())}
 const PREPK49=['escape','filtro','carbu','cilindro','variador','luz12','llantas','amort','ligera','tapas'];const ses=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch{}return null}
 window.rodar49=async sala=>{if(window.mundo49)return;window.mundo49=true;try{document.querySelectorAll('dialog[open]').forEach(d=>d.close())}catch{}let col=null;try{const v=localStorage.getItem('color49_'+modelKey);if(v!==null&&!isNaN(+v))col=+v}catch{}const de=document.documentElement,ov=de.style.overflow;de.style.overflow='hidden';const fin=()=>{de.style.overflow=ov;window.mundo49=null;try{const u=new URL(location.href);if(u.search){u.searchParams.delete('sala');u.searchParams.delete('rodar');history.replaceState(null,'',u.href)}}catch{}dirty=true;document.getElementById('rodar49')?.focus()}
