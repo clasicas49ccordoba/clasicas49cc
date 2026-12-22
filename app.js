@@ -40,7 +40,7 @@ function renderNext(){const [y,m,d]=NEXT.date.split('-').map(Number);const dt=ne
 function renderHome(){
   const list=[...ROUTES].sort((a,b)=>b.date.localeCompare(a.date));
   $('#homeRoutes').innerHTML=list.slice(0,3).map(r=>`<a class="hm-rt" href="#rutas"><img class="ph" src="${r.pics[0][0]}" alt="${esc(r.pics[0][1])}" loading="lazy"><div><h3>${esc(r.title)}</h3><span class="muted">${fmtDate(r.date)} · ${esc(r.prov)}</span></div></a>`).join('');
-  const feat=[['img/hood_alxb.png','Sudadera de tu moto',32],['img/gorro.png','Gorro con escudo',22],['img/orig_gl.jpg','Camiseta de tu modelo',18]];
+  const feat=[['img/invierno/sudadera_alxb.webp','Sudadera de tu moto',32],['img/gorro.png','Gorro con escudo',22],['img/orig_gl.jpg','Camiseta de tu modelo',18]];
   $('#homeShop').innerHTML=feat.map(([src,n,pr])=>`<a href="#tienda"><img src="${src}" alt="${esc(n)}" loading="lazy">${esc(n)}<span class="price">${pr} €</span></a>`).join('');
   $('#homeProvs').innerHTML=PROVS.map(p=>{const on=ACTIVE.includes(p);return `<a href="${on?'#rutas':'#provincias'}" class="${on?'on':''}"><b>${p}</b>${on?'Activa':'Próximamente'}</a>`}).join('');
 }
@@ -96,12 +96,8 @@ const MODELS=[['al','Vespino AL','#fff'],['gl','Vespino GL roja','#fff'],['sc','
 const STRIPE_TEE='https://buy.stripe.com/test_7sYbJ2cWR0GmdpSbxOd3i02';
 const STRIPE_GORRO='https://buy.stripe.com/test_fZueVee0Vdt81Ha1Xed3i01';
 const STRIPE_HOODIE='https://buy.stripe.com/test_3cI5kE5upcp41HaatKd3i00';
-const HOOD='M82 72 L218 72 L264 116 L246 156 L222 136 L222 280 L78 280 L78 136 L54 156 L36 116 Z';
-const garment=(id,kind)=>{if(id==='alxb')return `<img src="img/hood_alxb.png" alt="Sudadera Vespino ALX" style="width:100%;height:100%;object-fit:contain">`;const m=MODELS.find(x=>x[0]===id)||MODELS[0];const bg=m[2],dk=bg==='#fff';const st=dk?'#c4c4c4':'#000',rib=dk?'#ececec':'#0b0b0b';
-  const sl=`<path d="M92 82 L70 92 Q54 150 44 246 L72 250 L90 150 Z" fill="${bg}" stroke="${st}" stroke-width="1.5"/><path d="M208 82 L230 92 Q246 150 256 246 L228 250 L210 150 Z" fill="${bg}" stroke="${st}" stroke-width="1.5"/><path d="M44 246 L72 250 L71 264 L42 260 Z" fill="${rib}" stroke="${st}"/><path d="M256 246 L228 250 L229 264 L258 260 Z" fill="${rib}" stroke="${st}"/>`;
-  const neck=kind==='hood'?`<path d="M100 84 Q102 26 150 24 Q198 26 200 84 Q178 118 150 120 Q122 118 100 84 Z" fill="${bg}" stroke="${st}" stroke-width="1.5"/><path d="M114 84 Q150 104 186 84" fill="none" stroke="${st}"/>`:`<path d="M120 80 Q150 92 180 80" fill="none" stroke="${st}" stroke-width="5"/>`;
-  return sv(`${sl}<path d="M92 80 Q150 92 208 80 L212 268 L88 268 Z" fill="${bg}" stroke="${st}" stroke-width="1.5"/><rect x="88" y="262" width="124" height="16" fill="${rib}" stroke="${st}"/>${neck}<svg x="98" y="${kind==='hood'?122:98}" width="104" height="${kind==='hood'?128:150}" viewBox="180 90 440 ${kind==='hood'?540:600}" preserveAspectRatio="xMidYMin meet"><image href="img/orig_${id}.jpg" width="800" height="812"/></svg>`)};
-const winter=(id,name,price,kind,desc)=>({id,name,price,sizes:SZ,models:MODELS,kind,desc,winter:1,art:garment('al',kind)});
+const garment=id=>{const m=MODELS.find(x=>x[0]===id)||MODELS[0];return `<img src="img/invierno/sudadera_${m[0]}.webp" alt="Sudadera ${m[1]}" loading="lazy" style="width:100%;height:100%;object-fit:contain">`};
+const winter=(id,name,price,kind,desc)=>({id,name,price,sizes:SZ,models:MODELS,kind,desc,winter:1,art:garment('al')});
 const PRODUCTS=[
  tee('al','Camiseta Vespino AL','Blanca. Detrás, la AL negra con su manillar y su historia; delante, escudo y nombre.'),
  tee('alx','Camiseta Vespino ALX negra','Negra. La ALX blanca con letras rojas; delante, escudo y nombre.'),
@@ -113,11 +109,11 @@ const PRODUCTS=[
  {id:'gorro',name:'Gorro con escudo',price:22,winter:1,sizes:['S','M','L'],desc:'Negro, con el escudo del club impreso al frente. Se fabrica bajo pedido y llega en 5–8 días. Tallas S, M y L.',
   art:`<img src="img/gorro.png" alt="Gorro negro con el escudo de Clásicas 49cc" style="width:100%;height:100%;object-fit:contain">`},
  {id:'braga',soon:1,name:'Braga de cuello polar',price:10,winter:1,desc:'Forro polar negro para las rutas de frío, con el escudo y CLÁSICAS 49CC. Talla única.',
-  art:sv(`<path d="M92 70 Q150 86 208 70 L214 236 Q150 254 86 236 Z" fill="${K}"/><path d="M92 70 Q150 86 208 70" fill="none" stroke="#333" stroke-width="6"/><path d="M86 236 Q150 254 214 236" fill="none" stroke="#333" stroke-width="6"/><image href="logo.png" x="116" y="104" width="68" height="68"/><text x="150" y="204" text-anchor="middle" fill="${W}" style="${F};font-size:17px;letter-spacing:1px">CLÁSICAS 49CC</text>`)},
+  art:`<img src="img/invierno/braga.webp" alt="Braga de cuello negra con el escudo del club" loading="lazy" style="width:100%;height:100%;object-fit:contain">`},
  {id:'parche',soon:1,name:'Parche bordado',price:6,desc:'Escudo de Clásicas 49cc Córdoba, 8 cm, termoadhesivo.',
-  art:sv(`<circle cx="150" cy="150" r="118" fill="${K}"/><image href="logo.png" x="38" y="38" width="224" height="224"/><circle cx="150" cy="150" r="106" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="5 4"/>`)},
+  art:`<img src="img/invierno/parche.webp" alt="Parche bordado con el escudo del club" loading="lazy" style="width:100%;height:100%;object-fit:contain">`},
  {id:'pegatina',soon:1,name:'Pegatina del escudo',price:2,desc:'Vinilo troquelado resistente al agua, 9 cm. Para casco, escudo o baúl.',
-  art:sv(`<image href="logo.png" x="40" y="40" width="220" height="220"/>`)}
+  art:`<img src="img/invierno/pegatina.webp" alt="Pegatina con el escudo del club" loading="lazy" style="width:100%;height:100%;object-fit:contain">`}
 ];
 let cart=store.get('c49_cart',[]);
 const precio=p=>{const o=+((window.C49_CFG||{}).tienda?.precios||{})[p.id];return o>0?o:p.price};

@@ -29,4 +29,5 @@
 .pe-pasos li+li::after{content:"";position:absolute;top:9px;right:50%;width:100%;height:3px;background:light-dark(#d8d4cb,#444)}.pe-pasos li.ya{color:inherit}.pe-pasos li.ya::before,.pe-pasos li.ya::after{background:var(--g)!important}.pe-pasos li.es b{font-weight:700}
 .pe-dice{margin:0}.pe-fotos{display:flex;gap:10px;flex-wrap:wrap}.pe-fotos img{width:min(200px,46%);border-radius:6px}.pe-env{display:grid;gap:8px;margin-top:8px;justify-items:start}.pe-env label{width:100%}
 @media(max-width:480px){.pe-pasos li{font-size:12.5px}}
-#disenador .btn:not(.ghost),#acPedidos .btn:not(.ghost),.adm-ped .btn:not(.ghost){background:light-dark(var(--k),var(--r));border-color:light-dark(var(--k),var(--r))}
+#disenador .btn:not(.ghost),#shopW .btn:not(.ghost),#shop .btn:not(.ghost),#acPedidos .btn:not(.ghost),.adm-ped .btn:not(.ghost){background:light-dark(var(--k),var(--r));border-color:light-dark(var(--k),var(--r))}
+#shopW .art,#shop .art{background:#ECEBE6}#shopW .art img[src$="gorro.png"]{mix-blend-mode:multiply}
