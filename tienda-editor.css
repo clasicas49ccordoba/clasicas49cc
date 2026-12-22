@@ -8,7 +8,7 @@
 .ed-area{position:absolute;overflow:hidden;outline:2px dashed #C42F2B;outline-offset:1px}
 .ed-area img{position:absolute;max-width:none;cursor:grab;touch-action:none;user-select:none}.ed-area img:active{cursor:grabbing}.ed-area img.on{outline:2px solid #1769e0}
 .ed-zonas{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ed-zonas button{min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid light-dark(#d8d4cb,#444);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
-.ed-zonas button[aria-pressed=true]{background:var(--k);color:#fff;border-color:var(--k)}.ed-zonas button.con::after{content:" ✓";color:var(--g)}
+.ed-zonas button[aria-pressed=true]{background:light-dark(var(--k),var(--r));color:#fff;border-color:light-dark(var(--k),var(--r))}.ed-zonas button.con::after{content:" ✓";color:var(--g)}
 .ed-der fieldset{border:0;border-top:1px solid light-dark(#d8d4cb,#333);margin:16px 0 0;padding:14px 0 0}.ed-der fieldset[hidden]{display:none}.ed-der legend{float:left;width:100%;margin-bottom:10px}.ed-der legend+*{clear:both}
 .ed-cols{display:flex;gap:8px;flex-wrap:wrap}.ed-cols button{width:44px;height:44px;border-radius:50%;border:2px solid light-dark(#b8b3a8,#555);background:var(--c);cursor:pointer;padding:0}.ed-cols button[aria-pressed=true]{outline:3px solid var(--r);outline-offset:2px}
 .btn.sm{min-height:44px;font-size:16px;padding:8px 14px}
@@ -29,3 +29,4 @@
 .pe-pasos li+li::after{content:"";position:absolute;top:9px;right:50%;width:100%;height:3px;background:light-dark(#d8d4cb,#444)}.pe-pasos li.ya{color:inherit}.pe-pasos li.ya::before,.pe-pasos li.ya::after{background:var(--g)!important}.pe-pasos li.es b{font-weight:700}
 .pe-dice{margin:0}.pe-fotos{display:flex;gap:10px;flex-wrap:wrap}.pe-fotos img{width:min(200px,46%);border-radius:6px}.pe-env{display:grid;gap:8px;margin-top:8px;justify-items:start}.pe-env label{width:100%}
 @media(max-width:480px){.pe-pasos li{font-size:12.5px}}
+#disenador .btn:not(.ghost),#acPedidos .btn:not(.ghost),.adm-ped .btn:not(.ghost){background:light-dark(var(--k),var(--r));border-color:light-dark(var(--k),var(--r))}
