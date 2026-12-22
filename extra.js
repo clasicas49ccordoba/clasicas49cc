@@ -363,6 +363,7 @@ function aplicaCfg(c){
     if (k && SECS.some(x => x[0] === k) && k !== 'tienda') a.classList.toggle('sec-off', off.includes(k)); });
   window.C49_CFG = c; window.C49_renderShop?.(); window.C49_TEMAS?.pon(T['tema-web']);
   try { window.C49_reels(T.reels ? JSON.parse(T.reels) : null); } catch { window.C49_reels(); }
+  try { window.C49_hechas(JSON.parse(T['rutas-hechas'] || '[]'), JSON.parse(T['rutas-fuera'] || '[]')); } catch {}
   try { if (T['ruta-proxima']) { const id = next.id; if (window.C49_setNext(JSON.parse(T['ruta-proxima']))) { pintaNext(); if (next.id !== id) { loadList(); miraRuta(); } } } } catch {}
   const v = location.hash.slice(1).split('/')[0];
   if (v && !document.querySelector('#v-' + CSS.escape(v) + '.on') && document.getElementById('v-' + v)) dispatchEvent(new HashChangeEvent('hashchange'));
@@ -482,6 +483,11 @@ document.addEventListener('submit', async e => {
   if (f.cartel.files[0]) { b.disabled = true; b.textContent = 'Subiendo el cartel…';
     try { o.cartel = await subeFoto(f.cartel); } catch (err) { b.disabled = false; b.textContent = 'Guardar'; say($('#admRutaMsg'), 'err', errTxt(err) || 'No se ha podido subir el cartel. Prueba con otra imagen.'); return; } }
   BORR = BORR || { textos: {}, imagenes: {} }; BORR.textos['ruta-proxima'] = JSON.stringify(o);
+  // la que había: si ya se hizo pasa a «Salidas anteriores»; si solo ha cambiado de día, no
+  if (next.date && next.date !== o.date) { const T = CFG.textos || {}, lee = k => { try { return JSON.parse(T[k] || '[]'); } catch { return []; } };
+    const [y, mm, d] = next.date.split('-').map(Number), hecha = new Date(y, mm - 1, d + 1) <= new Date();
+    if (hecha) BORR.textos['rutas-hechas'] = JSON.stringify([...lee('rutas-hechas').filter(x => x.date !== next.date), { date: next.date, title: next.title, prov: next.prov, cartel: next.cartel || '' }].slice(-20));
+    BORR.textos['rutas-fuera'] = JSON.stringify([...lee('rutas-fuera').filter(x => x !== next.id), ...(hecha ? [] : [next.id])].filter(x => x !== 'r-' + o.date).slice(-20)); }
   await guardaCfg(b);
 });
 async function subeFoto(inp){ const [f] = await photos(inp, 1); if (!f) throw new Error('vacio'); return (await post({ tipo:'subirImagen', token: SES.token, foto: f })).url; }
@@ -715,6 +721,29 @@ $('#upAcc')?.addEventListener('submit', e => { e.preventDefault();
   if (!nombre || !email || clave.length < 6) { say($('#regMsg'), 'err', 'Rellena tu nombre, tu correo y una contraseña de al menos 6 caracteres.'); return; }
   if (!telOk(telefono)) { say($('#regMsg'), 'err', TEL_MAL); $('#regTel').focus(); return; }
   acceder(e.target, { tipo:'registro', nombre, email, clave, telefono, web: $('#regWeb').value }, '#regMsg'); });
+/* contraseña olvidada: código por correo */
+const olv = on => { $('#inForm').hidden = on; $('#olvForm').hidden = !on; $('#olvPaso2').hidden = true; $('#olvEmail').readOnly = false; $('#olvMsg').innerHTML = ''; $('#olvCod').value = $('#olvPass').value = '';
+  $('#olvTxt').textContent = 'Pon tu correo y te mandamos un código para cambiarla.'; $('#olvForm button[type=submit]').textContent = 'Mandarme el código'; };
+$('#olvBtn')?.addEventListener('click', () => { olv(true); $('#olvEmail').value = $('#inEmail').value; $('#olvEmail').focus(); });
+$('#olvNo')?.addEventListener('click', () => { olv(false); $('#inEmail').focus(); });
+$('#olvForm')?.addEventListener('submit', async e => { e.preventDefault(); const m = $('#olvMsg'), b = e.target.querySelector('button[type=submit]'), email = $('#olvEmail').value.trim();
+  if ($('#olvPaso2').hidden) {
+    if (!/^\S+@\S+\.\S{2,}$/.test(email)) { say(m, 'err', 'Pon tu correo.'); return; }
+    b.disabled = true; b.textContent = 'Un momento…'; let ok = false;
+    try { await post({ tipo:'olvido', email }); ok = true; } catch (err) { say(m, 'err', errTxt(err) || esc(err.message)); }
+    b.disabled = false; b.textContent = ok ? 'Cambiar la contraseña' : 'Mandarme el código'; if (!ok) return;
+    m.innerHTML = ''; $('#olvPaso2').hidden = false; $('#olvEmail').readOnly = true; $('#olvTxt').textContent = 'Si ese correo tiene cuenta, te acaba de llegar un código. Mira también en Spam. Vale 30 minutos.'; $('#olvCod').focus(); return; }
+  const codigo = $('#olvCod').value.replace(/\s/g, ''), clave = $('#olvPass').value;
+  if (!/^\d{6}$/.test(codigo)) { say(m, 'err', 'Pon el código de 6 cifras que te hemos mandado.'); return; }
+  if (clave.length < 6) { say(m, 'err', 'La contraseña tiene que tener al menos 6 caracteres.'); return; }
+  await acceder(e.target, { tipo:'nuevaClave', email, codigo, clave }, '#olvMsg'); if (SES) olv(false); });
+/* borrar la cuenta */
+$('#borraForm')?.addEventListener('submit', async e => { e.preventDefault(); const m = $('#borraMsg'), b = e.target.querySelector('button'), clave = $('#borraPass').value;
+  if (!clave) { say(m, 'err', 'Escribe tu contraseña.'); return; }
+  b.disabled = true; b.textContent = 'Borrando…';
+  try { await post({ tipo:'borrarCuenta', token: SES?.token || '', clave }); e.target.reset(); $('#acBorra').open = false; $('#acTel').value = ''; setSes(null); say($('#inMsg'), 'ok', 'Tu cuenta está borrada. Gracias por haber estado.'); loadList(); scrollTo(0, 0); }
+  catch (err) { if (err.message === 'cuenta') setSes(null); else say(m, 'err', errTxt(err) || esc(err.message)); }
+  finally { b.disabled = false; b.textContent = 'Borrar mi cuenta para siempre'; } });
 $('#acOutBtn')?.addEventListener('click', () => { setSes(null); $('#acTel').value = ''; });
 $('#telForm')?.addEventListener('submit', async e => { e.preventDefault(); const m = $('#telMsg'), b = e.target.querySelector('button'), v = $('#acTel').value.trim();
   if (!telOk(v)) { say(m, 'err', TEL_MAL); return; }
@@ -876,12 +905,14 @@ $('#sosForm')?.addEventListener('submit', async e => {
   e.preventDefault(); const m = $('#sosMsg'), b = e.target.querySelector('button[type=submit]'), t = b.textContent;
   const que = $('#sosQue').value, moto = $('#sosMoto').value.trim(), donde = $('#sosDonde').value.trim();
   b.disabled = true; b.textContent = 'Buscando tu ubicación…'; m.innerHTML = '';
-  const pos = await new Promise(ok => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok(p.coords), () => ok(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }) : ok(null));
+  const pos = await new Promise(ok => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok(p.coords), () => ok(null), { enableHighAccuracy: true, timeout: navigator.onLine ? 12000 : 30000, maximumAge: 30000 }) : ok(null));
   b.disabled = false; b.textContent = t;
   if (!pos && !donde) { say(m, 'err', 'No hemos podido saber dónde estás. Activa la ubicación del móvil o escribe el sitio en «Dónde estás».'); $('#sosDonde').focus(); return; }
   const txt = ['*Me he quedado tirado y necesito ayuda*', `Avería: ${que}`, moto && `Moto: ${moto}`, donde && `Sitio: ${donde}`,
     pos && `Ubicación: https://www.google.com/maps?q=${pos.latitude.toFixed(5)},${pos.longitude.toFixed(5)}`].filter(Boolean).join('\n');
-  say(m, 'ok', `${pos ? 'Ubicación lista.' : 'No tenemos tu ubicación exacta, va solo el sitio que has escrito.'} Todavía no se ha enviado nada: abre WhatsApp y elige el grupo.<br><a class="btn" style="margin-top:10px" href="${wa(txt)}" target="_blank" rel="noopener">Mandar por WhatsApp</a>`);
+  const sms = `<a class="btn ghost" style="margin-top:10px" href="sms:?&body=${encodeURIComponent(txt.replace(/\*/g, ''))}">Mandar por SMS</a>`;
+  if (!navigator.onLine) { say(m, 'ok', `No tienes internet, así que WhatsApp no saldrá hasta que vuelva.${pos ? `<br>Tus coordenadas: <b>${pos.latitude.toFixed(5)}, ${pos.longitude.toFixed(5)}</b>. Si llamas al 112, díctalas.` : ''}<br>${sms}`); return; }
+  say(m, 'ok', `${pos ? 'Ubicación lista.' : 'No tenemos tu ubicación exacta, va solo el sitio que has escrito.'} Todavía no se ha enviado nada: abre WhatsApp y elige el grupo.<br><a class="btn" style="margin-top:10px" href="${wa(txt)}" target="_blank" rel="noopener">Mandar por WhatsApp</a> ${sms}`);
 });
 (() => {
   const f = $('#mezForm'), r = $('#mezRes'); if (!f) return;
@@ -890,6 +921,12 @@ $('#sosForm')?.addEventListener('submit', async e => {
   f.addEventListener('input', calc); f.addEventListener('submit', e => e.preventDefault()); calc();
 })();
 })();
+
+// Sin internet: la web se abre con la copia guardada en el móvil (sw.js)
+if ('serviceWorker' in navigator && location.pathname.startsWith('/clasicas49cc/')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+(() => { let x; const pon = () => { if (navigator.onLine) { x?.remove(); x = null; return; } if (x) return;
+  x = document.createElement('div'); x.className = 'sin-red'; x.setAttribute('role', 'status'); x.innerHTML = 'Sin internet. Puedes usar <a href="#en-ruta">En ruta y la calculadora de mezcla</a>.'; document.body.prepend(x); };
+  addEventListener('online', pon); addEventListener('offline', pon); pon(); })();
 
 // Menú en móvil
 (() => {

@@ -25,7 +25,7 @@ const ROUTES=[
   {id:'r-2026-02-22',date:'2026-02-22',title:'Ruta del 22 de febrero',prov:'Córdoba',drive:DRV+'13KVZRiooRHE2NkCSEzNpwFq1zALG28Y4',pics:[['img/rutas/r0222_1.jpg','Parada en la sierra'],['img/rutas/r0222_2.jpg','La AL abriendo la fila'],['img/rutas/r0222_3.jpg','Vuelta al pueblo']]}
 ];
 const NEXT={id:'r-2026-12-26',date:'2026-12-26',title:'Papanoelada Motera 2026',quedada:'10:00',hora:'11:30',lugar:'Recinto Ferial El Arenal',prov:'Córdoba',
-  nota:'Llega con tiempo, aparca bien y sigue las indicaciones de la organización. El recorrido depende de la autorización municipal y puede cambiar.',
+  nota:'Salida abierta: puedes venir con cualquier moto, clásica o moderna. Llega con tiempo, aparca bien y sigue las indicaciones de la organización. El recorrido depende de la autorización municipal y puede cambiar.',
   recorrido:'Recinto Ferial El Arenal, Puente del Arenal, Av. de Cádiz, Puente de San Rafael, Av. de Vallellano, Paseo de la Victoria, Av. de Cervantes, Av. de América, Plaza de Colón, Av. de Ollerías, Ronda del Marrubial'};
 // «Quedada a las 10:00, salida sobre las 11:30. Recinto Ferial El Arenal»
 const textoSalida=o=>{const h=o.quedada?'quedada a las '+o.quedada+(o.hora?', salida sobre las '+o.hora:''):o.hora?'a las '+o.hora:'';const t=[h,o.lugar].filter(Boolean).join(o.quedada?'. ':', ')||'Hora y punto de salida por confirmar';return t[0].toUpperCase()+t.slice(1)};
@@ -38,6 +38,14 @@ const REELS=[
 const reelOk=r=>r&&/^https:\/\/(www\.)?instagram\.com\/[\w./-]+/.test(r.u||'')&&/^(img\/|https:\/\/)/.test(r.f||'')&&r.t;
 window.C49_reels=l=>{const L=(Array.isArray(l)?l:REELS).filter(reelOk).slice(0,3);window.C49_REELS=L;$('#hmReels').hidden=!L.length;
   $('#homeReels').innerHTML=L.map(r=>`<a href="${esc(r.u)}" target="_blank" rel="noopener"><span class="re-f"><img src="${esc(r.f)}" alt="" loading="lazy" width="540" height="960" referrerpolicy="no-referrer"></span><b>${esc(r.t)}</b></a>`).join('')};
+// Las salidas que ya han pasado y aún no tienen fotos salen solas en «Salidas anteriores», con su cartel
+const FUERA=new Set();
+const pasada=f=>{const [y,m,d]=f.split('-').map(Number),h=new Date();h.setHours(0,0,0,0);return new Date(y,m-1,d)<h};
+function hecha(o){if(!o||!/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')||!pasada(o.date)||FUERA.has('r-'+o.date)||ROUTES.some(r=>r.id==='r-'+o.date))return;
+  const c=/^(img\/|https:\/\/)/.test(o.cartel||'')?o.cartel:'';
+  ROUTES.push({id:'r-'+o.date,date:o.date,title:o.title||'Salida',prov:PROVS.includes(o.prov)?o.prov:'Córdoba',drive:'',cartel:c,pics:[[c||'img/compartir.jpg',c?'Cartel de '+(o.title||'la salida'):'']]})}
+window.C49_hechas=(l,fuera)=>{(fuera||[]).forEach(id=>{FUERA.add(id);const i=ROUTES.findIndex(r=>r.id===id&&!r.drive);if(i>=0)ROUTES.splice(i,1)});(l||[]).forEach(hecha);renderHome();renderRoutes();fillRouteSelect()};
+hecha(NEXT);
 NEXT.start=textoSalida(NEXT);NEXT.when=fmtDate(NEXT.date);window.C49_NEXT=NEXT;window.C49_ROUTES=ROUTES;
 const qs0=new URLSearchParams(location.search);if(qs0.has('dueno'))localStorage.setItem('c49_dueno',qs0.get('dueno')==='no'?'':'1');
 const OWNER=!!localStorage.getItem('c49_dueno');document.body.classList.toggle('owner',OWNER);
@@ -59,10 +67,10 @@ function renderNext(){const n=diasPara(),[y,m,d]=NEXT.date.split('-').map(Number
 // El administrador puede cambiar la próxima salida desde la web
 window.C49_setNext=o=>{if(!o||!/^\d{4}-\d{2}-\d{2}$/.test(o.date||''))return false;
   Object.assign(NEXT,{id:'r-'+o.date,date:o.date,title:o.title||'Próxima ruta',quedada:o.quedada||'',hora:o.hora||'',lugar:o.lugar||'',nota:o.nota||'',recorrido:o.recorrido||'',cartel:/^(img\/|https:\/\/)/.test(o.cartel||'')?o.cartel:CARTEL['r-'+o.date]||'',prov:PROVS.includes(o.prov)?o.prov:'Córdoba',start:textoSalida(o)});
-  NEXT.when=fmtDate(NEXT.date);renderNext();renderRoutes();return true};
+  hecha(NEXT);NEXT.when=fmtDate(NEXT.date);renderNext();renderHome();renderRoutes();fillRouteSelect();return true};
 function renderHome(){
   const list=[...ROUTES].sort((a,b)=>b.date.localeCompare(a.date));
-  $('#homeRoutes').innerHTML=list.slice(0,3).map(r=>`<a href="#rutas" data-goto-after="${r.id}"><img src="${r.pics[0][0]}" alt="${esc(r.pics[0][1])}" loading="lazy"><span><b>${esc(r.title)}</b>${fmtDate(r.date)} · ${esc(r.prov)}</span></a>`).join('');
+  $('#homeRoutes').innerHTML=list.slice(0,3).map(r=>`<a href="#rutas" data-goto-after="${r.id}"><img src="${esc(r.pics[0][0])}" alt="${esc(r.pics[0][1])}" loading="lazy" referrerpolicy="no-referrer"${r.cartel?' class="es-cartel"':''}><span><b>${esc(r.title)}</b>${fmtDate(r.date)} · ${esc(r.prov)}</span></a>`).join('');
   const feat=[['img/invierno/sudadera_alxb.webp','Sudadera de tu moto',32],['img/gorro.png','Gorro con escudo',22],['img/orig_gl.jpg','Camiseta de tu modelo',18]];
   $('#homeShop').innerHTML=feat.map(([src,n,pr])=>`<a href="#tienda"><img src="${src}" alt="${esc(n)}" loading="lazy">${esc(n)}<span class="price">${pr} €</span></a>`).join('');
   $('#homeProvs').innerHTML=PROVS.map(p=>{const on=ACTIVE.includes(p);return `<a href="${on?'#rutas':'#provincias'}" class="${on?'on':''}"><b>${p}</b>${on?'Activa':'Próximamente'}</a>`}).join('');
@@ -78,8 +86,8 @@ function renderRoutes(){
   const list=ROUTES.filter(r=>fProv==='Todas'||r.prov===fProv).sort((a,b)=>b.date.localeCompare(a.date));
   $('#routeList').innerHTML=list.length?list.map(r=>{
     const extra=ok.filter(u=>u.route===r.id);
-    return `<article class="route" id="${r.id}"><img class="cover" src="${r.pics[0][0]}" alt="${esc(r.pics[0][1])}" loading="lazy"><header><div class="date"><span>${fmtDate(r.date,{month:'short'}).toUpperCase()}</span><b>${+r.date.slice(8)}</b></div><div><h3>${esc(r.title)}</h3><span class="muted">${fmtDate(r.date)} · ${esc(r.prov)} · <a href="${r.drive}" target="_blank" rel="noopener">Todas las fotos y vídeos ↗</a></span></div><a class="btn ghost" href="#subir" data-up="${r.id}" style="margin-left:auto">Subir fotos</a></header>
-    <div class="gal" tabindex="0" aria-label="Galería de ${esc(r.title)}">${r.pics.slice(1).map(p=>`<figure><img src="${p[0]}" alt="${esc(p[1])}" loading="lazy"><figcaption>${esc(p[1])}</figcaption></figure>`).join('')}${extra.map(u=>`<figure>${u.kind==='video'?`<video src="${u.src}" controls muted></video>`:u.kind==='link'?`<a class="ph" style="display:grid;place-items:center;text-decoration:none;font-weight:600" href="${esc(u.src)}">Ver vídeo ↗</a>`:`<img src="${u.src}" alt="Foto de ${esc(u.name)}">`}<figcaption>Por ${esc(u.name)}</figcaption></figure>`).join('')}</div></article>`}).join('')
+    return `<article class="route" id="${r.id}">${r.cartel?`<a class="rt-cartel rt-pas" href="${esc(r.cartel)}" target="_blank" rel="noopener"><img src="${esc(r.cartel)}" alt="${esc(r.pics[0][1])}. Se abre en grande" loading="lazy" referrerpolicy="no-referrer"></a>`:`<img class="cover" src="${esc(r.pics[0][0])}" alt="${esc(r.pics[0][1])}" loading="lazy">`}<header><div class="date"><span>${fmtDate(r.date,{month:'short'}).toUpperCase()}</span><b>${+r.date.slice(8)}</b></div><div><h3>${esc(r.title)}</h3><span class="muted">${fmtDate(r.date)} · ${esc(r.prov)}${r.drive?` · <a href="${r.drive}" target="_blank" rel="noopener">Todas las fotos y vídeos ↗</a>`:' · ¿Estuviste? Manda tus fotos y vídeos.'}</span></div><a class="btn ghost" href="#subir" data-up="${r.id}" style="margin-left:auto">Subir fotos</a></header>
+    <div class="gal"${r.pics.length>1||extra.length?` tabindex="0" aria-label="Galería de ${esc(r.title)}"`:' hidden'}>${r.pics.slice(1).map(p=>`<figure><img src="${p[0]}" alt="${esc(p[1])}" loading="lazy"><figcaption>${esc(p[1])}</figcaption></figure>`).join('')}${extra.map(u=>`<figure>${u.kind==='video'?`<video src="${u.src}" controls muted></video>`:u.kind==='link'?`<a class="ph" style="display:grid;place-items:center;text-decoration:none;font-weight:600" href="${esc(u.src)}">Ver vídeo ↗</a>`:`<img src="${u.src}" alt="Foto de ${esc(u.name)}">`}<figcaption>Por ${esc(u.name)}</figcaption></figure>`).join('')}</div></article>`}).join('')
   :`<p class="route">Aún no hay rutas en ${esc(fProv)}. <a href="#provincias">¿La coordinas tú?</a></p>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#provFilter button,.rt-all');if(b){if(b.matches('.rt-all'))e.preventDefault();fProv=b.dataset.p;renderRoutes()}

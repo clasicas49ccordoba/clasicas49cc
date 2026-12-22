@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 <link rel="stylesheet" href="tienda-editor.css">
 <link rel="stylesheet" href="club.css">
 <link rel="stylesheet" href="temas.css?v=3">
@@ -270,6 +270,8 @@
           <li data-edit="reglamento-13">Tener la moto o estar restaurándola de verdad.</li>
           <li data-edit="reglamento-14">Compartir los valores de respeto, compañerismo y pasión por los clásicos.</li>
           <li data-edit="reglamento-15">Cumplir las normas en rutas y eventos, y portarse con responsabilidad dentro y fuera del club.</li>
+          <li data-edit="reglamento-66"><b>Salidas abiertas:</b> el club es de clásicas, pero a las quedadas que se anuncian abiertas, como la Papanoelada, puede venir cualquiera con cualquier moto.</li>
+          <li data-edit="reglamento-67">La web también la puede usar cualquiera, tenga o no una clásica.</li>
           <li data-edit="reglamento-16">Para salir de ruta, la moto tiene que llevar el seguro en vigor y la documentación en regla.</li>
         </ol>
       </article>
@@ -465,7 +467,19 @@
           <label>Contraseña<input id="inPass" type="password" required autocomplete="current-password"></label>
           <button class="btn" type="submit">Entrar</button>
           <div id="inMsg" role="status"></div>
-          <p class="muted" style="font-size:14px">¿Has olvidado la contraseña? Escríbenos a <a href="mailto:clasicas49ccordoba@gmail.com">clasicas49ccordoba@gmail.com</a>.</p>
+          <button type="button" class="ac-link" id="olvBtn">¿Has olvidado la contraseña?</button>
+        </form>
+        <form id="olvForm" class="ac-box" novalidate hidden>
+          <h3>Contraseña nueva</h3>
+          <p class="muted" id="olvTxt">Pon tu correo y te mandamos un código para cambiarla.</p>
+          <label>Correo<input id="olvEmail" type="email" required autocomplete="email"></label>
+          <div id="olvPaso2" hidden>
+            <label>Código de 6 cifras<input id="olvCod" type="text" inputmode="numeric" maxlength="8" autocomplete="one-time-code"></label>
+            <label>Contraseña nueva (mínimo 6 caracteres)<input id="olvPass" type="password" minlength="6" autocomplete="new-password"></label>
+          </div>
+          <button class="btn" type="submit">Mandarme el código</button>
+          <div id="olvMsg" role="status"></div>
+          <button type="button" class="ac-link" id="olvNo">Volver a entrar</button>
         </form>
         <form id="upAcc" class="ac-box" novalidate>
           <h3>Crear cuenta</h3>
@@ -518,6 +532,15 @@
         <p data-edit="cuenta-9" class="muted">Los temas que has abierto y en los que has respondido. Se pueden leer y seguir respondiendo, pero no modificar.</p>
         <div id="acTemas"></div>
       </div>
+      <details class="ac-box ac-borra" id="acBorra" style="margin-top:24px">
+        <summary>Borrar mi cuenta</summary>
+        <p>Se borran para siempre tu cuenta, tu teléfono, tus motos guardadas, tus anuncios, tus mensajes, tus sellos y tus inscripciones a rutas. Lo que escribiste en Mecánica se queda, pero sin tu nombre. No se puede deshacer.</p>
+        <form id="borraForm" novalidate>
+          <label>Escribe tu contraseña para confirmarlo<input id="borraPass" type="password" autocomplete="current-password"></label>
+          <button class="btn" type="submit">Borrar mi cuenta para siempre</button>
+          <div id="borraMsg" role="status"></div>
+        </form>
+      </details>
     </div>
   </div>
 </section>
@@ -625,14 +648,14 @@
 </footer>
 
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
-<script src="app.js?v=3"></script>
-<script src="extra.js?v=5"></script>
+<script src="app.js?v=4"></script>
+<script src="extra.js?v=6"></script>
 <script src="tienda-datos.js"></script>
 <script src="tienda-prendas.js"></script>
 <script src="tienda-textos.js"></script>
 <script src="tienda-editor.js"></script>
 <script src="pedidos.js?v=2"></script>
-<script src="club.js?v=2"></script>
+<script src="club.js?v=3"></script>
 <script src="temas.js?v=3"></script>
 </body>
 </html>

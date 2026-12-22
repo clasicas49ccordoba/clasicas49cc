@@ -95,7 +95,7 @@ document.addEventListener('submit', async e => {
 /* ---------- códigos (administrador) ---------- */
 async function codigos() {
   dlg('<h3>Sellos de las rutas</h3><p class="muted">Cargando…</p>');
-  const N = window.C49_NEXT, rutas = [N, ...window.C49_ROUTES].map(r => ({ id: r.id, titulo: r.title, fecha: r.date }));
+  const N = window.C49_NEXT, rutas = [N, ...window.C49_ROUTES.filter(r => r.id !== N.id)].map(r => ({ id: r.id, titulo: r.title, fecha: r.date }));
   try { const j = await post({ tipo: 'codigos', token: X.ses().token, rutas });
     dlg(`<h3>Sellos de las rutas</h3><p>Di el código en la salida, mejor al final. Cada persona lo escribe en «Tu cuenta» y se lleva el sello. No lo pongas en Instagram ni en el grupo.</p><div class="ps-cods">${j.codigos.map(c => `<div><span><b>${esc(c.titulo)}</b><span class="muted">${fecha(c.fecha)} · ${c.sellos} ${c.sellos === 1 ? 'sello puesto' : 'sellos puestos'}</span></span><code>${esc(c.codigo)}</code><label class="ac-check"><input type="checkbox" data-cod="${esc(c.ruta)}" ${c.activo ? 'checked' : ''}> Se puede usar</label></div>`).join('')}</div><button class="btn" data-close>Cerrar</button>`);
   } catch (err) { dlg(`<h3>Sellos de las rutas</h3><p>${/desconocido/i.test(err.message) ? 'Falta actualizar el servidor para usar los sellos.' : 'No se han podido cargar. Prueba otra vez en un momento.'}</p><button class="btn" data-close>Cerrar</button>`); }
