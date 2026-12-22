@@ -263,6 +263,9 @@ body.owner .hm-shop.shop-only{display:grid!important}
 .rt-next h3{font-size:30px;margin:4px 0}
 .rt-form{max-width:none;margin-top:12px}
 .rt-next h4{font:700 22px Oswald,sans-serif;margin:0 0 10px}
+.rt-novoy{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#ddd)}
+.rt-novoy p{margin:0 0 8px}
+.rt-novoy button{min-height:44px;margin:0 8px 8px 0}
 .rt-people{margin:0;padding-left:22px;columns:2;column-gap:24px}
 .rt-people li{break-inside:avoid;padding:3px 0}
 .rt-people span{color:var(--mute)}

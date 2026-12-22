@@ -34,7 +34,7 @@ NEXT.cartel='img/carteles/papanoelada-2026.webp';const CARTEL={[NEXT.id]:NEXT.ca
 const REELS=[
  {t:'Así es nuestra web',u:'https://www.instagram.com/clasicas49ccordoba/reel/DhQ5ny8iw6V/',f:'img/reels/asi-es-nuestra-web.webp'},
  {t:'Papanoelada Motera 2026',u:'https://www.instagram.com/clasicas49ccordoba/reel/DhQ0kxTimEX/',f:'img/reels/papanoelada-motera.webp'},
- {t:'Tu 49 por dentro: la onda que rebota en el escape',u:'https://www.instagram.com/clasicas49ccordoba/reel/DhJcFrPiRhA/',f:'img/reels/tu-49-por-dentro.webp'}];
+ {t:'Motor de 2 tiempos: así funciona por dentro',u:'https://www.instagram.com/clasicas49ccordoba/reel/DhJcFrPiRhA/',f:'img/reels/motor-de-2-tiempos.webp'}];
 const reelOk=r=>r&&/^https:\/\/(www\.)?instagram\.com\/[\w./-]+/.test(r.u||'')&&/^(img\/|https:\/\/)/.test(r.f||'')&&r.t;
 window.C49_reels=l=>{const L=(Array.isArray(l)?l:REELS).filter(reelOk).slice(0,3);window.C49_REELS=L;$('#hmReels').hidden=!L.length;
   $('#homeReels').innerHTML=L.map(r=>`<a href="${esc(r.u)}" target="_blank" rel="noopener"><span class="re-f"><img src="${esc(r.f)}" alt="" loading="lazy" width="540" height="960" referrerpolicy="no-referrer"></span><b>${esc(r.t)}</b></a>`).join('')};

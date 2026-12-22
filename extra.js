@@ -142,13 +142,27 @@ $('#rtForm')?.addEventListener('submit', async e => {
   try {
     const j = await post(d);
     say(m, 'ok', `${j.ya ? `Ya estabas apuntado, ${esc(d.nombre)}. Hemos guardado los cambios.` : `Apuntado, ${esc(d.nombre)}.`} Ahora avisa en el grupo de Rutas: <a class="btn" style="margin-top:8px" href="${wa(txt)}" target="_blank" rel="noopener">Avisar en el grupo de Rutas</a>`);
-    e.target.reset(); loadList();
+    e.target.reset(); loadList(); pintaNoVoy(true);
   } catch (err) {
     if (err.message === 'cuenta') { setSes(null); return; }
     say(m, 'err', errTxt(err) || (err.message === 'sin-servidor' ? offline : 'No se ha podido guardar.') + ` Apúntate por WhatsApp: <a href="${wa(txt)}" target="_blank" rel="noopener">mandar mensaje al grupo de Rutas</a>.`);
   } finally { b.disabled = false; b.textContent = 'Apuntarme'; }
 });
 loadList();
+/* quitarse de la ruta: solo sale si estás apuntado con tu cuenta */
+function pintaNoVoy(si, pregunta){ const x = $('#rtNoVoy'); if (!x) return; x.hidden = !si || !SES;
+  x.innerHTML = pregunta ? `<p><b>¿Te quitamos de la lista?</b></p><button type="button" class="btn" data-nv="si">Sí, quitarme</button><button type="button" class="btn ghost" data-nv="no">Sigo apuntado</button>`
+    : `<p class="muted">Estás apuntado a esta salida.</p><button type="button" class="btn ghost" data-nv="q">Ya no voy</button>`; }
+async function miraRuta(){ const id = next?.id, t = SES?.token; pintaNoVoy(false); if (!API || !t || !id) return;
+  try { const j = await post({ tipo:'miRuta', token: t, ruta: id }); if (SES?.token === t && next.id === id) pintaNoVoy(j.apuntado); } catch {} }
+$('#rtNoVoy')?.addEventListener('click', async e => {
+  const b = e.target.closest('[data-nv]'); if (!b) return; const m = $('#rtMsg');
+  if (b.dataset.nv !== 'si') { pintaNoVoy(true, b.dataset.nv === 'q'); return; }
+  b.disabled = true; b.textContent = 'Quitando…';
+  try { await post({ tipo:'noVoy', token: SES?.token || '', ruta: next.id, titulo: next.title });
+    pintaNoVoy(false); say(m, 'ok', 'Ya no estás en la lista. Si cambias de idea, te puedes volver a apuntar.'); loadList();
+  } catch (err) { if (err.message === 'cuenta') { setSes(null); return; } pintaNoVoy(true); say(m, 'err', errTxt(err) || 'No se ha podido quitar. Prueba otra vez en un rato.'); }
+});
 
 /* ---------- Taller: pedir un modelo nuevo ---------- */
 $('#mdForm')?.addEventListener('submit', async e => {
@@ -345,7 +359,7 @@ function aplicaCfg(c){
     if (k && SECS.some(x => x[0] === k) && k !== 'tienda') a.classList.toggle('sec-off', off.includes(k)); });
   window.C49_CFG = c; window.C49_renderShop?.(); window.C49_TEMAS?.pon(T['tema-web']);
   try { window.C49_reels(T.reels ? JSON.parse(T.reels) : null); } catch { window.C49_reels(); }
-  try { if (T['ruta-proxima']) { const id = next.id; if (window.C49_setNext(JSON.parse(T['ruta-proxima']))) { pintaNext(); if (next.id !== id) loadList(); } } } catch {}
+  try { if (T['ruta-proxima']) { const id = next.id; if (window.C49_setNext(JSON.parse(T['ruta-proxima']))) { pintaNext(); if (next.id !== id) { loadList(); miraRuta(); } } } } catch {}
   const v = location.hash.slice(1).split('/')[0];
   if (v && !document.querySelector('#v-' + CSS.escape(v) + '.on') && document.getElementById('v-' + v)) dispatchEvent(new HashChangeEvent('hashchange'));
 }
@@ -640,7 +654,7 @@ loadAds();
 /* ---------- Cuentas ---------- */
 const SKEY = 'c49_sesion';
 let SES = null; try { SES = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch {}
-function setSes(x){ SES = x; pintaAdmin(); if (!x) { MIS = []; paintMis(); MIST = null; paintMisTemas(); CHATS = []; paintChats(); } else if (!CHATS.length) loadChats(); if (x) localStorage.setItem(SKEY, JSON.stringify(x)); else localStorage.removeItem(SKEY); paintSes(); }
+function setSes(x){ SES = x; pintaAdmin(); if (!x) { MIS = []; paintMis(); MIST = null; paintMisTemas(); CHATS = []; paintChats(); } else if (!CHATS.length) loadChats(); if (x) localStorage.setItem(SKEY, JSON.stringify(x)); else localStorage.removeItem(SKEY); paintSes(); miraRuta(); }
 function paintSes(){
   document.body.classList.toggle('con-sesion', !!SES);
   const n = $('#navCuenta'); if (n) n.textContent = SES ? SES.nombre.split(' ')[0] : 'Entrar';
@@ -703,7 +717,8 @@ document.querySelectorAll('#acAvisos,#acAvisosMk').forEach(cb => cb.addEventList
   catch { e.target.checked = !on; say($('#acMsg'), 'err', 'No se ha podido cambiar. Prueba otra vez.'); }
 }));
 addEventListener('c49:route', e => { if (e.detail === 'cuenta') loadMe(); });
-addEventListener('storage', e => { if (e.key === SKEY) { try { SES = JSON.parse(e.newValue || 'null'); } catch { SES = null; } paintSes(); } });
+addEventListener('storage', e => { if (e.key === SKEY) { try { SES = JSON.parse(e.newValue || 'null'); } catch { SES = null; } paintSes(); miraRuta(); } });
+miraRuta();
 
 /* ---------- Mecánica: foro ---------- */
 let TEMAS = [], foCat = '', foQ = '', foOpen = null, foLoaded = false, foTo = null, foWant = null;
