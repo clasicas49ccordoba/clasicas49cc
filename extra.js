@@ -427,9 +427,7 @@ document.addEventListener('click', async e => { if (!e.target.closest('[data-adm
   aplicaCfg(CFG); await guardaCfg(e.target); });
 async function dlgPedidos(){
   showDlg('<h3>Pedidos de la tienda</h3><p class="muted">Cargando…</p>');
-  try { const j = await post({ tipo:'pedidos', token: SES.token });
-    $('#dlgBody').innerHTML = `<h3>Pedidos de la tienda</h3>${j.pedidos.length ? `<div class="adm-ped">${j.pedidos.map(p => `<div><b>${esc(p.n)}</b> · ${esc(p.total)} € · ${hace(p.fecha)}<br>${esc(p.nombre)} · ${esc(p.entrega)}<br><span class="muted">${esc(p.productos).replace(/\n/g, '<br>')}</span><br><small>${esc(p.estado)}</small></div>`).join('')}</div>` : '<p>Todavía no hay pedidos.</p>'}
-      <p class="muted">Están todos en la hoja «Pedidos». Cambia allí el estado cuando los prepares.</p><button class="btn" data-close>Cerrar</button>`;
+  try { await window.C49_pedidosAdmin($('#dlgBody'));
   } catch { $('#dlgBody').innerHTML = '<h3>Pedidos</h3><p>No se han podido cargar.</p><button class="btn" data-close>Cerrar</button>'; }
 }
 

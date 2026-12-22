@@ -167,7 +167,7 @@ function renderCart(){
   const pintar=()=>{if(!window.paypal||!$('#ppBtns'))return;
     window.paypal.Buttons({style:{layout:'vertical',color:'gold',shape:'rect',label:'pay'},
       onClick:(d,actions)=>datos()?actions.resolve():actions.reject(),
-      createOrder:async()=>{const j=await window.C49_post({tipo:'ppCrear',...datos()});return j.id},
+      createOrder:async()=>{const j=await window.C49_post({tipo:'ppCrear',token:JSON.parse(localStorage.getItem('c49_sesion')||'null')?.token,...datos()});return j.id},
       onApprove:async d=>{msg('<div class="ok">Confirmando el pago…</div>');
         try{const j=await window.C49_post({tipo:'ppCapturar',orderID:d.orderID});cart=[];saveCart();
           box.innerHTML=`<div class="ok"><b>¡Pedido ${esc(j.pedido)} pagado!</b> Total ${esc(j.total)} €. Te hemos mandado un correo con el resumen.</div><p style="margin-top:16px"><a class="btn" href="#inicio">Volver al inicio</a></p>`}
