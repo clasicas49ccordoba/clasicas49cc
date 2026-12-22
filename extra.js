@@ -341,7 +341,7 @@ function aplicaCfg(c){
   document.body.classList.toggle('owner', window.C49_TIENDA || !!localStorage.getItem('c49_dueno') || !!SES?.admin);
   document.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'); const k = h === 'taller/' ? 'taller' : h.startsWith('#') ? h.slice(1).split('/')[0] : null;
     if (k && SECS.some(x => x[0] === k) && k !== 'tienda') a.classList.toggle('sec-off', off.includes(k)); });
-  window.C49_CFG = c; window.C49_renderShop?.();
+  window.C49_CFG = c; window.C49_renderShop?.(); window.C49_TEMAS?.pon(T['tema-web']);
   try { if (T['ruta-proxima']) { const id = next.id; if (window.C49_setNext(JSON.parse(T['ruta-proxima']))) { pintaNext(); if (next.id !== id) loadList(); } } } catch {}
   const v = location.hash.slice(1).split('/')[0];
   if (v && !document.querySelector('#v-' + CSS.escape(v) + '.on') && document.getElementById('v-' + v)) dispatchEvent(new HashChangeEvent('hashchange'));
@@ -363,7 +363,7 @@ function pintaAdmin(){
   const ed = document.body.classList.contains('c49-edit'), n = nCambios();
   b.innerHTML = `<span class="adm-t">⚙️ Administrador</span>
     <button type="button" data-adm="edit" aria-pressed="${ed}">${ed ? '✏️ Editando: pulsa un texto o una foto' : '✏️ Editar textos y fotos'}</button>
-    <button type="button" data-adm="secs">🧩 Secciones y tienda</button><button type="button" data-adm="ruta">📅 Próxima ruta</button><button type="button" data-club-codigos>🎫 Sellos</button><button type="button" data-adm="pedidos">📦 Pedidos</button>
+    <button type="button" data-adm="secs">🧩 Secciones y tienda</button><button type="button" data-adm="ruta">📅 Próxima ruta</button><button type="button" data-adm="tema">🎨 Tema</button><button type="button" data-club-codigos>🎫 Sellos</button><button type="button" data-adm="pedidos">📦 Pedidos</button>
     ${n ? `<button type="button" class="adm-save" data-adm="save">💾 Guardar ${n} cambio${n > 1 ? 's' : ''}</button><button type="button" data-adm="undo">Descartar</button>` : ''}`;
 }
 function modoEdicion(on){
@@ -389,6 +389,7 @@ document.addEventListener('click', async e => {
   if (k === 'secs') dlgSecciones();
   if (k === 'pedidos') dlgPedidos();
   if (k === 'ruta') dlgRuta();
+  if (k === 'tema') dlgTema();
   if (k === 'undo') { BORR = null; modoEdicion(false); aplicaCfg(CFG); }
   if (k === 'save') guardaCfg(a);
 }, true);
@@ -456,6 +457,22 @@ document.addEventListener('submit', async e => {
   const o = {}; ['title', 'date', 'quedada', 'hora', 'lugar', 'prov', 'recorrido', 'nota'].forEach(k => o[k] = f[k].value.trim());
   BORR = BORR || { textos: {}, imagenes: {} }; BORR.textos['ruta-proxima'] = JSON.stringify(o);
   await guardaCfg(e.target.querySelector('button[type=submit]'));
+});
+function dlgTema(){
+  const M = window.C49_TEMAS; if (!M) return; const hoy = M.deFecha(), v = M.elegido();
+  const op = (k, n, t, c = '') => `<label class="${c}"><input type="radio" name="tema" value="${k}"${k === v ? ' checked' : ''}><span class="tm-mu"></span><b>${n}</b><small>${t}</small></label>`;
+  showDlg(`<form id="admTema"><h3>Tema de la web</h3>
+    <p class="muted">Pulsa uno y lo verás detrás de esta ventana. Nadie más lo ve hasta que guardes.</p>
+    <div class="tm-lista" role="radiogroup" aria-label="Tema de la web">${op('auto', 'Automático', 'Cada tema sale solo en sus fechas. Hoy toca: ' + (hoy ? M.lista[hoy].n : 'ninguno') + '.', hoy ? 'tm-' + hoy : 'tm-nada')}${op('no', 'Sin tema', 'La web normal, sin adornos.', 'tm-nada')}${Object.entries(M.lista).map(([k, t]) => op(k, t.n, 'En automático: ' + t.f[0].toLowerCase() + t.f.slice(1) + '.', 'tm-' + k)).join('')}</div>
+    <p class="muted">Si eliges uno a mano, se queda puesto hasta que lo cambies.</p>
+    <div class="row"><button class="btn" type="submit">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button></div></form>`);
+}
+document.addEventListener('change', e => { if (e.target.name === 'tema' && e.target.closest('#admTema')) window.C49_TEMAS.prueba(e.target.value); });
+$('#dlg').addEventListener('close', () => window.C49_TEMAS?.prueba());
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'admTema') return; e.preventDefault();
+  BORR = BORR || { textos: {}, imagenes: {} }; BORR.textos['tema-web'] = e.target.elements.tema.value; window.C49_TEMAS.limpia();
+  await guardaCfg(e.target.querySelector('button[type=submit]')); window.C49_TEMAS.prueba();
 });
 async function dlgPedidos(){
   showDlg('<h3>Pedidos de la tienda</h3><p class="muted">Cargando…</p>');
