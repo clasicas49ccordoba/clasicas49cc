@@ -29,6 +29,15 @@ const NEXT={id:'r-2026-12-26',date:'2026-12-26',title:'Papanoelada Motera 2026',
   recorrido:'Recinto Ferial El Arenal, Puente del Arenal, Av. de Cádiz, Puente de San Rafael, Av. de Vallellano, Paseo de la Victoria, Av. de Cervantes, Av. de América, Plaza de Colón, Av. de Ollerías, Ronda del Marrubial'};
 // «Quedada a las 10:00, salida sobre las 11:30. Recinto Ferial El Arenal»
 const textoSalida=o=>{const h=o.quedada?'quedada a las '+o.quedada+(o.hora?', salida sobre las '+o.hora:''):o.hora?'a las '+o.hora:'';const t=[h,o.lugar].filter(Boolean).join(o.quedada?'. ':', ')||'Hora y punto de salida por confirmar';return t[0].toUpperCase()+t.slice(1)};
+NEXT.cartel='img/carteles/papanoelada-2026.webp';const CARTEL={[NEXT.id]:NEXT.cartel};
+// Los reels de la portada, del más nuevo al más antiguo. El administrador los cambia desde la web («🎬 Reels»).
+const REELS=[
+ {t:'Así es nuestra web',u:'https://www.instagram.com/clasicas49ccordoba/reel/DhQ5ny8iw6V/',f:'img/reels/asi-es-nuestra-web.webp'},
+ {t:'Papanoelada Motera 2026',u:'https://www.instagram.com/clasicas49ccordoba/reel/DhQ0kxTimEX/',f:'img/reels/papanoelada-motera.webp'},
+ {t:'Tu 49 por dentro: la onda que rebota en el escape',u:'https://www.instagram.com/clasicas49ccordoba/reel/DhJcFrPiRhA/',f:'img/reels/tu-49-por-dentro.webp'}];
+const reelOk=r=>r&&/^https:\/\/(www\.)?instagram\.com\/[\w./-]+/.test(r.u||'')&&/^(img\/|https:\/\/)/.test(r.f||'')&&r.t;
+window.C49_reels=l=>{const L=(Array.isArray(l)?l:REELS).filter(reelOk).slice(0,3);window.C49_REELS=L;$('#hmReels').hidden=!L.length;
+  $('#homeReels').innerHTML=L.map(r=>`<a href="${esc(r.u)}" target="_blank" rel="noopener"><span class="re-f"><img src="${esc(r.f)}" alt="" loading="lazy" width="540" height="960" referrerpolicy="no-referrer"></span><b>${esc(r.t)}</b></a>`).join('')};
 NEXT.start=textoSalida(NEXT);NEXT.when=fmtDate(NEXT.date);window.C49_NEXT=NEXT;window.C49_ROUTES=ROUTES;
 const qs0=new URLSearchParams(location.search);if(qs0.has('dueno'))localStorage.setItem('c49_dueno',qs0.get('dueno')==='no'?'':'1');
 const OWNER=!!localStorage.getItem('c49_dueno');document.body.classList.toggle('owner',OWNER);
@@ -46,10 +55,10 @@ function calLink(){const d=NEXT.date.replace(/-/g,''),[y,m,x]=NEXT.date.split('-
 function renderNext(){const n=diasPara(),[y,m,d]=NEXT.date.split('-').map(Number);
   if(n<0){$('#nextRoute').innerHTML=`<div class="pl-info"><span class="pl-k">Próxima salida</span><h2>La estamos preparando</h2><p>En cuanto haya fecha sale aquí y en el grupo de WhatsApp.</p></div><div class="pl-acc"><a class="btn" href="#rutas">Ver las anteriores</a></div>`;return}
   const c=n>1?`Faltan ${n} días`:n===1?'Es mañana':'Es hoy';
-  $('#nextRoute').innerHTML=`<div class="pl-fecha"><b>${d}</b><span>${new Date(y,m-1,d).toLocaleDateString('es-ES',{month:'long'})}</span></div><div class="pl-info"><span class="pl-k">Próxima salida · ${c}</span><h2>${esc(NEXT.title)}</h2><p>${esc(NEXT.prov)} · ${esc(NEXT.start)}</p></div><div class="pl-acc"><a class="btn" href="#rutas" data-goto-after="apuntarse">Me apunto</a><a class="pl-cal" href="${esc(calLink())}" target="_blank" rel="noopener">Guardar en el calendario</a></div>`}
+  $('#nextRoute').innerHTML=`<div class="pl-fecha"><b>${d}</b><span>${new Date(y,m-1,d).toLocaleDateString('es-ES',{month:'long'})}</span></div><div class="pl-info"><span class="pl-k">Próxima salida · ${c}</span><h2>${esc(NEXT.title)}</h2><p>${esc(NEXT.prov)} · ${esc(NEXT.start)}</p></div>${NEXT.cartel?`<a class="pl-cartel" href="${esc(NEXT.cartel)}" target="_blank" rel="noopener"><img src="${esc(NEXT.cartel.replace(/^(img\/.+)\.webp$/,'$1-mini.webp'))}" alt="Cartel de ${esc(NEXT.title)}. Se abre en grande" width="540" height="675" referrerpolicy="no-referrer"></a>`:''}<div class="pl-acc"><a class="btn" href="#rutas" data-goto-after="apuntarse">Me apunto</a><a class="pl-cal" href="${esc(calLink())}" target="_blank" rel="noopener">Guardar en el calendario</a></div>`}
 // El administrador puede cambiar la próxima salida desde la web
 window.C49_setNext=o=>{if(!o||!/^\d{4}-\d{2}-\d{2}$/.test(o.date||''))return false;
-  Object.assign(NEXT,{id:'r-'+o.date,date:o.date,title:o.title||'Próxima ruta',quedada:o.quedada||'',hora:o.hora||'',lugar:o.lugar||'',nota:o.nota||'',recorrido:o.recorrido||'',prov:PROVS.includes(o.prov)?o.prov:'Córdoba',start:textoSalida(o)});
+  Object.assign(NEXT,{id:'r-'+o.date,date:o.date,title:o.title||'Próxima ruta',quedada:o.quedada||'',hora:o.hora||'',lugar:o.lugar||'',nota:o.nota||'',recorrido:o.recorrido||'',cartel:/^(img\/|https:\/\/)/.test(o.cartel||'')?o.cartel:CARTEL['r-'+o.date]||'',prov:PROVS.includes(o.prov)?o.prov:'Córdoba',start:textoSalida(o)});
   NEXT.when=fmtDate(NEXT.date);renderNext();renderRoutes();return true};
 function renderHome(){
   const list=[...ROUTES].sort((a,b)=>b.date.localeCompare(a.date));

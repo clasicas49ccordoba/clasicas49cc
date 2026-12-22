@@ -13,8 +13,9 @@ const say = (el, cls, html) => { el.innerHTML = `<div class="${cls}">${html}</di
 /* ---------- Llamadas al servidor ---------- */
 async function post(data){
   if (!API) throw new Error('sin-servidor');
-  const r = await fetch(API, { method:'POST', body: JSON.stringify(data) }); // text/plain: sin preflight
-  const j = await r.json();
+  let r, j;
+  try { r = await fetch(API, { method:'POST', body: JSON.stringify(data) }); } catch { throw new Error('red'); } // text/plain: sin preflight
+  try { j = await r.json(); } catch { throw new Error('ocupado'); } // Google contesta con una página suya cuando no da abasto
   if (!j.ok) throw new Error(j.error || 'Error');
   return j;
 }
@@ -77,7 +78,7 @@ async function fotoMala(canvas){
 }
 function avisoFoto(n){ try { showDlg(`<h3>Foto no permitida</h3><p>«${esc(n)}» no parece una foto apropiada para la web, así que no se ha subido nada.</p><p class="muted">La web revisa las fotos automáticamente antes de publicarlas. Si es un error, prueba con otra foto.</p><button class="btn" data-close>Vale</button>`); } catch {} }
 document.addEventListener('change', e => { if (e.target.matches?.('input[type=file]') && e.target.files.length && e.target.id !== 'upFiles') nsfwModelo(); });
-const errTxt = err => err.message === 'foto' ? FOTO_MAL : err.message === 'prohibido' ? PROHIBIDO_MSG : null;
+const errTxt = err => err.message === 'foto' ? FOTO_MAL : err.message === 'prohibido' ? PROHIBIDO_MSG : err.message === 'ocupado' ? 'Hay mucha gente a la vez en la web. Espera unos segundos y prueba otra vez.' : err.message === 'red' ? 'No hay conexión. Prueba otra vez.' : null;
 
 /* ---------- Denunciar ---------- */
 const MOTIVOS = ['Foto inapropiada', 'Venta ilegal o cosa robada', 'Posible estafa', 'Insultos o acoso', 'Publicidad o spam', 'Otro motivo'];
@@ -113,6 +114,7 @@ const pintaNext = () => { if (!next || !$('#rtTitle')) return;
   document.querySelector('#rtBox').parentElement.classList.toggle('is-past', pasada);
   $('#rtTitle').textContent = pasada ? 'La estamos preparando' : next.title;
   $('#rtWhen').textContent = pasada ? 'En cuanto haya fecha sale aquí y en el grupo de WhatsApp.' : next.prov + ' · ' + next.when + ' · ' + next.start;
+  $('#rtCartel').innerHTML = pasada || !next.cartel ? '' : `<a class="rt-cartel" href="${esc(next.cartel)}" target="_blank" rel="noopener"><img src="${esc(next.cartel)}" alt="Cartel de ${esc(next.title)}. Se abre en grande" loading="lazy" width="1080" height="1350" referrerpolicy="no-referrer"></a>`;
   const rec = String(next.recorrido || '').split(/[,\n]+/).map(x => x.trim()).filter(Boolean);
   $('#rtExtra').innerHTML = pasada ? '' : `${rec.length > 1 ? `<b>Recorrido previsto</b><ol class="rt-rec">${rec.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${next.nota ? `<span class="rt-nota">${esc(next.nota)}</span>` : ''}${next.lugar ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(next.lugar + ', ' + next.prov)}" target="_blank" rel="noopener">Cómo llegar al punto de salida</a>` : ''}`; };
 pintaNext();
@@ -138,8 +140,8 @@ $('#rtForm')?.addEventListener('submit', async e => {
   const txt = `Me apunto a la ${next.title} (${next.when}). ${d.nombre}${d.moto ? ', con la ' + d.moto : ''}${+d.mas ? ` y ${d.mas} más` : ''}.`;
   b.disabled = true; b.textContent = 'Apuntando…';
   try {
-    await post(d);
-    say(m, 'ok', `Apuntado, ${esc(d.nombre)}. Ahora avisa en el grupo de Rutas: <a class="btn" style="margin-top:8px" href="${wa(txt)}" target="_blank" rel="noopener">Avisar en el grupo de Rutas</a>`);
+    const j = await post(d);
+    say(m, 'ok', `${j.ya ? `Ya estabas apuntado, ${esc(d.nombre)}. Hemos guardado los cambios.` : `Apuntado, ${esc(d.nombre)}.`} Ahora avisa en el grupo de Rutas: <a class="btn" style="margin-top:8px" href="${wa(txt)}" target="_blank" rel="noopener">Avisar en el grupo de Rutas</a>`);
     e.target.reset(); loadList();
   } catch (err) {
     if (err.message === 'cuenta') { setSes(null); return; }
@@ -342,6 +344,7 @@ function aplicaCfg(c){
   document.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'); const k = h === 'taller/' ? 'taller' : h.startsWith('#') ? h.slice(1).split('/')[0] : null;
     if (k && SECS.some(x => x[0] === k) && k !== 'tienda') a.classList.toggle('sec-off', off.includes(k)); });
   window.C49_CFG = c; window.C49_renderShop?.(); window.C49_TEMAS?.pon(T['tema-web']);
+  try { window.C49_reels(T.reels ? JSON.parse(T.reels) : null); } catch { window.C49_reels(); }
   try { if (T['ruta-proxima']) { const id = next.id; if (window.C49_setNext(JSON.parse(T['ruta-proxima']))) { pintaNext(); if (next.id !== id) loadList(); } } } catch {}
   const v = location.hash.slice(1).split('/')[0];
   if (v && !document.querySelector('#v-' + CSS.escape(v) + '.on') && document.getElementById('v-' + v)) dispatchEvent(new HashChangeEvent('hashchange'));
@@ -363,7 +366,7 @@ function pintaAdmin(){
   const ed = document.body.classList.contains('c49-edit'), n = nCambios();
   b.innerHTML = `<span class="adm-t">⚙️ Administrador</span>
     <button type="button" data-adm="edit" aria-pressed="${ed}">${ed ? '✏️ Editando: pulsa un texto o una foto' : '✏️ Editar textos y fotos'}</button>
-    <button type="button" data-adm="secs">🧩 Secciones y tienda</button><button type="button" data-adm="ruta">📅 Próxima ruta</button><button type="button" data-adm="tema">🎨 Tema</button><button type="button" data-club-codigos>🎫 Sellos</button><button type="button" data-adm="pedidos">📦 Pedidos</button>
+    <button type="button" data-adm="secs">🧩 Secciones y tienda</button><button type="button" data-adm="ruta">📅 Próxima ruta</button><button type="button" data-adm="tema">🎨 Tema</button><button type="button" data-adm="reels">🎬 Reels</button><button type="button" data-club-codigos>🎫 Sellos</button><button type="button" data-adm="pedidos">📦 Pedidos</button>
     ${n ? `<button type="button" class="adm-save" data-adm="save">💾 Guardar ${n} cambio${n > 1 ? 's' : ''}</button><button type="button" data-adm="undo">Descartar</button>` : ''}`;
 }
 function modoEdicion(on){
@@ -390,6 +393,7 @@ document.addEventListener('click', async e => {
   if (k === 'pedidos') dlgPedidos();
   if (k === 'ruta') dlgRuta();
   if (k === 'tema') dlgTema();
+  if (k === 'reels') dlgReels();
   if (k === 'undo') { BORR = null; modoEdicion(false); aplicaCfg(CFG); }
   if (k === 'save') guardaCfg(a);
 }, true);
@@ -448,6 +452,7 @@ function dlgRuta(){
     <label>Provincia<select name="prov">${[...document.querySelectorAll('#mkProv option')].map(o => `<option${o.value === p.prov ? ' selected' : ''}>${esc(o.value)}</option>`).join('')}</select></label>
     <label>Recorrido (opcional, separa los sitios con comas)<textarea name="recorrido" rows="3" maxlength="600">${esc(p.recorrido || '')}</textarea></label>
     <label>Nota (opcional)<input name="nota" maxlength="200" value="${esc(p.nota || '')}" placeholder="Unos 60 km. Traed bocadillo."></label>
+    <label>Cartel (opcional${p.cartel ? '; ya hay uno puesto' : ''})<input name="cartel" type="file" accept="image/*"></label>
     <div id="admRutaMsg" role="status"></div>
     <div class="row"><button class="btn" type="submit">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button></div></form>`);
 }
@@ -455,8 +460,33 @@ document.addEventListener('submit', async e => {
   if (e.target.id !== 'admRuta') return; e.preventDefault(); const f = e.target.elements;
   if (!f.title.value.trim() || !f.date.value) { say($('#admRutaMsg'), 'err', 'Pon al menos el nombre y el día.'); return; }
   const o = {}; ['title', 'date', 'quedada', 'hora', 'lugar', 'prov', 'recorrido', 'nota'].forEach(k => o[k] = f[k].value.trim());
+  const b = e.target.querySelector('button[type=submit]'); if (o.date === next.date) o.cartel = next.cartel || '';
+  if (f.cartel.files[0]) { b.disabled = true; b.textContent = 'Subiendo el cartel…';
+    try { o.cartel = await subeFoto(f.cartel); } catch (err) { b.disabled = false; b.textContent = 'Guardar'; say($('#admRutaMsg'), 'err', errTxt(err) || 'No se ha podido subir el cartel. Prueba con otra imagen.'); return; } }
   BORR = BORR || { textos: {}, imagenes: {} }; BORR.textos['ruta-proxima'] = JSON.stringify(o);
-  await guardaCfg(e.target.querySelector('button[type=submit]'));
+  await guardaCfg(b);
+});
+async function subeFoto(inp){ const [f] = await photos(inp, 1); if (!f) throw new Error('vacio'); return (await post({ tipo:'subirImagen', token: SES.token, foto: f })).url; }
+function dlgReels(){
+  const L = window.C49_REELS || [];
+  showDlg(`<form id="admReels" novalidate><h3>Reels de la portada</h3>
+    <p class="muted">Añade el último que hayas subido. Se pone el primero, y el más antiguo de los tres se quita.</p>
+    <label>Enlace del reel en Instagram<input name="u" type="url" placeholder="https://www.instagram.com/reel/..."></label>
+    <label>Título<input name="t" maxlength="70" placeholder="Tu 49 por dentro"></label>
+    <label>Portada (foto vertical)<input name="f" type="file" accept="image/*"></label>
+    <div id="admReelsMsg" role="status"></div>
+    <div class="row"><button class="btn" type="submit">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
+    <h4>Los que salen ahora</h4><ol>${L.map(x => `<li>${esc(x.t)}</li>`).join('')}</ol></form>`);
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'admReels') return; e.preventDefault(); const f = e.target.elements, m = $('#admReelsMsg'), b = e.target.querySelector('button[type=submit]');
+  const u = f.u.value.trim().split(/[?#]/)[0], t = f.t.value.trim();
+  if (!/^https:\/\/(www\.)?instagram\.com\/([\w.]+\/)?(reel|reels|p)\/[\w-]+/.test(u)) { say(m, 'err', 'Pega el enlace del reel: en Instagram, Compartir → Copiar enlace.'); return; }
+  if (!t || !f.f.files[0]) { say(m, 'err', 'Pon el título y la foto de portada.'); return; }
+  b.disabled = true; b.textContent = 'Subiendo la portada…';
+  try { const foto = await subeFoto(f.f); BORR = BORR || { textos: {}, imagenes: {} };
+    BORR.textos.reels = JSON.stringify([{ t, u, f: foto }, ...(window.C49_REELS || []).filter(x => x.u !== u)].slice(0, 3)); await guardaCfg(b);
+  } catch (err) { b.disabled = false; b.textContent = 'Guardar'; say(m, 'err', errTxt(err) || 'No se ha podido subir la portada. Prueba con otra foto.'); }
 });
 function dlgTema(){
   const M = window.C49_TEMAS; if (!M) return; const hoy = M.deFecha(), v = M.elegido();
@@ -654,7 +684,7 @@ async function acceder(form, data, msgSel){
     const back = sessionStorage.getItem('c49_volver'); sessionStorage.removeItem('c49_volver');
     if (back && back !== '#cuenta') location.hash = back; else window.scrollTo(0, 0);
   } catch (err) {
-    say(m, 'err', errTxt(err) || (err.message === 'sin-servidor' ? offline : (err.message === 'Failed to fetch' ? 'No hay conexión. Prueba otra vez.' : esc(err.message))));
+    say(m, 'err', errTxt(err) || (err.message === 'sin-servidor' ? offline : esc(err.message)));
   } finally { b.disabled = false; b.textContent = t; }
 }
 $('#inForm')?.addEventListener('submit', e => { e.preventDefault();

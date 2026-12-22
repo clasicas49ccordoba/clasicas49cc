@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 <link rel="stylesheet" href="tienda-editor.css">
 <link rel="stylesheet" href="club.css">
 <link rel="stylesheet" href="temas.css?v=3">
@@ -68,6 +68,11 @@
 
   <div class="hm-head"><h2 data-edit="inicio-5" class="hm-h">Últimas salidas</h2><a href="#rutas">Ver todas</a></div>
   <div class="hm-fotos" id="homeRoutes"></div>
+
+  <div id="hmReels" hidden>
+   <div class="hm-head"><h2 data-edit="inicio-reels" class="hm-h">Últimos reels</h2><a href="https://www.instagram.com/clasicas49ccordoba/reels/" target="_blank" rel="noopener">Ver todos en Instagram</a></div>
+   <div class="hm-reels" id="homeReels"></div>
+  </div>
 
   <div class="hm-join">
    <div>
@@ -136,6 +141,7 @@
         </form>
       </div>
       <div>
+        <div id="rtCartel"></div>
         <h4>Apuntados <span id="rtCount" class="muted"></span></h4>
         <div id="rtList"></div>
       </div>
@@ -612,8 +618,8 @@
 </footer>
 
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
-<script src="app.js"></script>
-<script src="extra.js"></script>
+<script src="app.js?v=2"></script>
+<script src="extra.js?v=2"></script>
 <script src="tienda-datos.js"></script>
 <script src="tienda-prendas.js"></script>
 <script src="tienda-textos.js"></script>
