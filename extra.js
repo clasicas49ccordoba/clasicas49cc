@@ -574,7 +574,7 @@ function renderMsgs(){
   chat.innerHTML = `<div class="msg-head"><button type="button" class="fo-back msg-back" data-msg-back>← Conversaciones</button>
       <a class="msg-ad" href="#mercadillo/${esc(c.anuncio)}">${c.foto ? `<img src="${esc(c.foto)}" alt="" referrerpolicy="no-referrer">` : ''}<span><b>${esc(c.titulo)}</b><span class="muted">${c.precio ? esc(c.precio) + ' € · ' : ''}${c.soyDueno ? 'Tu anuncio' : 'Anuncio de ' + esc(c.con)}${c.estado && c.estado !== 'Disponible' ? ' · ' + esc(c.estado) : ''}</span></span></a></div>
     <div class="msg-body" id="msgBody">${c.mensajes.length ? c.mensajes.map(m => `<div class="msg-b${m.mio ? ' mio' : ''}"><div>${texto(m.texto)}</div><small>${hace(m.fecha)}${m.mio && m.leido ? ' · Visto' : ''}</small></div>`).join('')
-      : `<p class="muted">Escribe a ${esc(c.con)} sobre «${esc(c.titulo)}». Solo lo veréis vosotros dos.</p>`}</div>
+      : `<p class="muted">Escribe a ${esc(c.con)} sobre «${esc(c.titulo)}». Lo veréis vosotros dos, no es público.</p>`}</div>
     <form id="msgForm" class="msg-form" novalidate><textarea id="msgText" rows="2" maxlength="1500" placeholder="Escribe un mensaje…" aria-label="Mensaje"></textarea><button class="btn" type="submit">Enviar</button><div id="msgMsg" role="status"></div></form>
     <p class="muted msg-safe">Consejo: queda en un sitio público para ver la moto o la pieza y no pagues por adelantado a desconocidos.</p>`;
   $('#msgText').value = keep;
