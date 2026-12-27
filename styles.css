@@ -62,7 +62,7 @@ section.view.on{display:block}
 .route header{position:static;background:none;color:inherit;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
 .gal figure{margin:0;flex:0 0 220px;scroll-snap-align:start}
-.gal img,.gal video,.gal .ph{width:220px;height:165px;object-fit:cover;border-radius:10px;background:var(--soft)}
+.gal img,.gal video,.gal .ph{width:220px;height:165px;object-fit:cover;object-position:50% 25%;border-radius:10px;background:var(--soft)}
 .gal figcaption{font-size:13px;color:var(--mute);padding-top:4px}
 form{display:grid;gap:14px;max-width:640px}
 label{font-weight:600;display:grid;gap:6px}
